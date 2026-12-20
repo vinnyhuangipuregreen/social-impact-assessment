@@ -1,13 +1,22 @@
+import { activeLifecycle, phaseLabel, stageDesc } from './lifecycle';
 // ───────── 核心領域型別 ─────────
 export type Stage = 'T0' | 'T1' | 'T2' | 'T3';
 export const STAGES: Stage[] = ['T0', 'T1', 'T2', 'T3'];
 export type Role = 'general' | 'cadre';
 
-export const STAGE_META: Record<Stage, { label: string; short: string; desc: string; offsetDays: number }> = {
-  T0: { label: 'T0 基線問卷', short: '基線', desc: '併入報名表，報名即填寫', offsetDays: 0 },
-  T1: { label: 'T1 活動當下問卷', short: '活動當下', desc: '活動當天解鎖，現場掃 QR Code', offsetDays: 0 },
-  T2: { label: 'T2 三個月追蹤', short: '3 個月', desc: '活動後 90 天解鎖，推播通知', offsetDays: 90 },
-  T3: { label: 'T3 六個月追蹤', short: '6 個月', desc: '活動後 180 天解鎖，推播通知', offsetDays: 180 },
+export interface StageMeta { label: string; short: string; desc: string; offsetDays: number }
+
+function stageMeta(s: Stage): StageMeta {
+  const st = activeLifecycle().stages[s];
+  return { label: `${s} ${st.name}`, short: st.short, desc: stageDesc(s), offsetDays: st.open ?? 0 };
+}
+
+/** 各階段名稱與說明：依後台「問卷週期設定」即時產生 */
+export const STAGE_META: Record<Stage, StageMeta> = {
+  get T0() { return stageMeta('T0'); },
+  get T1() { return stageMeta('T1'); },
+  get T2() { return stageMeta('T2'); },
+  get T3() { return stageMeta('T3'); },
 };
 
 export const ROLE_LABEL: Record<Role, string> = { general: '一般參加者', cadre: '幹部' };
@@ -53,7 +62,11 @@ export interface Branch {
 
 export type EventPhase = 'preparing' | 'live' | 'followup3' | 'followup6' | 'closed';
 export const PHASE_LABEL: Record<EventPhase, string> = {
-  preparing: '籌備報名中', live: '活動進行中', followup3: '3 個月追蹤中', followup6: '6 個月追蹤中', closed: '已結案',
+  get preparing() { return phaseLabel('preparing'); },
+  get live() { return phaseLabel('live'); },
+  get followup3() { return phaseLabel('followup3'); },
+  get followup6() { return phaseLabel('followup6'); },
+  get closed() { return phaseLabel('closed'); },
 };
 
 export interface SiaEvent {

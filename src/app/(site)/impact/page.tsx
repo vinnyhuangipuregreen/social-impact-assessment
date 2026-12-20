@@ -3,6 +3,7 @@ import { getDashboard } from '@/services/analytics';
 import { Card, Kpi, PageHeader } from '@/components/ui';
 import { DimensionTrendChart, FunnelChart, MonthlyTrendChart, TypeImpactChart } from '@/components/Charts';
 import { fmtMoney, fmtNum } from '@/lib/util';
+import { STAGES, STAGE_META } from '@/lib/types';
 import { RegionTable } from '@/components/RegionTable';
 
 export const dynamic = 'force-dynamic';
@@ -32,7 +33,7 @@ export default async function ImpactPage() {
           <details className="mt-3 text-[15px]">
             <summary className="cursor-pointer font-bold text-forest">以表格檢視</summary>
             <table className="table-base mt-2">
-              <thead><tr><th>向度</th><th>T0 基線</th><th>T1 活動當下</th><th>T2 三個月</th><th>T3 六個月</th></tr></thead>
+              <thead><tr><th>向度</th>{STAGES.map((s) => <th key={s}>{s} {STAGE_META[s].short}</th>)}</tr></thead>
               <tbody>{d.dimTrend.map((r) => (
                 <tr key={r.dimension}><td className="font-bold">{r.dimension}</td><td>{r.T0.toFixed(2)}</td><td>{r.T1.toFixed(2)}</td><td>{r.T2.toFixed(2)}</td><td>{r.T3.toFixed(2)}</td></tr>
               ))}</tbody>

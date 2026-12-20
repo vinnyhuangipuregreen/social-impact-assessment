@@ -1,3 +1,4 @@
+import { DEFAULT_LIFECYCLE } from '@/lib/lifecycle';
 import { all, batch, one, getDb } from '@/adapters/db';
 import { DDL, TABLES, SCHEMA_VERSION } from '@/lib/schema';
 import { ORG_ROWS, orgRegions } from '@/lib/org';
@@ -163,7 +164,7 @@ export async function seed(): Promise<{ participants: number; responses: number 
           responses++;
         }
         if (stage === 'T0') continue;
-        const schedDate = addDays(date, stage === 'T1' ? 0 : stage === 'T2' ? 90 : 180);
+        const schedDate = addDays(date, DEFAULT_LIFECYCLE.stages[stage].open ?? 0);
         const schedIso = taipeiMorningIso(schedDate);
         const due = schedDate <= today;
         const status = answered ? 'sent' : due ? (stage === 'T1' || e.id === 'EV-3MON01' ? 'pending' : 'sent') : 'pending';

@@ -1,6 +1,7 @@
 import { all, one, run } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
 import { getSettings } from './settings';
+import { getLifecycle } from './lifecycle';
 import { getTemplate } from './templates';
 import type { EventPhase, SiaEvent, Stage, TemplateSchema } from '@/lib/types';
 import { STAGES } from '@/lib/types';
@@ -28,6 +29,7 @@ const BASE_SQL = `
 type Raw = SiaEvent & { c0: number; c1: number; c2: number; c3: number };
 
 export async function timeLockMode(): Promise<'strict' | 'demo'> {
+  await getLifecycle(); // 載入後台設定的四階段週期，供時間鎖計算
   const s = await getSettings();
   return s.time_lock_mode === 'demo' ? 'demo' : 'strict';
 }

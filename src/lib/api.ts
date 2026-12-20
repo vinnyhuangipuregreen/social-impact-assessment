@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { SurveyError } from '@/services/survey';
+import { LifecycleError } from '@/services/lifecycle';
 
 export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json({ ok: true, data }, init);
@@ -12,6 +13,7 @@ export function fail(status: number, code: string, message: string, fields?: Rec
 
 export function handleError(e: unknown) {
   if (e instanceof SurveyError) return fail(e.status, e.code, e.message, e.fields);
+  if (e instanceof LifecycleError) return fail(422, 'VALIDATION', e.message, e.fields);
   if (e instanceof ZodError) {
     const fields: Record<string, string> = {};
     for (const i of e.issues) fields[i.path.join('.') || '_'] = i.message;

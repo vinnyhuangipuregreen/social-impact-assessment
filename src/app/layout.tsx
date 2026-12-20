@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { LifecycleProvider } from '@/components/LifecycleProvider';
+import { getLifecycle } from '@/services/lifecycle';
+import { DEFAULT_LIFECYCLE } from '@/lib/lifecycle';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SIA_PUBLIC_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')),
@@ -8,9 +11,12 @@ export const metadata: Metadata = {
   openGraph: { title: 'SIA 社會影響力評估平台', images: ['/sia-logo.png'] },
 };
 
+export const dynamic = 'force-dynamic';
+
 export const viewport: Viewport = { themeColor: '#0B5D27', width: 'device-width', initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lifecycle = await getLifecycle().catch(() => DEFAULT_LIFECYCLE);
   return (
     <html lang="zh-Hant-TW">
       <head>
@@ -19,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400..900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet" />
       </head>
-      <body>{children}</body>
+      <body><LifecycleProvider value={lifecycle}>{children}</LifecycleProvider></body>
     </html>
   );
 }

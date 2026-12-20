@@ -6,6 +6,7 @@ import { Building2, LogOut, Menu, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Logo } from './Logo';
 import { cn } from '@/lib/util';
+import { STAGES, STAGE_META } from '@/lib/types';
 
 const NAV = [
   { href: '/', label: '首頁' },
@@ -98,7 +99,7 @@ export function SiteFooter() {
         </div>
         <div className="text-[15px] text-white/80">
           <div className="mb-2 font-bold text-gold">評估流程</div>
-          T0 基線 → T1 活動當下 → T2 三個月 → T3 六個月
+          {STAGES.map((s) => `${s} ${STAGE_META[s].short}`).join(' → ')}
         </div>
         <div className="text-[15px] text-white/80">
           <div className="mb-2 font-bold text-gold">個資保護</div>

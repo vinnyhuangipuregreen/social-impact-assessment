@@ -5,6 +5,8 @@ import { Sparkles } from 'lucide-react';
 import { api } from '@/lib/client';
 import { EVENT_TYPES } from '@/lib/types';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
+import { STAGE_WINDOW } from '@/lib/timelock';
+import { dayText } from '@/lib/lifecycle';
 
 export function EventForm({ templates, today }: { templates: { id: string; name: string; description: string }[]; today: string }) {
   const router = useRouter();
@@ -46,7 +48,7 @@ export function EventForm({ templates, today }: { templates: { id: string; name:
       <div>
         <label className="label" htmlFor="date">活動日期 *</label>
         <input id="date" type="date" className="input" min={today} value={f.event_date} onChange={set('event_date')} />
-        <p className="hint">T1 於當天解鎖；T2、T3 於 90、180 天後自動解鎖並推播。</p>
+        <p className="hint">T1 於{dayText(STAGE_WINDOW.T1.from ?? 0)}解鎖；T2、T3 於活動後第 {STAGE_WINDOW.T2.from}、{STAGE_WINDOW.T3.from} 天自動解鎖並推播。</p>
         <E k="event_date" />
       </div>
       <div>

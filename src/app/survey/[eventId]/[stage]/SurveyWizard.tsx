@@ -71,14 +71,14 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
           <div className="mx-auto mt-6 max-w-md rounded-2xl bg-forest-50 p-5 text-left">
             <div className="flex items-center gap-2 font-bold text-forest"><CalendarCheck className="h-5 w-5" />接下來的追蹤</div>
             <p className="mt-1 text-[16px] text-ink-soft">
-              {isT0 ? '活動當天請掃描現場 QR Code 填寫 T1 問卷；活動後 3 個月、6 個月會再邀請您分享改變。' : '系統會在下一階段開放時通知您，謝謝您持續陪伴這段改變的旅程。'}
+              {isT0 ? `活動當天請掃描現場 QR Code 填寫 T1 問卷；之後在「${STAGE_META.T2.short}」與「${STAGE_META.T3.short}」追蹤時會再邀請您分享改變。` : '系統會在下一階段開放時通知您，謝謝您持續陪伴這段改變的旅程。'}
             </p>
           </div>
         )}
         {lineBind ? (
           <div className="mx-auto mt-6 max-w-md rounded-2xl border-2 border-[#06C755] p-5 text-left">
             <div className="font-bold text-[#05a648]">最後一步：在 LINE 傳送綁定碼</div>
-            <p className="mt-1 text-[15px] text-ink-mute">綁定後，3 個月、6 個月追蹤問卷開放時，會直接用 LINE 通知您並附上填寫連結。</p>
+            <p className="mt-1 text-[15px] text-ink-mute">綁定後，{STAGE_META.T2.short}、{STAGE_META.T3.short}追蹤問卷開放時，會直接用 LINE 通知您並附上填寫連結。</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-[16px] text-ink-soft">
               <li>點下方按鈕開啟 LINE{lineBind.displayName && `「${lineBind.displayName}」`}官方帳號（尚未加入請先加入好友）</li>
               <li>聊天室會自動帶入訊息，直接按「傳送」</li>
@@ -257,7 +257,7 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
           {isT0 && (
             <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-canvas p-4">
               <input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-forest" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span className="text-[16px]">我同意綠色公益基金會蒐集本問卷資料，僅用於社會影響力評估與後續 3、6 個月追蹤提醒；手機號碼將加密處理。</span>
+              <span className="text-[16px]">我同意綠色公益基金會蒐集本問卷資料，僅用於社會影響力評估與後續{STAGE_META.T2.short}、{STAGE_META.T3.short}追蹤提醒；手機號碼將加密處理。</span>
             </label>
           )}
           {errors.consent && <p className="err">{errors.consent}</p>}

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { BellRing, Building2, CalendarDays, ClipboardList, Home, LayoutDashboard, LogOut, Menu, Network, SlidersHorizontal, X } from 'lucide-react';
+import { BellRing, Building2, CalendarDays, ClipboardList, Home, LayoutDashboard, LogOut, Menu, Network, SlidersHorizontal, CalendarClock, X } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { api } from '@/lib/client';
 import { cn } from '@/lib/util';
@@ -13,6 +13,7 @@ const NAV = [
   { href: '/admin/templates', label: '問卷模板庫', icon: ClipboardList },
   { href: '/admin/organization', label: '組織架構管理', icon: Network },
   { href: '/admin/branches', label: '分會帳號與聯絡人', icon: Building2 },
+  { href: '/admin/lifecycle', label: '問卷週期設定', icon: CalendarClock },
   { href: '/admin/parameters', label: 'SROI 參數中心', icon: SlidersHorizontal },
   { href: '/admin/settings', label: '推播與系統設定', icon: BellRing },
 ];

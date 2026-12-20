@@ -3,6 +3,8 @@ import { safeEqual } from '@/lib/security';
 import { getSettings, audit } from '@/services/settings';
 import { completeLineBinding } from '@/services/survey';
 import { BIND_RE, isValidLineUserId } from '@/lib/line';
+import { STAGE_META } from '@/lib/types';
+import { getLifecycle } from '@/services/lifecycle';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,11 +44,12 @@ export async function POST(req: Request) {
   let events: LineEvent[] = [];
   try { events = (JSON.parse(body) as { events?: LineEvent[] }).events ?? []; } catch { /* ignore */ }
   const token = s.line_channel_access_token;
+  await getLifecycle().catch(() => null);
 
   for (const ev of events) {
     const userId = ev.source?.userId;
     if (ev.type === 'follow') {
-      await reply(token, ev.replyToken, '感謝您加入 SIA 社會影響力評估！\n填寫完活動問卷後，點選「綁定 LINE」即可在 3 個月、6 個月追蹤問卷開放時收到提醒。');
+      await reply(token, ev.replyToken, `感謝您加入 SIA 社會影響力評估！\n填寫完活動問卷後，點選「綁定 LINE」即可在${STAGE_META.T2.short}、${STAGE_META.T3.short}追蹤問卷開放時收到提醒。`);
       continue;
     }
     if (ev.type !== 'message' || ev.message?.type !== 'text' || !userId || !isValidLineUserId(userId)) continue;
