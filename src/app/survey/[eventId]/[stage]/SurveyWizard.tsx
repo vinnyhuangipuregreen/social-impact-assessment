@@ -34,7 +34,7 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const [done, setDone] = useState<null | { token: string; masked: string; lineBound: boolean }>(null);
+  const [done, setDone] = useState<null | { token: string; masked: string; lineBound: boolean; already?: boolean }>(null);
   const [lineDone, setLineDone] = useState(false);
   const [lineBind, setLineBind] = useState<null | { url: string; code: string; displayName: string }>(null);
 
@@ -64,8 +64,8 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
     return (
       <div className="card p-8 text-center">
         <CheckCircle2 className="mx-auto h-16 w-16 text-sprout" />
-        <h1 className="mt-4 text-[28px]">感謝您的填寫！</h1>
-        <p className="mt-2 text-[18px] text-ink-soft">{form.event.name}｜{meta.label}已完成</p>
+        <h1 className="mt-4 text-[28px]">{done.already ? '您已完成這份問卷' : '感謝您的填寫！'}</h1>
+        <p className="mt-2 text-[18px] text-ink-soft">{form.event.name}｜{meta.label}{done.already ? '先前已送出，無須重複填寫' : '已完成'}</p>
         <p className="mt-1 text-ink-mute">識別手機：{done.masked}</p>
         {stage !== 'T3' && (
           <div className="mx-auto mt-6 max-w-md rounded-2xl bg-forest-50 p-5 text-left">
@@ -78,6 +78,7 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
         {lineBind ? (
           <div className="mx-auto mt-6 max-w-md rounded-2xl border-2 border-[#06C755] p-5 text-left">
             <div className="font-bold text-[#05a648]">最後一步：在 LINE 傳送綁定碼</div>
+            <p className="mt-1 text-[15px] text-ink-mute">綁定後，3 個月、6 個月追蹤問卷開放時，會直接用 LINE 通知您並附上填寫連結。</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-[16px] text-ink-soft">
               <li>點下方按鈕開啟 LINE{lineBind.displayName && `「${lineBind.displayName}」`}官方帳號（尚未加入請先加入好友）</li>
               <li>聊天室會自動帶入訊息，直接按「傳送」</li>
@@ -121,10 +122,14 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true);
-    const r = await api<{ known: boolean; role: Role | null; hasBaseline: boolean; alreadySubmitted: boolean }>(`/api/v1/survey/${eventId}/${stage}/lookup`, 'POST', { phone });
+    const r = await api<{ known: boolean; masked: string; role: Role | null; hasBaseline: boolean; alreadySubmitted: boolean; lineBound?: boolean; token?: string }>(`/api/v1/survey/${eventId}/${stage}/lookup`, 'POST', { phone });
     setBusy(false);
     if (!r.ok) return setErrors({ phone: r.error.message });
-    if (r.data.alreadySubmitted) return setNotice('此手機號碼已完成本階段問卷，感謝您！');
+    // 已填寫過：直接顯示完成畫面，尚未綁定 LINE 者可再次取得綁定碼
+    if (r.data.alreadySubmitted) {
+      setNotice('');
+      return setDone({ token: r.data.token ?? '', masked: r.data.masked, lineBound: !!r.data.lineBound, already: true });
+    }
     setNotice('');
     if (!isT0 && r.data.role) { setRole(r.data.role); setRoleLocked(true); }
     if (!isT0 && !r.data.hasBaseline) setNotice('系統未找到您在本活動的報名紀錄，仍可填寫，資料將另行標記。');

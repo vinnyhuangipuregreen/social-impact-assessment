@@ -3,7 +3,7 @@ import { ensureDb } from './bootstrap';
 import { getEvent, getEventSchema } from './events';
 import { scheduleFollowups, markAnswered } from './notifications';
 import { audit, getSettings } from './settings';
-import { BIND_PREFIX, lineOaMessageUrl } from '@/lib/line';
+import { BIND_PREFIX, isValidLineUserId, lineOaMessageUrl } from '@/lib/line';
 import { hashPhone } from '@/lib/security';
 import { computeDimScores, questionsFor, validateAnswers } from '@/lib/scoring';
 import type { Answers, Role, Stage } from '@/lib/types';
@@ -27,15 +27,27 @@ export async function getSurveyForm(eventId: string, stage: Stage) {
   };
 }
 
+/** 是否已綁定「可實際推播」的 LINE：正式 LINE 模式只認真實 userId（排除示範假 ID） */
+async function isLineBound(lineUserId: string | null): Promise<boolean> {
+  if (!lineUserId) return false;
+  const settings = await getSettings();
+  return settings.notify_driver === 'line' ? isValidLineUserId(lineUserId) : true;
+}
+
 export async function lookupParticipant(eventId: string, stage: Stage, rawPhone: string) {
   await ensureDb();
   const phone = normalizePhone(rawPhone);
   if (!phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確，請輸入 09 開頭的 10 碼號碼');
-  const p = await one<{ id: string; is_fgs: number }>('SELECT id, is_fgs FROM sia_participants WHERE phone_hash = ?', [hashPhone(phone)]);
+  const p = await one<{ id: string; is_fgs: number; line_user_id: string | null }>('SELECT id, is_fgs, line_user_id FROM sia_participants WHERE phone_hash = ?', [hashPhone(phone)]);
   if (!p) return { known: false, masked: maskPhone(phone), role: null, hasBaseline: false, alreadySubmitted: false };
   const base = await one<{ role: Role }>(`SELECT role FROM sia_responses WHERE event_id=? AND participant_id=? AND stage='T0'`, [eventId, p.id]);
   const done = await one<{ id: string }>('SELECT id FROM sia_responses WHERE event_id=? AND participant_id=? AND stage=?', [eventId, p.id, stage]);
-  return { known: true, masked: maskPhone(phone), role: base?.role ?? null, hasBaseline: !!base, alreadySubmitted: !!done, isFgs: Number(p.is_fgs) === 1 };
+  const result = { known: true, masked: maskPhone(phone), role: base?.role ?? null, hasBaseline: !!base, alreadySubmitted: !!done, isFgs: Number(p.is_fgs) === 1 };
+  if (!done) return result;
+  // 已填寫過：仍可補綁 LINE。只核發短效綁定憑證，且已綁定者不再核發，避免他人改綁
+  const lineBound = await isLineBound(p.line_user_id);
+  const token = lineBound ? '' : await signSession({ kind: 'participant', sub: p.id, exp: Date.now() + 30 * 60_000 });
+  return { ...result, lineBound, token };
 }
 
 export interface SubmitInput {
@@ -91,7 +103,7 @@ export async function submitSurvey(eventId: string, stage: Stage, input: SubmitI
   await audit('participant', 'survey.submit', `${eventId}/${stage}`, maskPhone(phone));
 
   const token = await signSession({ kind: 'participant', sub: p.id, exp: Date.now() + 2 * 3600_000 });
-  return { ok: true, role, masked: maskPhone(phone), lineBound: !!p.line_user_id, token };
+  return { ok: true, role, masked: maskPhone(phone), lineBound: await isLineBound(p.line_user_id), token };
 }
 
 /**
