@@ -1,10 +1,11 @@
 node_modules/
 .next/
 out/
-data/*.db
-data/*.db-*
-backup/
-deploy/
+/data/
+/backup/
+/deploy/
+*.db
+*.db-*
 *.env
 .env*
 !.env.example

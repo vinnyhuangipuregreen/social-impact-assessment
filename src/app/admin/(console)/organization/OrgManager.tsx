@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { AlertTriangle, Building2, Check, ChevronLeft, ChevronRight, Download, ExternalLink, KeyRound, MapPinned, Pencil, Plus, Search, Upload, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import type { OrgBranch, OrgRegion } from '@/services/organization';
-import { VERIFY_STATUSES, VERIFY_TONE } from '@/lib/org';
+import { VERIFY_STATUSES, VERIFY_TONE } from '@/lib/org-shared';
 import { cn, fmtDateTime, fmtNum } from '@/lib/util';
 
 const PAGE = 50;

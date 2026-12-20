@@ -1,6 +1,6 @@
-deploy/
-data/
-backup/
+/deploy/
+/data/
+/backup/
 .next/
 node_modules/
 *.env
