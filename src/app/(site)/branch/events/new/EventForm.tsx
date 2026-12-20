@@ -4,21 +4,22 @@ import { useRouter } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import { api } from '@/lib/client';
 import { EVENT_TYPES } from '@/lib/types';
+import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 
 export function EventForm({ templates, today }: { templates: { id: string; name: string; description: string }[]; today: string }) {
   const router = useRouter();
-  const [f, setF] = useState({ name: '', type: EVENT_TYPES[0] as string, customType: '', event_date: '', expected_count: '', budget: '', location: '', template_id: templates[0]?.id ?? '' });
+  const [f, setF] = useState({ name: '', type: EVENT_TYPES[0] as string, customType: '', event_date: '', expected_count: '', budget: '', city: '', district: '', description: '', template_id: templates[0]?.id ?? '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErrors({}); setMsg('');
     const r = await api<{ id: string }>('/api/v1/branch/events', 'POST', {
       name: f.name, type: f.type === '其他' ? f.customType || '其他' : f.type, event_date: f.event_date,
-      expected_count: Number(f.expected_count), budget: Number(f.budget || 0), location: f.location, template_id: f.template_id,
+      expected_count: Number(f.expected_count), budget: Number(f.budget || 0), city: f.city, district: f.district, description: f.description, template_id: f.template_id,
     });
     setBusy(false);
     if (!r.ok) { setErrors(r.error.fields ?? {}); setMsg(r.error.message); return; }
@@ -58,9 +59,28 @@ export function EventForm({ templates, today }: { templates: { id: string; name:
         <input id="budget" type="number" inputMode="numeric" min={0} className="input" value={f.budget} onChange={set('budget')} placeholder="含經費、物資與志工時數折算" />
         <p className="hint">用於計算 SROI；未填則以每人預設投入估算。</p>
       </div>
+      <div>
+        <label className="label" htmlFor="city">活動縣市 *</label>
+        <select id="city" className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value, district: '' })}>
+          <option value="">請選擇縣市</option>
+          {TW_CITIES.map((c) => <option key={c}>{c}</option>)}
+        </select>
+        <E k="city" />
+      </div>
+      <div>
+        <label className="label" htmlFor="district">活動地區 *</label>
+        <select id="district" className="input" value={f.district} onChange={set('district')} disabled={!f.city}>
+          <option value="">{f.city ? '請選擇鄉鎮市區' : '請先選擇縣市'}</option>
+          {districtsOf(f.city).map((d) => <option key={d}>{d}</option>)}
+        </select>
+        <E k="district" />
+      </div>
       <div className="md:col-span-2">
-        <label className="label" htmlFor="loc">活動地點</label>
-        <input id="loc" className="input" value={f.location} onChange={set('location')} />
+        <label className="label" htmlFor="desc">活動內容</label>
+        <textarea id="desc" className="input min-h-[180px] resize-y py-3 leading-relaxed" maxLength={2000} value={f.description} onChange={set('description')}
+          placeholder="請描述活動目的、流程、對象與預期成果，例如：帶領社區民眾於河濱公園彩虹橋一帶淨灘，並分享減塑生活技巧。" />
+        <p className="hint flex justify-between"><span>可填寫詳細地點、流程與合作單位。</span><span>{f.description.length} / 2000</span></p>
+        <E k="description" />
       </div>
       <div className="md:col-span-2">
         <span className="label">套用問卷模板 *</span>

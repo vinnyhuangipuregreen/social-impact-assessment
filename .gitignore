@@ -11,3 +11,7 @@ out/
 !.env.example
 .vercel
 *.tsbuildinfo
+
+# 組織主檔必須進版控（覆寫全域忽略規則）
+!/src/data/
+!/src/data/**

@@ -1,3 +1,4 @@
+import { isValidDistrict } from './tw-geo';
 import { z } from 'zod';
 import { EVENT_TYPES } from './types';
 
@@ -43,9 +44,11 @@ export const eventCreateZ = z.object({
   event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '日期格式錯誤'),
   expected_count: z.coerce.number().int().min(1, '預估人數至少 1 人').max(100000),
   budget: z.coerce.number().int().min(0).max(100_000_000).default(0),
-  location: z.string().trim().max(100).default(''),
+  city: z.string().trim().min(1, '請選擇活動縣市').max(10),
+  district: z.string().trim().min(1, '請選擇活動地區').max(10),
+  description: z.string().trim().max(2000, '活動內容最多 2000 字').default(''),
   template_id: z.string().min(1, '請選擇問卷模板'),
-});
+}).refine((v) => isValidDistrict(v.city, v.district), { message: '地區不屬於所選縣市', path: ['district'] });
 
 export const sroiParamsZ = z.object({
   dimensions: z.array(z.object({ key: z.string(), label: z.string().min(1), weight: z.number().min(0).max(10), proxy: z.number().min(0).max(10_000_000) })).min(1),

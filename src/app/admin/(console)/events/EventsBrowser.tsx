@@ -7,8 +7,9 @@ import type { EventWithStats } from '@/services/events';
 import { Card, Empty, LockBadge, PhaseBadge, Progress } from '@/components/ui';
 import { PHASE_LABEL, STAGES, STAGE_META, type EventPhase } from '@/lib/types';
 import { fmtDate, fmtMoney } from '@/lib/util';
+import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 
-type F = { region: string; code: string; name: string; phase: string };
+type F = { region: string; code: string; name: string; city: string; district: string; phase: string };
 
 export function EventsBrowser({ events, regions, initial }: { events: EventWithStats[]; regions: string[]; initial: F }) {
   const router = useRouter();
@@ -43,15 +44,29 @@ export function EventsBrowser({ events, regions, initial }: { events: EventWithS
       (!f.region || e.region_name === f.region) &&
       (!code || (e.branch_code ?? '').toUpperCase().startsWith(code)) &&
       (!name || (e.branch_name ?? '').includes(name)) &&
+      (!f.city || e.city === f.city) &&
+      (!f.district || e.district === f.district) &&
       (!f.phase || e.phase === f.phase));
   }, [events, f]);
+
+  // 縣市：有活動的排前面並標示場次；地區：依所選縣市連動
+  const cityCount = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const e of events) if (e.city) m.set(e.city, (m.get(e.city) ?? 0) + 1);
+    return m;
+  }, [events]);
+  const districtCount = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const e of events) if (e.city === f.city && e.district) m.set(e.district, (m.get(e.district) ?? 0) + 1);
+    return m;
+  }, [events, f.city]);
 
   const set = (k: keyof F) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const active = Object.values(f).some(Boolean);
 
   return (
     <div className="space-y-4">
-      <div className="card grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1.2fr_1fr_auto]">
+      <div className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="label" htmlFor="f-region">督導區</label>
           <select id="f-region" className="input min-h-[46px]" value={f.region} onChange={(e) => setF({ ...f, region: e.target.value, code: '', name: '' })}>
@@ -76,20 +91,35 @@ export function EventsBrowser({ events, regions, initial }: { events: EventWithS
             {(Object.keys(PHASE_LABEL) as EventPhase[]).map((p) => <option key={p} value={p}>{PHASE_LABEL[p]}</option>)}
           </select>
         </div>
-        <div className="flex items-end">
-          <button className="btn-outline btn-sm min-h-[46px] w-full" disabled={!active} onClick={() => setF({ region: '', code: '', name: '', phase: '' })}><RotateCcw className="h-4 w-4" />清除</button>
+        <div>
+          <label className="label" htmlFor="f-city">縣市</label>
+          <select id="f-city" className="input min-h-[46px]" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value, district: '' })}>
+            <option value="">全部縣市</option>
+            {TW_CITIES.map((c) => <option key={c} value={c}>{c}{cityCount.get(c) ? `（${cityCount.get(c)}）` : ''}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="f-district">地區</label>
+          <select id="f-district" className="input min-h-[46px]" value={f.district} onChange={set('district')} disabled={!f.city}>
+            <option value="">{f.city ? '全部地區' : '請先選縣市'}</option>
+            {districtsOf(f.city).map((d) => <option key={d} value={d}>{d}{districtCount.get(d) ? `（${districtCount.get(d)}）` : ''}</option>)}
+          </select>
+        </div>
+        <div className="flex items-end lg:col-start-4">
+          <button className="btn-outline btn-sm min-h-[46px] w-full" disabled={!active} onClick={() => setF({ region: '', code: '', name: '', city: '', district: '', phase: '' })}><RotateCcw className="h-4 w-4" />清除</button>
         </div>
       </div>
       <p className="flex items-center gap-1.5 text-[15px] text-ink-soft"><Filter className="h-4 w-4" />共 {filtered.length} 場活動{active && `（全部 ${events.length} 場）`}</p>
 
       {filtered.length === 0 ? (
-        <Empty title="沒有符合條件的活動" desc="請調整督導區、分會代碼或分會名稱的篩選條件。" />
+        <Empty title="沒有符合條件的活動" desc="請調整督導區、分會、縣市或地區的篩選條件。" />
       ) : (
         <div className="grid gap-4">
           {filtered.map((e) => (
             <Card key={e.id} className="scroll-mt-24" title={<span id={e.id}>{e.name}</span>}
-              subtitle={`${e.id} · ${e.region_name} / ${e.branch_code} ${e.branch_name} · ${e.type} · ${fmtDate(e.event_date)} · 投入 ${fmtMoney(e.budget)} · 模板 ${e.template_name ?? ''}`}
+              subtitle={`${e.id} · ${e.region_name} / ${e.branch_code} ${e.branch_name} · ${[e.city, e.district].filter(Boolean).join(' ') || e.location || '地點未填'} · ${e.type} · ${fmtDate(e.event_date)} · 投入 ${fmtMoney(e.budget)} · 模板 ${e.template_name ?? ''}`}
               action={<PhaseBadge phase={e.phase} />}>
+              {e.description && <p className="mb-3 line-clamp-2 whitespace-pre-line text-[15px] leading-relaxed text-ink-soft" title={e.description}>{e.description}</p>}
               <div className="grid gap-3 md:grid-cols-4">
                 {STAGES.map((s) => {
                   const denom = s === 'T0' ? e.expected_count : e.counts.T0;

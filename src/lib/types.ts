@@ -59,7 +59,8 @@ export const PHASE_LABEL: Record<EventPhase, string> = {
 export interface SiaEvent {
   id: string; branch_id: string; branch_code?: string; branch_name?: string; region_name?: string;
   name: string; type: string; event_date: string; expected_count: number; budget: number;
-  location: string; template_id: string; template_name?: string; created_at: string;
+  location: string; city: string; district: string; description: string;
+  template_id: string; template_name?: string; created_at: string;
 }
 
 export interface Participant {

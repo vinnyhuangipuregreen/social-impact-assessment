@@ -28,9 +28,40 @@ const SEED_EVENT_IDS = ['EV-PREP01', 'EV-LIVE01', 'EV-3MON01', 'EV-DONE01', 'EV-
  * 2. 依 organization.csv 新增／更新督導區與分會（以分會代碼為鍵，保留驗證碼與聯絡人）
  * 3. 不在組織主檔中的舊分會改為「停用」，資料與歷史活動全部保留
  */
-export async function upgradeToV3(): Promise<void> {
-  const ver = await one<{ value: string }>("SELECT value FROM sia_settings WHERE key = 'schema_version'");
-  if (ver && Number(ver.value) >= SCHEMA_VERSION) return;
+export async function upgradeSchema(): Promise<void> {
+  const row = await one<{ value: string }>("SELECT value FROM sia_settings WHERE key = 'schema_version'");
+  const ver = Number(row?.value ?? 0);
+  if (ver >= SCHEMA_VERSION) return;
+  if (ver < 3) await upgradeToV3();
+  if (ver < 4) await upgradeToV4();
+  await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
+}
+
+/** v4：活動新增「縣市／地區／活動內容」欄位（只新增欄位，既有資料全部保留） */
+const V4_EVENT_COLUMNS: [string, string][] = [
+  ['city', "TEXT NOT NULL DEFAULT ''"],
+  ['district', "TEXT NOT NULL DEFAULT ''"],
+  ['description', "TEXT NOT NULL DEFAULT ''"],
+];
+const SEED_EVENT_GEO: Record<string, [string, string]> = {
+  'EV-PREP01': ['花蓮縣', '花蓮市'], 'EV-LIVE01': ['臺中市', '北屯區'], 'EV-3MON01': ['臺北市', '士林區'],
+  'EV-DONE01': ['花蓮縣', '新城鄉'], 'EV-DONE02': ['臺北市', '信義區'], 'EV-DONE03': ['彰化縣', '鹿港鎮'],
+};
+
+async function upgradeToV4(): Promise<void> {
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_events)')).map((c) => c.name));
+  for (const [name, def] of V4_EVENT_COLUMNS) {
+    if (!cols.has(name)) await getDb().execute(`ALTER TABLE sia_events ADD COLUMN ${name} ${def}`);
+  }
+  await getDb().execute('CREATE INDEX IF NOT EXISTS sia_idx_events_geo ON sia_events(city, district)');
+  for (const [id, [city, district]] of Object.entries(SEED_EVENT_GEO)) {
+    await run("UPDATE sia_events SET city = ?, district = ? WHERE id = ? AND city = ''", [city, district, id]);
+  }
+  await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    ['system', 'migrate.v4', 'sia_events', '活動新增縣市、地區、活動內容欄位']);
+}
+
+async function upgradeToV3(): Promise<void> {
 
   const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_branches)')).map((c) => c.name));
   for (const [name, def] of V3_BRANCH_COLUMNS) {
@@ -51,7 +82,6 @@ export async function upgradeToV3(): Promise<void> {
     if (!target.pin_hash) await run('UPDATE sia_branches SET pin_hash = ? WHERE id = ?', [hashPin(m.pin), target.id]);
   }
 
-  await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
   await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
     ['system', 'migrate.v3', 'organization', `匯入督導區 ${result.regionsCreated} 個、分會新增 ${result.created}／更新 ${result.updated}；停用舊分會 ${legacy.length} 個`]);
 }

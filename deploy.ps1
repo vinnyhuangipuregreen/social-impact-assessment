@@ -237,6 +237,9 @@ if (-not $SkipGit) {
   if (-not $mail) { Native { git config user.email "$owner@users.noreply.github.com"; git config user.name $owner } }
   Native { git checkout -B $branch 2>&1 | Out-Null }
   Exec 'git' @('add', '-A')
+  # 組織主檔可能被使用者電腦的全域 gitignore 排除：記錄原因並強制加入
+  Native { git check-ignore -v src/data/organization.json 2>&1 | ForEach-Object { "   (check-ignore) $_" } | Out-Host }
+  Exec 'git' @('add', '-f', 'src/data')
   Native { git diff --cached --quiet }
   if ($LASTEXITCODE -ne 0) { Exec 'git' @('commit', '-m', "SIA 社會影響力評估平台 v2.0 — 全新架構（sia_ 資料表）") } else { Info '沒有新的變更需要提交' }
   $pushUrl = "https://x-access-token:$GITHUB_TOKEN@github.com/$owner/$RepoName.git"
@@ -295,6 +298,6 @@ Write-Host '══════════════════════ �
 if ($prodUrl) { Write-Host "  網站：$prodUrl" }
 if ($owner)   { Write-Host "  GitHub：https://github.com/$owner/$RepoName" }
 Write-Host "  後台密碼：$($sec['ADMIN_PASSWORD'])（存於 deploy\sia-secrets.env）"
-Write-Host '  分會示範登入：TP-001 / 260001（正式上線請至「推播與系統設定」隱藏示範帳號）'
+Write-Host '  分會示範登入：A101 / 260001（正式上線請至「推播與系統設定」隱藏示範帳號）'
 Write-Host ''
 try { Stop-Transcript | Out-Null } catch { }

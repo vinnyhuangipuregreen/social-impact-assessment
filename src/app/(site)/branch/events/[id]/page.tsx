@@ -19,9 +19,12 @@ export default async function BranchEventPage({ params, searchParams }: { params
     <div className="container-page py-10">
       <Link href="/branch" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到籌備專區</Link>
       <PageHeader eyebrow={e.id} title={e.name}
-        desc={<span className="inline-flex flex-wrap items-center gap-2"><PhaseBadge phase={e.phase} />{e.branch_code} {e.branch_name}（{e.region_name}）· {e.type} · {fmtDate(e.event_date)} · {e.location || '地點未填'} · 預估 {e.expected_count} 人 · 投入 {fmtMoney(e.budget)}</span>}
+        desc={<span className="inline-flex flex-wrap items-center gap-2"><PhaseBadge phase={e.phase} />{e.branch_code} {e.branch_name}（{e.region_name}）· {e.type} · {fmtDate(e.event_date)} · {[e.city, e.district].filter(Boolean).join(' ') || e.location || '地點未填'} · 預估 {e.expected_count} 人 · 投入 {fmtMoney(e.budget)}</span>}
         action={<Link href={`/branch/events/${e.id}/poster`} className="btn-gold"><Printer className="h-5 w-5" />列印 T1 現場海報</Link>} />
       {searchParams.created && <div className="mb-6"><Notice tone="ok">🎉 活動申請成功！4 份問卷連結已產生，請將 T0 報名表連結分享給報名者。</Notice></div>}
+      {e.description && (
+        <div className="mb-6"><Card title="活動內容"><p className="whitespace-pre-line leading-relaxed text-ink-soft">{e.description}</p></Card></div>
+      )}
       <div className="grid gap-5 md:grid-cols-2">
         {STAGES.map((st) => {
           const status = e.stages[st];

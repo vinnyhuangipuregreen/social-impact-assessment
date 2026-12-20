@@ -1,7 +1,7 @@
 import { all, batch, one, getDb } from '@/adapters/db';
 import { DDL, TABLES, SCHEMA_VERSION } from '@/lib/schema';
 import { ORG_ROWS, orgRegions } from '@/lib/org';
-import { upgradeToV3 } from './migrations';
+import { upgradeSchema } from './migrations';
 import { DEFAULT_TEMPLATE_SCHEMA, DEFAULT_SROI_PARAMS, DIMENSIONS } from '@/lib/default-template';
 import { hashPhone, hashPin } from '@/lib/security';
 import { computeDimScores, questionsFor } from '@/lib/scoring';
@@ -18,7 +18,7 @@ export function ensureDb(): Promise<void> {
       await createSchema();
       const has = await one<{ c: number }>('SELECT COUNT(*) AS c FROM sia_regions');
       if (!has || Number(has.c) === 0) await seed();
-      else await upgradeToV3(); // 非破壞性升級：只新增欄位與資料，不刪除任何既有紀錄
+      else await upgradeSchema(); // 非破壞性升級：只新增欄位與資料，不刪除任何既有紀錄
     })().catch((e) => { ready = null; throw e; });
   }
   return ready;
@@ -97,18 +97,18 @@ export async function seed(): Promise<{ participants: number; responses: number 
 
   // 活動（日期以今天為基準動態生成，讓各階段狀態永遠正確）
   const events = [
-    { id: 'EV-PREP01', branch: 'BR-O110', name: '無塑生活工作坊', type: '環保講座', offset: 21, expected: 40, budget: 30000, loc: '花蓮市文化局演講廳', counts: [14, 0, 0, 0] },
-    { id: 'EV-LIVE01', branch: 'BR-F111', name: '長者共餐關懷日', type: '社區關懷', offset: 0, expected: 35, budget: 45000, loc: '台中市北屯區活動中心', counts: [28, 19, 0, 0] },
-    { id: 'EV-3MON01', branch: 'BR-A101', name: '綠色家園公益路跑', type: '公益路跑', offset: -100, expected: 60, budget: 120000, loc: '台北市士林區社子島河濱公園', counts: [52, 45, 30, 0] },
-    { id: 'EV-DONE01', branch: 'BR-O101', name: '七星潭淨灘行動', type: '淨灘淨山', offset: -230, expected: 45, budget: 60000, loc: '花蓮縣七星潭海岸', counts: [38, 34, 27, 22] },
-    { id: 'EV-DONE02', branch: 'BR-A108', name: '低碳飲食講座', type: '環保講座', offset: -270, expected: 35, budget: 28000, loc: '台北市信義區活動中心', counts: [30, 27, 20, 16] },
-    { id: 'EV-DONE03', branch: 'BR-G111', name: '樂齡健康學習營', type: '樂齡學習', offset: -330, expected: 30, budget: 52000, loc: '彰化縣鹿港鎮老人會館', counts: [26, 24, 18, 15] },
+    { id: 'EV-PREP01', branch: 'BR-O110', name: '無塑生活工作坊', type: '環保講座', offset: 21, expected: 40, budget: 30000, loc: '花蓮市文化局演講廳', geo: ['花蓮縣', '花蓮市'], desc: '帶領社區民眾認識一次性塑膠的環境衝擊，現場示範自備餐具與減塑購物技巧。', counts: [14, 0, 0, 0] },
+    { id: 'EV-LIVE01', branch: 'BR-F111', name: '長者共餐關懷日', type: '社區關懷', offset: 0, expected: 35, budget: 45000, loc: '台中市北屯區活動中心', geo: ['臺中市', '北屯區'], desc: '邀請獨居與高齡長者共餐，並由志工進行健康關懷與生活陪伴。', counts: [28, 19, 0, 0] },
+    { id: 'EV-3MON01', branch: 'BR-A101', name: '綠色家園公益路跑', type: '公益路跑', offset: -100, expected: 60, budget: 120000, loc: '台北市士林區社子島河濱公園', geo: ['臺北市', '士林區'], desc: '5K 親子公益路跑，沿途設置環保補給站，報名費全數投入社區綠化。', counts: [52, 45, 30, 0] },
+    { id: 'EV-DONE01', branch: 'BR-O101', name: '七星潭淨灘行動', type: '淨灘淨山', offset: -230, expected: 45, budget: 60000, loc: '花蓮縣七星潭海岸', geo: ['花蓮縣', '新城鄉'], desc: '分組清理海岸垃圾並進行分類紀錄，結束後分享海洋廢棄物調查成果。', counts: [38, 34, 27, 22] },
+    { id: 'EV-DONE02', branch: 'BR-A108', name: '低碳飲食講座', type: '環保講座', offset: -270, expected: 35, budget: 28000, loc: '台北市信義區活動中心', geo: ['臺北市', '信義區'], desc: '介紹蔬食與在地當季飲食的減碳效益，並提供簡易料理示範。', counts: [30, 27, 20, 16] },
+    { id: 'EV-DONE03', branch: 'BR-G111', name: '樂齡健康學習營', type: '樂齡學習', offset: -330, expected: 30, budget: 52000, loc: '彰化縣鹿港鎮老人會館', geo: ['彰化縣', '鹿港鎮'], desc: '連續四週的樂齡課程，涵蓋健康操、防詐騙與數位生活應用。', counts: [26, 24, 18, 15] },
   ];
   for (const e of events) {
     const date = addDays(today, e.offset);
-    add(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, template_id, template_snapshot, created_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-      [e.id, e.branch, e.name, e.type, date, e.expected, e.budget, e.loc, tplId, tplJson, `${addDays(date, -35)} 10:00:00`]);
+    add(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, city, district, description, template_id, template_snapshot, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [e.id, e.branch, e.name, e.type, date, e.expected, e.budget, e.loc, e.geo[0], e.geo[1], e.desc, tplId, tplJson, `${addDays(date, -35)} 10:00:00`]);
   }
 
   // 參加者池

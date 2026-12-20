@@ -5,13 +5,13 @@ import { EventsBrowser } from './EventsBrowser';
 
 export const metadata = { title: '活動總覽' };
 
-export default async function AdminEvents({ searchParams }: { searchParams: { region?: string; code?: string; name?: string; phase?: string } }) {
+export default async function AdminEvents({ searchParams }: { searchParams: { region?: string; code?: string; name?: string; city?: string; district?: string; phase?: string } }) {
   const [events, regions] = await Promise.all([listEvents(), listOrgRegions()]);
   return (
     <>
-      <PageHeader title="活動總覽" desc="各分會申請的所有活動與 T0～T3 問卷時間鎖狀態。可依督導區、分會代碼、分會名稱篩選。" />
+      <PageHeader title="活動總覽" desc="各分會申請的所有活動與 T0～T3 問卷時間鎖狀態。可依督導區、分會代碼、分會名稱、縣市、地區篩選。" />
       <EventsBrowser events={events} regions={regions.filter((r) => r.active > 0).map((r) => r.name)}
-        initial={{ region: searchParams.region ?? '', code: searchParams.code ?? '', name: searchParams.name ?? '', phase: searchParams.phase ?? '' }} />
+        initial={{ region: searchParams.region ?? '', code: searchParams.code ?? '', name: searchParams.name ?? '', city: searchParams.city ?? '', district: searchParams.district ?? '', phase: searchParams.phase ?? '' }} />
     </>
   );
 }

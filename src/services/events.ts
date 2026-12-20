@@ -16,7 +16,7 @@ export interface EventWithStats extends SiaEvent {
 
 const BASE_SQL = `
   SELECT e.id, e.branch_id, b.code AS branch_code, b.name AS branch_name, r.name AS region_name,
-         e.name, e.type, e.event_date, e.expected_count, e.budget, e.location, e.template_id, t.name AS template_name, e.created_at,
+         e.name, e.type, e.event_date, e.expected_count, e.budget, e.location, e.city, e.district, e.description, e.template_id, t.name AS template_name, e.created_at,
          SUM(CASE WHEN s.stage='T0' THEN 1 ELSE 0 END) AS c0, SUM(CASE WHEN s.stage='T1' THEN 1 ELSE 0 END) AS c1,
          SUM(CASE WHEN s.stage='T2' THEN 1 ELSE 0 END) AS c2, SUM(CASE WHEN s.stage='T3' THEN 1 ELSE 0 END) AS c3
   FROM sia_events e
@@ -65,14 +65,15 @@ export async function getEventSchema(id: string): Promise<TemplateSchema | null>
 }
 
 export async function createEvent(branchId: string, input: {
-  name: string; type: string; event_date: string; expected_count: number; budget: number; location: string; template_id: string;
+  name: string; type: string; event_date: string; expected_count: number; budget: number; city: string; district: string; description: string; template_id: string;
 }): Promise<string> {
   const tpl = await getTemplate(input.template_id);
   if (!tpl || !tpl.active) throw new Error('TEMPLATE_UNAVAILABLE');
   const id = shortId('EV', 8);
-  await run(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, template_id, template_snapshot)
-             VALUES (?,?,?,?,?,?,?,?,?,?)`,
-    [id, branchId, input.name, input.type, input.event_date, input.expected_count, input.budget, input.location, tpl.id, JSON.stringify(tpl.schema)]);
+  await run(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, city, district, description, template_id, template_snapshot)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    [id, branchId, input.name, input.type, input.event_date, input.expected_count, input.budget, `${input.city}${input.district}`,
+     input.city, input.district, input.description, tpl.id, JSON.stringify(tpl.schema)]);
   return id;
 }
 

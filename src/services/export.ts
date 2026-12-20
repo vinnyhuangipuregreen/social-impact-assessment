@@ -21,8 +21,8 @@ export async function buildReport(kind: 'summary' | 'events' | 'sroi' | 'respons
   if (kind === 'events' || kind === 'all') {
     sheets.push({
       name: '活動明細',
-      header: ['活動代碼', '活動名稱', '類型', '督導區', '分會代碼', '分會名稱', '活動日期', '狀態', '預估人數', 'T0', 'T1', 'T2', 'T3', '投入（NT$）', '社會價值（NT$）', 'SROI'],
-      rows: d.events.map((e) => [e.id, e.name, e.type, e.region_name ?? '', e.branch_code ?? '', e.branch_name ?? '', fmtDate(e.event_date), PHASE_LABEL[e.phase],
+      header: ['活動代碼', '活動名稱', '類型', '督導區', '分會代碼', '分會名稱', '縣市', '地區', '活動日期', '狀態', '預估人數', 'T0', 'T1', 'T2', 'T3', '投入（NT$）', '社會價值（NT$）', 'SROI'],
+      rows: d.events.map((e) => [e.id, e.name, e.type, e.region_name ?? '', e.branch_code ?? '', e.branch_name ?? '', e.city ?? '', e.district ?? '', fmtDate(e.event_date), PHASE_LABEL[e.phase],
         e.expected_count, e.counts.T0, e.counts.T1, e.counts.T2, e.counts.T3, e.budget, Math.round(e.value), Number(e.sroi.toFixed(2))]),
     });
   }
