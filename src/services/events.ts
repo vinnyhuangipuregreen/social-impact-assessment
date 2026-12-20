@@ -1,0 +1,81 @@
+import { all, one, run } from '@/adapters/db';
+import { ensureDb } from './bootstrap';
+import { getSettings } from './settings';
+import { getTemplate } from './templates';
+import type { EventPhase, SiaEvent, Stage, TemplateSchema } from '@/lib/types';
+import { STAGES } from '@/lib/types';
+import { eventPhase, stageStatus, type StageStatus } from '@/lib/timelock';
+import { safeJson, shortId, taipeiDate } from '@/lib/util';
+import { DEFAULT_TEMPLATE_SCHEMA } from '@/lib/default-template';
+
+export interface EventWithStats extends SiaEvent {
+  phase: EventPhase;
+  counts: Record<Stage, number>;
+  stages: Record<Stage, StageStatus>;
+}
+
+const BASE_SQL = `
+  SELECT e.id, e.branch_id, b.code AS branch_code, b.name AS branch_name, r.name AS region_name,
+         e.name, e.type, e.event_date, e.expected_count, e.budget, e.location, e.template_id, t.name AS template_name, e.created_at,
+         SUM(CASE WHEN s.stage='T0' THEN 1 ELSE 0 END) AS c0, SUM(CASE WHEN s.stage='T1' THEN 1 ELSE 0 END) AS c1,
+         SUM(CASE WHEN s.stage='T2' THEN 1 ELSE 0 END) AS c2, SUM(CASE WHEN s.stage='T3' THEN 1 ELSE 0 END) AS c3
+  FROM sia_events e
+  JOIN sia_branches b ON b.id = e.branch_id
+  JOIN sia_regions r ON r.id = b.region_id
+  LEFT JOIN sia_templates t ON t.id = e.template_id
+  LEFT JOIN sia_responses s ON s.event_id = e.id`;
+
+type Raw = SiaEvent & { c0: number; c1: number; c2: number; c3: number };
+
+export async function timeLockMode(): Promise<'strict' | 'demo'> {
+  const s = await getSettings();
+  return s.time_lock_mode === 'demo' ? 'demo' : 'strict';
+}
+
+function decorate(r: Raw, today: string, mode: 'strict' | 'demo'): EventWithStats {
+  const { c0, c1, c2, c3, ...e } = r;
+  return {
+    ...e, expected_count: Number(e.expected_count), budget: Number(e.budget),
+    phase: eventPhase(e.event_date, today),
+    counts: { T0: Number(c0 ?? 0), T1: Number(c1 ?? 0), T2: Number(c2 ?? 0), T3: Number(c3 ?? 0) },
+    stages: Object.fromEntries(STAGES.map((s) => [s, stageStatus(e.event_date, s, today, mode)])) as Record<Stage, StageStatus>,
+  };
+}
+
+export async function listEvents(filter: { branchId?: string } = {}): Promise<EventWithStats[]> {
+  await ensureDb();
+  const today = taipeiDate();
+  const mode = await timeLockMode();
+  const where = filter.branchId ? 'WHERE e.branch_id = ?' : '';
+  const rows = await all<Raw>(`${BASE_SQL} ${where} GROUP BY e.id ORDER BY e.event_date DESC`, filter.branchId ? [filter.branchId] : []);
+  return rows.map((r) => decorate(r, today, mode));
+}
+
+export async function getEvent(id: string): Promise<EventWithStats | null> {
+  await ensureDb();
+  const r = await one<Raw>(`${BASE_SQL} WHERE e.id = ? GROUP BY e.id`, [id]);
+  if (!r || !r.id) return null;
+  return decorate(r, taipeiDate(), await timeLockMode());
+}
+
+/** 取得活動建立當下凍結的模板快照，避免模板改版影響進行中的活動 */
+export async function getEventSchema(id: string): Promise<TemplateSchema | null> {
+  const r = await one<{ template_snapshot: string }>('SELECT template_snapshot FROM sia_events WHERE id = ?', [id]);
+  return r ? safeJson<TemplateSchema>(r.template_snapshot, DEFAULT_TEMPLATE_SCHEMA) : null;
+}
+
+export async function createEvent(branchId: string, input: {
+  name: string; type: string; event_date: string; expected_count: number; budget: number; location: string; template_id: string;
+}): Promise<string> {
+  const tpl = await getTemplate(input.template_id);
+  if (!tpl || !tpl.active) throw new Error('TEMPLATE_UNAVAILABLE');
+  const id = shortId('EV', 8);
+  await run(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, template_id, template_snapshot)
+             VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    [id, branchId, input.name, input.type, input.event_date, input.expected_count, input.budget, input.location, tpl.id, JSON.stringify(tpl.schema)]);
+  return id;
+}
+
+export function surveyPath(eventId: string, stage: Stage): string {
+  return `/survey/${eventId}/${stage}`;
+}

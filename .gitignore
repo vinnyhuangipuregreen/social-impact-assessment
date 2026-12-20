@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+data/*.db
+data/*.db-*
+backup/
+deploy/
+*.env
+.env*
+!.env.example
+.vercel
+*.tsbuildinfo

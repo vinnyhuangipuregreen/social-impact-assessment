@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 全站字型：昭源環方（Chiron GoRound TC）
+   1) 優先使用使用者電腦已安裝的「昭源環方」
+   2) 其次載入 Google Fonts 上的 Chiron GoRound TC（layout.tsx 已引入）
+   3) Fallback：Noto Sans TC → 微軟正黑體 */
+@font-face {
+  font-family: '昭源環方';
+  src: local('昭源環方'), local('Chiron GoRound TC'), local('ChironGoRoundTC-Regular'), local('ChironGoRoundTC');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: '昭源環方';
+  src: local('昭源環方 Bold'), local('Chiron GoRound TC Bold'), local('ChironGoRoundTC-Bold');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --forest: #0B5D27;
+  --sprout: #65B307;
+  --gold: #C9A23F;
+  --canvas: #F8FAF8;
+  --ink: #1E2923;
+}
+
+html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+body { @apply bg-canvas text-ink font-sans antialiased; letter-spacing: 0.02em; }
+h1, h2, h3, h4 { @apply text-ink font-bold tracking-wide; }
+::selection { background: #DDEFC2; }
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .card { @apply rounded-2xl border border-line bg-white shadow-card; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 text-[17px] font-bold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-sprout/40 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-forest text-white hover:bg-forest-800 active:bg-forest-900; }
+  .btn-sprout { @apply btn bg-sprout text-white hover:bg-sprout-700; }
+  .btn-gold { @apply btn bg-gold text-white hover:bg-gold-700; }
+  .btn-outline { @apply btn border-2 border-forest bg-white text-forest hover:bg-forest-50; }
+  .btn-ghost { @apply btn text-forest hover:bg-forest-50; }
+  .btn-sm { @apply min-h-[40px] rounded-lg px-3 text-[15px]; }
+  .input { @apply min-h-[52px] w-full rounded-xl border-2 border-line bg-white px-4 text-[17px] text-ink placeholder:text-ink-mute focus:border-sprout focus:outline-none focus:ring-4 focus:ring-sprout/20; }
+  .label { @apply mb-1.5 block text-[16px] font-bold text-ink; }
+  .hint { @apply mt-1 text-[14px] text-ink-mute; }
+  .err { @apply mt-1 text-[15px] font-bold text-red-700; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[14px] font-bold; }
+  .table-base { @apply w-full text-left text-[15px]; }
+  .table-base th { @apply whitespace-nowrap border-b-2 border-line bg-forest-50 px-3 py-2.5 font-bold text-forest; }
+  .table-base td { @apply border-b border-line px-3 py-2.5 align-middle; }
+  .table-base tr:hover td { @apply bg-canvas; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

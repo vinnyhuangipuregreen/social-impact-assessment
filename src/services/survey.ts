@@ -1,0 +1,134 @@
+import { one, run } from '@/adapters/db';
+import { ensureDb } from './bootstrap';
+import { getEvent, getEventSchema } from './events';
+import { scheduleFollowups, markAnswered } from './notifications';
+import { audit, getSettings } from './settings';
+import { BIND_PREFIX, lineOaMessageUrl } from '@/lib/line';
+import { hashPhone } from '@/lib/security';
+import { computeDimScores, questionsFor, validateAnswers } from '@/lib/scoring';
+import type { Answers, Role, Stage } from '@/lib/types';
+import { maskPhone, normalizePhone, shortId } from '@/lib/util';
+import { signSession, verifySession } from '@/lib/session';
+
+export class SurveyError extends Error {
+  constructor(public code: string, message: string, public status = 400, public fields?: Record<string, string>) { super(message); }
+}
+
+export async function getSurveyForm(eventId: string, stage: Stage) {
+  await ensureDb();
+  const ev = await getEvent(eventId);
+  if (!ev) return null;
+  const schema = await getEventSchema(eventId);
+  if (!schema) return null;
+  return {
+    event: { id: ev.id, name: ev.name, type: ev.type, event_date: ev.event_date, location: ev.location, branch_name: ev.branch_name ?? '', branch_code: ev.branch_code ?? '', region_name: ev.region_name ?? '' },
+    status: ev.stages[stage],
+    schema: { dimensions: schema.dimensions, stage: schema.stages[stage] },
+  };
+}
+
+export async function lookupParticipant(eventId: string, stage: Stage, rawPhone: string) {
+  await ensureDb();
+  const phone = normalizePhone(rawPhone);
+  if (!phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確，請輸入 09 開頭的 10 碼號碼');
+  const p = await one<{ id: string; is_fgs: number }>('SELECT id, is_fgs FROM sia_participants WHERE phone_hash = ?', [hashPhone(phone)]);
+  if (!p) return { known: false, masked: maskPhone(phone), role: null, hasBaseline: false, alreadySubmitted: false };
+  const base = await one<{ role: Role }>(`SELECT role FROM sia_responses WHERE event_id=? AND participant_id=? AND stage='T0'`, [eventId, p.id]);
+  const done = await one<{ id: string }>('SELECT id FROM sia_responses WHERE event_id=? AND participant_id=? AND stage=?', [eventId, p.id, stage]);
+  return { known: true, masked: maskPhone(phone), role: base?.role ?? null, hasBaseline: !!base, alreadySubmitted: !!done, isFgs: Number(p.is_fgs) === 1 };
+}
+
+export interface SubmitInput {
+  phone: string; name: string; role: Role; is_fgs: boolean; supervisor_area: string; fgs_branch: string; answers: Answers;
+}
+
+export async function submitSurvey(eventId: string, stage: Stage, input: SubmitInput) {
+  await ensureDb();
+  const ev = await getEvent(eventId);
+  if (!ev) throw new SurveyError('NOT_FOUND', '找不到這個活動', 404);
+  const st = ev.stages[stage];
+  if (st.state === 'locked') throw new SurveyError('LOCKED', `此問卷將於 ${st.opensOn} 開放填寫`, 423);
+  if (st.state === 'closed') throw new SurveyError('CLOSED', '此問卷已截止，感謝您的關心', 410);
+
+  const phone = normalizePhone(input.phone);
+  if (!phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確', 400, { phone: '請輸入 09 開頭的 10 碼手機號碼' });
+  const schema = (await getEventSchema(eventId))!;
+  const hash = hashPhone(phone);
+
+  let p = await one<{ id: string; line_user_id: string | null }>('SELECT id, line_user_id FROM sia_participants WHERE phone_hash = ?', [hash]);
+  // 後續階段沿用 T0 的身分（一般／幹部），確保題組一致
+  let role = input.role;
+  if (p && stage !== 'T0') {
+    const base = await one<{ role: Role }>(`SELECT role FROM sia_responses WHERE event_id=? AND participant_id=? AND stage='T0'`, [eventId, p.id]);
+    if (base) role = base.role;
+  }
+
+  const questions = questionsFor(schema, stage, role);
+  const allowed = new Set(questions.map((q) => q.id));
+  const answers: Answers = Object.fromEntries(Object.entries(input.answers).filter(([k]) => allowed.has(k)));
+  const errors = validateAnswers(questions, answers);
+  if (Object.keys(errors).length) throw new SurveyError('VALIDATION', '部分題目尚未完成', 422, errors);
+
+  if (!p) {
+    const id = shortId('P', 10);
+    await run(`INSERT INTO sia_participants (id, phone_hash, phone_masked, name, is_fgs, supervisor_area, fgs_branch) VALUES (?,?,?,?,?,?,?)`,
+      [id, hash, maskPhone(phone), input.name.slice(0, 30), input.is_fgs ? 1 : 0, input.is_fgs ? input.supervisor_area : '', input.is_fgs ? input.fgs_branch : '']);
+    p = { id, line_user_id: null };
+  } else if (stage === 'T0') {
+    await run(`UPDATE sia_participants SET name = COALESCE(NULLIF(?, ''), name), is_fgs=?, supervisor_area=?, fgs_branch=? WHERE id=?`,
+      [input.name.slice(0, 30), input.is_fgs ? 1 : 0, input.is_fgs ? input.supervisor_area : '', input.is_fgs ? input.fgs_branch : '', p.id]);
+  }
+
+  const exists = await one<{ id: string }>('SELECT id FROM sia_responses WHERE event_id=? AND participant_id=? AND stage=?', [eventId, p.id, stage]);
+  if (exists) throw new SurveyError('DUPLICATE', '您已完成此階段問卷，感謝您！', 409);
+
+  const dims = computeDimScores(schema, stage, role, answers);
+  await run(`INSERT INTO sia_responses (id, event_id, participant_id, stage, role, answers_json, dim_scores_json) VALUES (?,?,?,?,?,?,?)`,
+    [shortId('RS', 12), eventId, p.id, stage, role, JSON.stringify(answers), JSON.stringify(dims)]);
+
+  if (stage === 'T0') await scheduleFollowups(eventId, ev.event_date, p.id, p.line_user_id);
+  await markAnswered(eventId, p.id, stage);
+  await audit('participant', 'survey.submit', `${eventId}/${stage}`, maskPhone(phone));
+
+  const token = await signSession({ kind: 'participant', sub: p.id, exp: Date.now() + 2 * 3600_000 });
+  return { ok: true, role, masked: maskPhone(phone), lineBound: !!p.line_user_id, token };
+}
+
+/**
+ * 綁定 LINE：
+ * - 推播通道為 LINE 且已完成「測試連線」（取得官方帳號 ID）→ 產生 6 碼綁定碼，開啟官方帳號聊天室預填「綁定 XXXXXX」，
+ *   參加者送出後由 Webhook 取得真實 LINE userId 完成綁定。
+ * - 其他情況（Mock 展示）→ 寫入模擬 ID。
+ */
+export async function startLineBinding(token: string): Promise<
+  { mode: 'line'; url: string; code: string; basicId: string; displayName: string } | { mode: 'mock' }
+> {
+  const s = await verifySession(token, 'participant');
+  if (!s) throw new SurveyError('UNAUTHORIZED', '連結已過期，請重新填寫後再綁定', 401);
+  const settings = await getSettings();
+  if (settings.notify_driver === 'line' && settings.line_basic_id) {
+    const code = shortId('', 6);
+    await run(`INSERT INTO sia_line_bindings (code, participant_id, expires_at) VALUES (?, ?, datetime('now', '+30 minutes'))`, [code, s.sub]);
+    return { mode: 'line', code, basicId: settings.line_basic_id, displayName: settings.line_display_name ?? '', url: lineOaMessageUrl(settings.line_basic_id, `${BIND_PREFIX} ${code}`) };
+  }
+  const lineId = `Umock${shortId('', 12).toLowerCase()}`;
+  await run('UPDATE sia_participants SET line_user_id = COALESCE(line_user_id, ?) WHERE id = ?', [lineId, s.sub]);
+  await run(`UPDATE sia_notifications SET channel='line' WHERE participant_id=? AND status='pending'`, [s.sub]);
+  return { mode: 'mock' };
+}
+
+/** Webhook 收到「綁定 XXXXXX」時呼叫：以真實 LINE userId 完成綁定 */
+export async function completeLineBinding(code: string, lineUserId: string): Promise<'ok' | 'invalid' | 'expired'> {
+  const b = await one<{ participant_id: string; expired: number; used_at: string | null }>(
+    `SELECT participant_id, CASE WHEN expires_at < datetime('now') THEN 1 ELSE 0 END AS expired, used_at FROM sia_line_bindings WHERE code = ?`, [code.toUpperCase()]);
+  if (!b || b.used_at) return 'invalid';
+  if (Number(b.expired) === 1) return 'expired';
+  await run('UPDATE sia_participants SET line_user_id = ? WHERE id = ?', [lineUserId, b.participant_id]);
+  // 因未綁定 LINE 而略過或失敗的推播重新排入待發送；其餘待發送改走 LINE
+  await run(`UPDATE sia_notifications SET status = 'pending', error = NULL, sent_at = NULL
+             WHERE participant_id = ? AND ((status = 'skipped' AND error LIKE '%LINE%') OR (status = 'failed' AND error LIKE '%LINE API 400%'))`, [b.participant_id]);
+  await run(`UPDATE sia_notifications SET channel = 'line' WHERE participant_id = ? AND status = 'pending'`, [b.participant_id]);
+  await run(`UPDATE sia_line_bindings SET used_at = datetime('now') WHERE code = ?`, [code.toUpperCase()]);
+  await audit('line', 'line.bind', b.participant_id, '已透過官方帳號完成綁定');
+  return 'ok';
+}

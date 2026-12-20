@@ -1,0 +1,57 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, Download, ExternalLink, Lock, Printer } from 'lucide-react';
+import { getBranchSession, requestOrigin } from '@/lib/auth';
+import { getEvent } from '@/services/events';
+import { Card, LockBadge, Notice, PageHeader, PhaseBadge, Progress } from '@/components/ui';
+import { CopyButton } from '@/components/ClientBits';
+import { STAGES, STAGE_META } from '@/lib/types';
+import { fmtDate, fmtMoney } from '@/lib/util';
+
+export const dynamic = 'force-dynamic';
+
+export default async function BranchEventPage({ params, searchParams }: { params: { id: string }; searchParams: { created?: string } }) {
+  const s = await getBranchSession();
+  const e = await getEvent(params.id);
+  if (!e || !s || e.branch_id !== s.sub) notFound();
+  const origin = requestOrigin();
+  return (
+    <div className="container-page py-10">
+      <Link href="/branch" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到籌備專區</Link>
+      <PageHeader eyebrow={e.id} title={e.name}
+        desc={<span className="inline-flex flex-wrap items-center gap-2"><PhaseBadge phase={e.phase} />{e.branch_code} {e.branch_name}（{e.region_name}）· {e.type} · {fmtDate(e.event_date)} · {e.location || '地點未填'} · 預估 {e.expected_count} 人 · 投入 {fmtMoney(e.budget)}</span>}
+        action={<Link href={`/branch/events/${e.id}/poster`} className="btn-gold"><Printer className="h-5 w-5" />列印 T1 現場海報</Link>} />
+      {searchParams.created && <div className="mb-6"><Notice tone="ok">🎉 活動申請成功！4 份問卷連結已產生，請將 T0 報名表連結分享給報名者。</Notice></div>}
+      <div className="grid gap-5 md:grid-cols-2">
+        {STAGES.map((st) => {
+          const status = e.stages[st];
+          const path = `/survey/${e.id}/${st}`;
+          const url = `${origin}${path}`;
+          const denom = st === 'T0' ? e.expected_count : e.counts.T0;
+          return (
+            <Card key={st} title={<span className="flex items-center gap-2">{STAGE_META[st].label}<LockBadge state={status.state} /></span>}
+              subtitle={status.opensOn ? `開放期間 ${fmtDate(status.opensOn)} ～ ${fmtDate(status.closesOn)}` : `即日起 ～ ${fmtDate(status.closesOn)}`}>
+              <div className="flex gap-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/api/v1/qr?path=${encodeURIComponent(path)}`} alt={`${st} QR Code`} className="h-28 w-28 shrink-0 rounded-lg border border-line" />
+                <div className="min-w-0 flex-1">
+                  <div className="break-all rounded-lg bg-canvas px-3 py-2 font-mono text-[14px] text-ink-soft">{url}</div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <CopyButton text={url} />
+                    <a className="btn-outline btn-sm" href={`/api/v1/qr?path=${encodeURIComponent(path)}&format=png`}><Download className="h-4 w-4" />QR 圖檔</a>
+                    <a className="btn-ghost btn-sm" href={path} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />預覽</a>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-4">
+                <div className="mb-1 flex justify-between text-[15px]"><span className="text-ink-soft">回收進度</span><b>{e.counts[st]} / {denom} 份</b></div>
+                <Progress value={e.counts[st]} max={denom} tone={st === 'T0' ? 'gold' : 'sprout'} />
+              </div>
+              {status.state === 'locked' && <p className="mt-3 flex items-center gap-1.5 text-[15px] text-gold-700"><Lock className="h-4 w-4" />{status.daysUntilOpen} 天後自動解鎖，系統將推播通知參加者</p>}
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

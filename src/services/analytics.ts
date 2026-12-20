@@ -1,0 +1,142 @@
+import { all, one } from '@/adapters/db';
+import { ensureDb } from './bootstrap';
+import { listEvents, type EventWithStats } from './events';
+import { getSroiParams } from './settings';
+import { computeSroi, type SroiEventInput, type SroiResult } from '@/lib/sroi';
+import type { SroiParams, Stage } from '@/lib/types';
+import { STAGES } from '@/lib/types';
+import { safeJson } from '@/lib/util';
+
+interface RespLite { event_id: string; participant_id: string; stage: Stage; dim_scores_json: string; submitted_at: string }
+
+export async function buildSroiInputs(events: EventWithStats[]): Promise<SroiEventInput[]> {
+  const ids = events.map((e) => e.id);
+  if (!ids.length) return [];
+  const rows = await all<RespLite>(
+    `SELECT event_id, participant_id, stage, dim_scores_json, submitted_at FROM sia_responses WHERE event_id IN (${ids.map(() => '?').join(',')})`, ids);
+  const byEvent = new Map<string, Map<string, Partial<Record<Stage, Record<string, number>>>>>();
+  for (const r of rows) {
+    const m = byEvent.get(r.event_id) ?? new Map();
+    const p = m.get(r.participant_id) ?? {};
+    p[r.stage] = safeJson<Record<string, number>>(r.dim_scores_json, {});
+    m.set(r.participant_id, p);
+    byEvent.set(r.event_id, m);
+  }
+  return events.map((e) => {
+    const pairs: SroiEventInput['pairs'] = [];
+    for (const p of byEvent.get(e.id)?.values() ?? []) {
+      if (!p.T0) continue;
+      const latest: Stage | undefined = p.T3 ? 'T3' : p.T2 ? 'T2' : p.T1 ? 'T1' : undefined;
+      if (!latest) continue;
+      pairs.push({ d0: p.T0, dl: p[latest]!, latest });
+    }
+    return { id: e.id, name: e.name, type: e.type, budget: e.budget, t0Count: e.counts.T0, pairs };
+  });
+}
+
+export interface FunnelItem { stage: Stage; count: number; eligible: number; rate: number }
+
+export function stageRates(events: EventWithStats[]): FunnelItem[] {
+  return STAGES.map((s) => {
+    // 只計入「該階段已開放過」的活動，避免未開放階段拉低回收率
+    const evs = events.filter((e) => e.stages[s].state !== 'locked');
+    const count = evs.reduce((a, e) => a + e.counts[s], 0);
+    const eligible = s === 'T0' ? evs.reduce((a, e) => a + e.expected_count, 0) : evs.reduce((a, e) => a + e.counts.T0, 0);
+    return { stage: s, count, eligible, rate: eligible ? count / eligible : 0 };
+  });
+}
+
+export interface Dashboard {
+  kpi: { events: number; participants: number; responses: number; avgRate: number; sroi: number; totalValue: number; totalInvestment: number; activeBranches: number };
+  funnel: FunnelItem[];
+  byType: { type: string; events: number; participants: number; value: number; ratio: number }[];
+  byRegion: { region: string; branches: number; events: number; participants: number; value: number; ratio: number }[];
+  org: { regions: number; branches: number; activeRegions: number };
+  monthly: { month: string; T0: number; T1: number; T2: number; T3: number }[];
+  dimTrend: { dimension: string; T0: number; T1: number; T2: number; T3: number }[];
+  events: (EventWithStats & { sroi: number; value: number; confirmed: boolean })[];
+  sroi: SroiResult;
+  params: SroiParams;
+  sroiInputs: SroiEventInput[];
+}
+
+export async function getDashboard(filter: { branchId?: string } = {}): Promise<Dashboard> {
+  await ensureDb();
+  const events = await listEvents(filter);
+  const params = await getSroiParams();
+  const inputs = await buildSroiInputs(events);
+  const sroi = computeSroi(inputs, params);
+  const ids = events.map((e) => e.id);
+  const rows = ids.length
+    ? await all<RespLite>(`SELECT event_id, participant_id, stage, dim_scores_json, submitted_at FROM sia_responses WHERE event_id IN (${ids.map(() => '?').join(',')})`, ids)
+    : [];
+
+  const funnel = stageRates(events);
+  const rated = funnel.filter((f) => f.eligible > 0);
+  const participants = new Set(rows.filter((r) => r.stage === 'T0').map((r) => r.participant_id)).size;
+
+  // 月度趨勢（近 12 個月）
+  const months: string[] = [];
+  const now = new Date();
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    months.push(d.toISOString().slice(0, 7));
+  }
+  const monthly = months.map((m) => ({ month: m, T0: 0, T1: 0, T2: 0, T3: 0 }));
+  for (const r of rows) {
+    const idx = months.indexOf(String(r.submitted_at).slice(0, 7));
+    if (idx >= 0) monthly[idx][r.stage]++;
+  }
+
+  // 向度平均分數變化
+  const sums: Record<string, Record<Stage, { t: number; n: number }>> = {};
+  for (const d of params.dimensions) sums[d.key] = { T0: { t: 0, n: 0 }, T1: { t: 0, n: 0 }, T2: { t: 0, n: 0 }, T3: { t: 0, n: 0 } };
+  for (const r of rows) {
+    const ds = safeJson<Record<string, number>>(r.dim_scores_json, {});
+    for (const [k, v] of Object.entries(ds)) if (sums[k]) { sums[k][r.stage].t += v; sums[k][r.stage].n++; }
+  }
+  const dimTrend = params.dimensions.map((d) => {
+    const s = sums[d.key];
+    const avg = (st: Stage) => (s[st].n ? Math.round((s[st].t / s[st].n) * 100) / 100 : 0);
+    return { dimension: d.label, T0: avg('T0'), T1: avg('T1'), T2: avg('T2'), T3: avg('T3') };
+  });
+
+  const typeMap = new Map<string, { type: string; events: number; participants: number; value: number; inv: number }>();
+  for (const e of events) {
+    const ev = sroi.events.find((x) => x.id === e.id);
+    const t = typeMap.get(e.type) ?? { type: e.type, events: 0, participants: 0, value: 0, inv: 0 };
+    t.events++; t.participants += e.counts.T0; t.value += ev?.value ?? 0; t.inv += ev?.investment ?? 0;
+    typeMap.set(e.type, t);
+  }
+  const byType = [...typeMap.values()].map(({ inv, ...t }) => ({ ...t, ratio: inv ? t.value / inv : 0 })).sort((a, b) => b.value - a.value);
+
+  const regionMap = new Map<string, { region: string; branchSet: Set<string>; events: number; participants: number; value: number; inv: number }>();
+  for (const e of events) {
+    const key = e.region_name ?? '未分類';
+    const ev = sroi.events.find((x) => x.id === e.id);
+    const t = regionMap.get(key) ?? { region: key, branchSet: new Set<string>(), events: 0, participants: 0, value: 0, inv: 0 };
+    t.branchSet.add(e.branch_id); t.events++; t.participants += e.counts.T0; t.value += ev?.value ?? 0; t.inv += ev?.investment ?? 0;
+    regionMap.set(key, t);
+  }
+  const byRegion = [...regionMap.values()].map(({ branchSet, inv, ...t }) => ({ ...t, branches: branchSet.size, ratio: inv ? t.value / inv : 0 }))
+    .sort((a, b) => b.participants - a.participants);
+  const orgCounts = await one<{ regions: number; branches: number }>(
+    `SELECT (SELECT COUNT(DISTINCT region_id) FROM sia_branches WHERE active = 1) AS regions, (SELECT COUNT(*) FROM sia_branches WHERE active = 1) AS branches`);
+
+  return {
+    byRegion,
+    org: { regions: Number(orgCounts?.regions ?? 0), branches: Number(orgCounts?.branches ?? 0), activeRegions: byRegion.length },
+    kpi: {
+      events: events.length, participants, responses: rows.length,
+      avgRate: rated.length ? rated.reduce((a, f) => a + f.rate, 0) / rated.length : 0,
+      sroi: sroi.ratio, totalValue: sroi.totalValue, totalInvestment: sroi.totalInvestment,
+      activeBranches: new Set(events.map((e) => e.branch_id)).size,
+    },
+    funnel, byType, monthly, dimTrend,
+    events: events.map((e) => {
+      const r = sroi.events.find((x) => x.id === e.id);
+      return { ...e, sroi: r?.ratio ?? 0, value: r?.value ?? 0, confirmed: r?.confirmed ?? false };
+    }),
+    sroi, params, sroiInputs: inputs,
+  };
+}

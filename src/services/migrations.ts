@@ -1,0 +1,93 @@
+import { all, getDb, one, run } from '@/adapters/db';
+import { ORG_ROWS, orgRegions } from '@/lib/org';
+import { SCHEMA_VERSION } from '@/lib/schema';
+import { hashPin } from '@/lib/security';
+
+const V3_BRANCH_COLUMNS: [string, string][] = [
+  ['verify_status', "TEXT NOT NULL DEFAULT '原有資料'"],
+  ['discrepancy', "TEXT NOT NULL DEFAULT ''"],
+  ['alt_name', "TEXT NOT NULL DEFAULT ''"],
+  ['basis', "TEXT NOT NULL DEFAULT ''"],
+  ['source_url', "TEXT NOT NULL DEFAULT ''"],
+  ['ref_urls', "TEXT NOT NULL DEFAULT '[]'"],
+  ['note', "TEXT NOT NULL DEFAULT ''"],
+  ['updated_at', "TEXT NOT NULL DEFAULT ''"],
+];
+
+/** v2 示範資料對照（只處理系統自動產生的示範活動，不動任何使用者建立的資料） */
+const LEGACY_DEMO_MAP: Record<string, { to: string; pin: string }> = {
+  'BR-TP001': { to: 'A101', pin: '260001' }, 'BR-TP003': { to: 'A108', pin: '260002' },
+  'BR-TC001': { to: 'F111', pin: '260003' }, 'BR-CH001': { to: 'G111', pin: '260004' },
+  'BR-HL001': { to: 'O101', pin: '260005' }, 'BR-HL002': { to: 'O110', pin: '260006' },
+};
+const SEED_EVENT_IDS = ['EV-PREP01', 'EV-LIVE01', 'EV-3MON01', 'EV-DONE01', 'EV-DONE02', 'EV-DONE03'];
+
+/**
+ * 非破壞性升級到 v3：
+ * 1. sia_branches 新增組織欄位（已存在則略過）
+ * 2. 依 organization.csv 新增／更新督導區與分會（以分會代碼為鍵，保留驗證碼與聯絡人）
+ * 3. 不在組織主檔中的舊分會改為「停用」，資料與歷史活動全部保留
+ */
+export async function upgradeToV3(): Promise<void> {
+  const ver = await one<{ value: string }>("SELECT value FROM sia_settings WHERE key = 'schema_version'");
+  if (ver && Number(ver.value) >= SCHEMA_VERSION) return;
+
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_branches)')).map((c) => c.name));
+  for (const [name, def] of V3_BRANCH_COLUMNS) {
+    if (!cols.has(name)) await getDb().execute(`ALTER TABLE sia_branches ADD COLUMN ${name} ${def}`);
+  }
+
+  const result = await syncOrganization(ORG_ROWS);
+
+  // 舊版示範分會：停用（不刪除）
+  const legacy = await all<{ id: string }>(`SELECT id FROM sia_branches WHERE code NOT IN (${ORG_ROWS.map(() => '?').join(',')})`, ORG_ROWS.map((o) => o.code));
+  for (const b of legacy) await run(`UPDATE sia_branches SET active = 0, note = CASE WHEN note = '' THEN '不在正式組織主檔中，已停用' ELSE note END WHERE id = ?`, [b.id]);
+
+  // 示範活動改掛到正式分會，並為對應示範分會開通登入
+  for (const [legacyId, m] of Object.entries(LEGACY_DEMO_MAP)) {
+    const target = await one<{ id: string; pin_hash: string }>('SELECT id, pin_hash FROM sia_branches WHERE code = ?', [m.to]);
+    if (!target) continue;
+    await run(`UPDATE sia_events SET branch_id = ? WHERE branch_id = ? AND id IN (${SEED_EVENT_IDS.map(() => '?').join(',')})`, [target.id, legacyId, ...SEED_EVENT_IDS]);
+    if (!target.pin_hash) await run('UPDATE sia_branches SET pin_hash = ? WHERE id = ?', [hashPin(m.pin), target.id]);
+  }
+
+  await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
+  await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    ['system', 'migrate.v3', 'organization', `匯入督導區 ${result.regionsCreated} 個、分會新增 ${result.created}／更新 ${result.updated}；停用舊分會 ${legacy.length} 個`]);
+}
+
+export interface SyncResult { regionsCreated: number; created: number; updated: number }
+
+/** 以分會代碼為鍵，同步組織主檔（新增或更新，不刪除） */
+export async function syncOrganization(rows: typeof ORG_ROWS): Promise<SyncResult> {
+  const existingRegions = new Map((await all<{ id: string; name: string }>('SELECT id, name FROM sia_regions')).map((r) => [r.name, r.id]));
+  const usedCodes = new Set((await all<{ code: string }>('SELECT code FROM sia_regions')).map((r) => r.code));
+  let regionsCreated = 0;
+  let n = usedCodes.size;
+  for (const r of orgRegions(rows)) {
+    if (existingRegions.has(r.name)) continue;
+    let code = r.code;
+    while (usedCodes.has(code)) code = `R${String(++n).padStart(2, '0')}`;
+    usedCodes.add(code);
+    const id = `RG-${code}`;
+    await run('INSERT INTO sia_regions (id, code, name) VALUES (?,?,?)', [id, code, r.name]);
+    existingRegions.set(r.name, id);
+    regionsCreated++;
+  }
+  const existing = new Set((await all<{ code: string }>('SELECT code FROM sia_branches')).map((b) => b.code));
+  let created = 0, updated = 0;
+  const stmts = rows.map((o) => {
+    if (existing.has(o.code)) updated++; else created++;
+    return {
+      sql: `INSERT INTO sia_branches (id, code, name, region_id, pin_hash, verify_status, discrepancy, alt_name, basis, source_url, ref_urls, updated_at)
+            VALUES (?,?,?,?,'',?,?,?,?,?,?,datetime('now'))
+            ON CONFLICT(code) DO UPDATE SET name = excluded.name, region_id = excluded.region_id, verify_status = excluded.verify_status,
+              discrepancy = excluded.discrepancy, alt_name = excluded.alt_name, basis = excluded.basis, source_url = excluded.source_url,
+              ref_urls = excluded.ref_urls, updated_at = excluded.updated_at`,
+      args: [`BR-${o.code}`, o.code, o.name, existingRegions.get(o.region)!, o.status || '原有資料', o.discrepancy, o.altName, o.basis, o.source, JSON.stringify(o.refs)],
+    };
+  });
+  const CHUNK = 200;
+  for (let i = 0; i < stmts.length; i += CHUNK) await getDb().batch(stmts.slice(i, i + CHUNK), 'write');
+  return { regionsCreated, created, updated };
+}
