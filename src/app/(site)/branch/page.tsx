@@ -4,9 +4,7 @@ import { getBranchSession } from '@/lib/auth';
 import { listEvents } from '@/services/events';
 import { getSettings } from '@/services/settings';
 import { DEMO_BRANCHES } from '@/services/bootstrap';
-import { findPublicBranch } from '@/services/organization';
 import { Empty, PageHeader, PhaseBadge, Progress, StageChip } from '@/components/ui';
-import { LogoutButton } from '@/components/ClientBits';
 import { BranchLogin } from './BranchLogin';
 import { STAGES } from '@/lib/types';
 import { fmtDate } from '@/lib/util';
@@ -26,11 +24,11 @@ export default async function BranchPage() {
       </div>
     );
   }
-  const [events, me] = await Promise.all([listEvents({ branchId: s.sub }), findPublicBranch(s.code)]);
+  const events = await listEvents({ branchId: s.sub });
   return (
     <div className="container-page py-10">
-      <PageHeader eyebrow={`${s.code}　·　${me?.region ?? ''}`} title={`${s.name}｜籌備專區`} desc="以下為本分會所有活動的問卷回收進度。"
-        action={<><Link href="/branch/events/new" className="btn-primary"><CalendarPlus className="h-5 w-5" />申請新活動</Link><LogoutButton endpoint="/api/v1/auth/branch" to="/branch" /></>} />
+      <PageHeader eyebrow="BRANCH PORTAL" title="分會籌備專區" desc="以下為本分會所有活動的問卷回收進度。"
+        action={<Link href="/branch/events/new" className="btn-primary"><CalendarPlus className="h-5 w-5" />申請新活動</Link>} />
       {events.length === 0 ? (
         <Empty title="尚未申請任何活動" desc="點選「申請新活動」，填寫活動資訊後即可取得問卷連結與 QR Code。"
           action={<Link href="/branch/events/new" className="btn-primary">申請第一場活動</Link>} />

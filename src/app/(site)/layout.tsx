@@ -1,9 +1,20 @@
-import { SiteHeader, SiteFooter } from '@/components/SiteHeader';
+import { SiteHeader, SiteFooter, type BranchIdentity } from '@/components/SiteHeader';
+import { getBranchSession } from '@/lib/auth';
+import { findPublicBranch } from '@/services/organization';
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+/** 分會登入後，將身分顯示於頂部導覽列 */
+async function currentBranch(): Promise<BranchIdentity | null> {
+  const s = await getBranchSession();
+  if (!s) return null;
+  const me = await findPublicBranch(s.code).catch(() => null);
+  return { code: s.code, name: me?.name ?? s.name, region: me?.region ?? '' };
+}
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const branch = await currentBranch();
   return (
     <>
-      <SiteHeader />
+      <SiteHeader branch={branch} />
       <main className="min-h-[60vh]">{children}</main>
       <SiteFooter />
     </>

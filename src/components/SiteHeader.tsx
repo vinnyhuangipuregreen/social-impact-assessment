@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Building2, LogOut, Menu, X } from 'lucide-react';
+import { api } from '@/lib/client';
 import { Logo } from './Logo';
 import { cn } from '@/lib/util';
 
@@ -13,15 +14,50 @@ const NAV = [
   { href: '/admin', label: '管理後台' },
 ];
 
-export function SiteHeader() {
+export interface BranchIdentity { code: string; name: string; region: string }
+
+/** 登入中的分會身分：代碼、名稱、督導區＋登出（依螢幕寬度逐步精簡） */
+function BranchBadge({ branch, onLogout, busy }: { branch: BranchIdentity; onLogout: () => void; busy: boolean }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-sprout/40 bg-sprout-50 py-1.5 pl-3 pr-1.5 md:pl-2"
+      aria-label={`目前登入：${branch.code} ${branch.name}`}>
+      <Link href="/branch" className="flex min-w-0 items-center gap-2.5" title={`目前登入：${branch.code} ${branch.name}`}>
+        <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl bg-forest text-white md:grid"><Building2 className="h-5 w-5" /></span>
+        <span className="min-w-0 leading-tight">
+          <span className="flex min-w-0 items-baseline gap-1.5 text-[15px] font-bold text-ink lg:text-[16px]">
+            <span className="shrink-0 font-mono text-[14px] text-gold-700">{branch.code}</span>
+            <span className="truncate md:hidden lg:inline">{branch.name}</span>
+          </span>
+          {branch.region && <span className="hidden truncate text-[13px] text-ink-mute lg:block">{branch.region}</span>}
+        </span>
+      </Link>
+      <button type="button" onClick={onLogout} disabled={busy} title="登出分會帳號" aria-label="登出分會帳號"
+        className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl text-ink-mute transition hover:bg-white hover:text-forest md:grid">
+        <LogOut className="h-[18px] w-[18px]" />
+      </button>
+    </div>
+  );
+}
+
+export function SiteHeader({ branch = null }: { branch?: BranchIdentity | null }) {
   const path = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function logout() {
+    setBusy(true);
+    await api('/api/v1/auth/branch', 'DELETE');
+    setOpen(false); setBusy(false);
+    router.push('/branch');
+    router.refresh();
+  }
   const isActive = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
       <div className="container-page flex h-[72px] items-center justify-between">
-        <Link href="/" aria-label="回到首頁"><Logo size={48} /></Link>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="主選單">
+        <Link href="/" aria-label="回到首頁" className="shrink-0"><Logo size={48} /></Link>
+        <div className="mx-3 flex min-w-0 flex-1 justify-end lg:mx-4">{branch && <BranchBadge branch={branch} onLogout={logout} busy={busy} />}</div>
+        <nav className="hidden shrink-0 items-center gap-1 md:flex" aria-label="主選單">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href}
               className={cn('rounded-xl px-4 py-2.5 text-[17px] font-bold transition', isActive(n.href) ? 'bg-forest text-white' : 'text-ink hover:bg-forest-50 hover:text-forest')}>
@@ -41,6 +77,11 @@ export function SiteHeader() {
               {n.label}
             </Link>
           ))}
+          {branch && (
+            <button type="button" onClick={logout} disabled={busy} className="flex w-full items-center gap-2 px-6 py-4 text-left text-[18px] font-bold text-ink">
+              <LogOut className="h-5 w-5" />登出 {branch.code} {branch.name}
+            </button>
+          )}
         </nav>
       )}
     </header>
