@@ -7,6 +7,7 @@ import { ROLE_LABEL, STAGE_META } from '@/lib/types';
 import type { StageStatus } from '@/lib/timelock';
 import { cn, fmtDate, maskPhone, normalizePhone } from '@/lib/util';
 import { validateAnswers } from '@/lib/scoring';
+import { LineBindCard, type LineBind } from './LineBindCard';
 
 interface Form {
   event: { id: string; name: string; type: string; event_date: string; location: string; branch_name: string; branch_code: string; region_name: string };
@@ -36,7 +37,7 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
   const [notice, setNotice] = useState('');
   const [done, setDone] = useState<null | { token: string; masked: string; lineBound: boolean; already?: boolean }>(null);
   const [lineDone, setLineDone] = useState(false);
-  const [lineBind, setLineBind] = useState<null | { url: string; code: string; displayName: string }>(null);
+  const [lineBind, setLineBind] = useState<null | LineBind>(null);
 
   const regionBranches = useMemo(() => directory.filter((d) => d.region === area), [directory, area]);
   const questions: Question[] = useMemo(() => {
@@ -76,23 +77,12 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
           </div>
         )}
         {lineBind ? (
-          <div className="mx-auto mt-6 max-w-md rounded-2xl border-2 border-[#06C755] p-5 text-left">
-            <div className="font-bold text-[#05a648]">最後一步：在 LINE 傳送綁定碼</div>
-            <p className="mt-1 text-[15px] text-ink-mute">綁定後，{STAGE_META.T2.short}、{STAGE_META.T3.short}追蹤問卷開放時，會直接用 LINE 通知您並附上填寫連結。</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-[16px] text-ink-soft">
-              <li>點下方按鈕開啟 LINE{lineBind.displayName && `「${lineBind.displayName}」`}官方帳號（尚未加入請先加入好友）</li>
-              <li>聊天室會自動帶入訊息，直接按「傳送」</li>
-              <li>收到「綁定成功」回覆即完成</li>
-            </ol>
-            <div className="my-3 rounded-xl bg-canvas py-3 text-center font-mono text-[26px] font-black tracking-[0.3em] text-forest">{lineBind.code}</div>
-            <a href={lineBind.url} target="_blank" rel="noreferrer" className="btn w-full bg-[#06C755] text-white hover:bg-[#05b14c]"><MessageCircle className="h-5 w-5" />開啟 LINE 傳送綁定碼</a>
-            <p className="hint mt-2">綁定碼 30 分鐘內有效。也可以手動傳送「綁定 {lineBind.code}」給官方帳號。</p>
-          </div>
+          <LineBindCard bind={lineBind} />
         ) : !done.lineBound && !lineDone ? (
           <button className="btn mt-6 w-full max-w-md bg-[#06C755] text-white hover:bg-[#05b14c]" disabled={busy}
             onClick={async () => {
               setBusy(true);
-              const r = await api<{ mode: 'line'; url: string; code: string; displayName: string } | { mode: 'mock' }>('/api/v1/survey/line-bind', 'POST', { token: done.token });
+              const r = await api<({ mode: 'line' } & LineBind) | { mode: 'mock' }>('/api/v1/survey/line-bind', 'POST', { token: done.token });
               setBusy(false);
               if (!r.ok) return setNotice(r.error.message);
               if (r.data.mode === 'line') setLineBind(r.data); else setLineDone(true);
