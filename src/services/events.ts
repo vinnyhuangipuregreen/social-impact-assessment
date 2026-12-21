@@ -7,7 +7,8 @@ import { getTemplate } from './templates';
 import type { EventPhase, SiaEvent, Stage, TemplateSchema } from '@/lib/types';
 import { STAGES } from '@/lib/types';
 import { eventPhase, stageStatus, type StageStatus } from '@/lib/timelock';
-import { safeJson, shortId, taipeiDate } from '@/lib/util';
+import { safeJson, taipeiDate } from '@/lib/util';
+import { isEventId } from '@/lib/event-id';
 import { DEFAULT_TEMPLATE_SCHEMA } from '@/lib/default-template';
 
 export interface EventWithStats extends SiaEvent {
@@ -18,7 +19,7 @@ export interface EventWithStats extends SiaEvent {
 
 const BASE_SQL = `
   SELECT e.id, e.branch_id, b.code AS branch_code, b.name AS branch_name, r.name AS region_name,
-         e.name, e.type, e.event_date, e.expected_count, e.budget, e.location, e.city, e.district, e.description, e.lifecycle_version, e.template_id, t.name AS template_name, e.created_at,
+         e.name, e.type, e.event_date, e.expected_count, e.budget, e.location, e.city, e.district, e.description, e.lifecycle_version, e.legacy_id, e.template_id, t.name AS template_name, e.created_at,
          SUM(CASE WHEN s.stage='T0' THEN 1 ELSE 0 END) AS c0, SUM(CASE WHEN s.stage='T1' THEN 1 ELSE 0 END) AS c1,
          SUM(CASE WHEN s.stage='T2' THEN 1 ELSE 0 END) AS c2, SUM(CASE WHEN s.stage='T3' THEN 1 ELSE 0 END) AS c3
   FROM sia_events e
@@ -59,15 +60,32 @@ export async function listEvents(filter: { branchId?: string } = {}): Promise<Ev
 
 export async function getEvent(id: string): Promise<EventWithStats | null> {
   await ensureDb();
-  const r = await one<Raw>(`${BASE_SQL} WHERE e.id = ? GROUP BY e.id`, [id]);
+  // 舊代碼（如 EV-3MON01）也找得到：已印出的 QR Code、已發出的 LINE 連結不會失效
+  const r = await one<Raw>(`${BASE_SQL} WHERE e.id = ? OR UPPER(e.legacy_id) = UPPER(?) GROUP BY e.id`, [id, id]);
   if (!r || !r.id) return null;
   return decorate(r, taipeiDate(), await timeLockMode(), await getCycleMap());
 }
 
 /** 取得活動建立當下凍結的模板快照，避免模板改版影響進行中的活動 */
 export async function getEventSchema(id: string): Promise<TemplateSchema | null> {
-  const r = await one<{ template_snapshot: string }>('SELECT template_snapshot FROM sia_events WHERE id = ?', [id]);
+  const r = await one<{ template_snapshot: string }>('SELECT template_snapshot FROM sia_events WHERE id = ? OR UPPER(legacy_id) = UPPER(?)', [id, id]);
   return r ? safeJson<TemplateSchema>(r.template_snapshot, DEFAULT_TEMPLATE_SCHEMA) : null;
+}
+
+/** 新活動代碼：今天（台北）YYYYMMDD-當日序號 */
+export async function nextEventId(): Promise<string> {
+  const day = taipeiDate().replace(/-/g, '');
+  const r = await one<{ id: string }>("SELECT id FROM sia_events WHERE id LIKE ? ORDER BY id DESC LIMIT 1", [`${day}-%`]);
+  const n = r && isEventId(r.id) ? Number(r.id.slice(9)) + 1 : 1;
+  return `${day}-${String(n).padStart(4, '0')}`;
+}
+
+/** 代碼正規化：舊代碼（如 EV-3MON01）自動對應到新代碼；找不到回傳 null */
+export async function canonicalEventId(id: string): Promise<string | null> {
+  const key = decodeURIComponent(id).trim().toUpperCase();
+  await ensureDb();
+  const r = await one<{ id: string }>('SELECT id FROM sia_events WHERE id = ? OR UPPER(legacy_id) = ? LIMIT 1', [key, key]);
+  return r?.id ?? null;
 }
 
 export async function createEvent(branchId: string, input: {
@@ -75,12 +93,20 @@ export async function createEvent(branchId: string, input: {
 }): Promise<string> {
   const tpl = await getTemplate(input.template_id);
   if (!tpl || !tpl.active) throw new Error('TEMPLATE_UNAVAILABLE');
-  const id = shortId('EV', 8);
-  await run(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, city, district, description, lifecycle_version, template_id, template_snapshot)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    [id, branchId, input.name, input.type, input.event_date, input.expected_count, input.budget, `${input.city}${input.district}`,
-     input.city, input.district, input.description, (await currentVersion()).version, tpl.id, JSON.stringify(tpl.schema)]);
-  return id;
+  const version = (await currentVersion()).version;
+  // 同一時間有人建立活動時序號可能撞號：重新取號再試
+  for (let attempt = 0; ; attempt++) {
+    const id = await nextEventId();
+    try {
+      await run(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, city, district, description, lifecycle_version, template_id, template_snapshot)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        [id, branchId, input.name, input.type, input.event_date, input.expected_count, input.budget, `${input.city}${input.district}`,
+         input.city, input.district, input.description, version, tpl.id, JSON.stringify(tpl.schema)]);
+      return id;
+    } catch (e) {
+      if (attempt >= 4 || !/UNIQUE|PRIMARY/i.test(String((e as Error).message))) throw e;
+    }
+  }
 }
 
 export function surveyPath(eventId: string, stage: Stage): string {

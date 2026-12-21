@@ -4,7 +4,7 @@ export const TABLES = [
   'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings', 'sia_lifecycle_history', 'sia_lifecycle_events', 'sia_event_archive',
 ] as const;
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 export const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS sia_regions (
@@ -38,7 +38,7 @@ export const DDL: string[] = [
     name TEXT NOT NULL, type TEXT NOT NULL, event_date TEXT NOT NULL,
     expected_count INTEGER NOT NULL DEFAULT 0, budget INTEGER NOT NULL DEFAULT 0, location TEXT NOT NULL DEFAULT '',
     city TEXT NOT NULL DEFAULT '', district TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '',
-    lifecycle_version INTEGER NOT NULL DEFAULT 0,
+    lifecycle_version INTEGER NOT NULL DEFAULT 0, legacy_id TEXT,
     template_id TEXT NOT NULL REFERENCES sia_templates(id),
     template_snapshot TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))

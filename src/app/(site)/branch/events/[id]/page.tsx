@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, Download, ExternalLink, Lock, Printer } from 'lucide-react';
 import { getBranchSession, requestOrigin } from '@/lib/auth';
 import { getEvent } from '@/services/events';
@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic';
 export default async function BranchEventPage({ params, searchParams }: { params: { id: string }; searchParams: { created?: string } }) {
   const s = await getBranchSession();
   const e = await getEvent(params.id);
+  if (e && e.id !== params.id) redirect(`/branch/events/${e.id}`);
   if (!e || !s || e.branch_id !== s.sub) notFound();
   const origin = requestOrigin();
   return (

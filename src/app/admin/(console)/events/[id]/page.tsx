@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Card, LockBadge, PageHeader, PhaseBadge, Progress } from '@/components/ui';
 import { getEvent } from '@/services/events';
@@ -13,9 +13,10 @@ export const dynamic = 'force-dynamic';
 export default async function ViewEvent({ params, searchParams }: { params: { id: string }; searchParams: { created?: string; saved?: string } }) {
   const e = await getEvent(params.id);
   if (!e) notFound();
+  if (e.id !== params.id) redirect(`/admin/events/${e.id}`);
   const responses = STAGES.reduce((a, s) => a + e.counts[s], 0);
   const info: [string, string][] = [
-    ['活動代碼', e.id], ['督導區', e.region_name ?? ''], ['主辦分會', `${e.branch_code} ${e.branch_name}`], ['活動類型', e.type],
+    ['活動代碼', e.legacy_id ? `${e.id}（舊代碼 ${e.legacy_id}，仍可使用）` : e.id], ['督導區', e.region_name ?? ''], ['主辦分會', `${e.branch_code} ${e.branch_name}`], ['活動類型', e.type],
     ['活動日期', fmtDate(e.event_date)], ['活動地點', [e.city, e.district].filter(Boolean).join(' ') || e.location || '未填'],
     ['預估參加人數', `${fmtNum(e.expected_count)} 人`], ['投入資源', fmtMoney(e.budget)],
     ['問卷模板', e.template_name ?? ''], ['問卷週期', e.lifecycle_version ? `第 ${e.lifecycle_version} 版` : '系統預設'], ['建立時間', fmtDateTime(e.created_at)],

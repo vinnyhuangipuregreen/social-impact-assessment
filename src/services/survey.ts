@@ -1,6 +1,6 @@
 import { one, run } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
-import { getEvent, getEventSchema } from './events';
+import { canonicalEventId, getEvent, getEventSchema } from './events';
 import { scheduleFollowups, markAnswered } from './notifications';
 import { audit, getSettings } from './settings';
 import { BIND_PREFIX, isValidLineUserId, lineOaMessageUrl } from '@/lib/line';
@@ -37,6 +37,7 @@ async function isLineBound(lineUserId: string | null): Promise<boolean> {
 
 export async function lookupParticipant(eventId: string, stage: Stage, rawPhone: string) {
   await ensureDb();
+  eventId = (await canonicalEventId(eventId)) ?? eventId;
   const phone = normalizePhone(rawPhone);
   if (!phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確，請輸入 09 開頭的 10 碼號碼');
   const p = await one<{ id: string; is_fgs: number; line_user_id: string | null }>('SELECT id, is_fgs, line_user_id FROM sia_participants WHERE phone_hash = ?', [hashPhone(phone)]);
@@ -66,6 +67,7 @@ export async function submitSurvey(eventId: string, stage: Stage, input: SubmitI
   await ensureDb();
   const ev = await getEvent(eventId);
   if (!ev) throw new SurveyError('NOT_FOUND', '找不到這個活動', 404);
+  eventId = ev.id; // 舊代碼統一轉為新代碼
   const st = ev.stages[stage];
   if (st.state === 'locked') throw new SurveyError('LOCKED', `此問卷將於 ${st.opensOn} 開放填寫`, 423);
   if (st.state === 'closed') throw new SurveyError('CLOSED', '此問卷已截止，感謝您的關心', 410);

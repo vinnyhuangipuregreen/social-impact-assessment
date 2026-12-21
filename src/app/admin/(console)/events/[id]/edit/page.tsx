@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { PageHeader } from '@/components/ui';
 import { getEvent } from '@/services/events';
 import { branchOptions, responseCount } from '@/services/event-admin';
@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function EditEvent({ params }: { params: { id: string } }) {
   const e = await getEvent(params.id);
   if (!e) notFound();
+  if (e.id !== params.id) redirect(`/admin/events/${e.id}/edit`);
   const [branches, templates, responses] = await Promise.all([branchOptions(), listTemplates(false), responseCount(e.id)]);
   return (
     <>

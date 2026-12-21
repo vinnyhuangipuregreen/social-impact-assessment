@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getBranchSession, requestOrigin } from '@/lib/auth';
 import { getEvent } from '@/services/events';
 import { PrintButton } from '@/components/ClientBits';
@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function PosterPage({ params }: { params: { id: string } }) {
   const s = await getBranchSession();
   const e = await getEvent(params.id);
+  if (e && e.id !== params.id) redirect(`/branch/events/${e.id}/poster`);
   if (!e || !s || e.branch_id !== s.sub) notFound();
   const path = `/survey/${e.id}/T1`;
   return (

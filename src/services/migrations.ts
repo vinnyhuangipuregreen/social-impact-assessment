@@ -2,6 +2,7 @@ import { all, getDb, one, run } from '@/adapters/db';
 import { ORG_ROWS, orgRegions } from '@/lib/org';
 import { SCHEMA_VERSION } from '@/lib/schema';
 import { hashPin } from '@/lib/security';
+import { EVENT_ID_RE, taipeiDayOf } from '@/lib/event-id';
 
 const V3_BRANCH_COLUMNS: [string, string][] = [
   ['verify_status', "TEXT NOT NULL DEFAULT '原有資料'"],
@@ -37,6 +38,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 5) await upgradeToV5();
   if (ver < 6) await upgradeToV6();
   if (ver < 7) await upgradeToV7();
+  if (ver < 8) await upgradeToV8();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -110,6 +112,40 @@ async function upgradeToV7(): Promise<void> {
   }
   await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
     ['system', 'migrate.v7', 'sia_notifications', '推播新增發送次數欄位']);
+}
+
+/**
+ * v8：活動代碼改為「建立日期-當日序號」（例 20261222-0001）
+ * 舊代碼保留在 legacy_id，已發出的 QR Code／LINE 連結仍可使用（自動轉到新代碼）
+ * 以「新增新列 → 子表改指向 → 刪除舊列」方式搬移，不需關閉外鍵檢查
+ */
+export async function upgradeToV8(): Promise<void> {
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_events)')).map((c) => c.name));
+  if (!cols.has('legacy_id')) await getDb().execute('ALTER TABLE sia_events ADD COLUMN legacy_id TEXT');
+  const events = await all<{ id: string; created_at: string }>('SELECT id, created_at FROM sia_events ORDER BY created_at, id');
+  const seq = new Map<string, number>();
+  const colList = (await all<{ name: string }>('PRAGMA table_info(sia_events)')).map((c) => c.name).filter((c) => c !== 'id' && c !== 'legacy_id');
+  let moved = 0;
+  for (const e of events) {
+    if (EVENT_ID_RE.test(e.id)) {
+      const k = e.id.slice(0, 8);
+      seq.set(k, Math.max(seq.get(k) ?? 0, Number(e.id.slice(9))));
+      continue;
+    }
+    const day = taipeiDayOf(e.created_at).replace(/-/g, '');
+    const n = (seq.get(day) ?? 0) + 1;
+    seq.set(day, n);
+    const nid = `${day}-${String(n).padStart(4, '0')}`;
+    await run(`INSERT INTO sia_events (id, legacy_id, ${colList.join(', ')}) SELECT ?, id, ${colList.join(', ')} FROM sia_events WHERE id = ?`, [nid, e.id]);
+    for (const t of ['sia_responses', 'sia_notifications', 'sia_lifecycle_events']) {
+      await run(`UPDATE ${t} SET event_id = ? WHERE event_id = ?`, [nid, e.id]);
+    }
+    await run('DELETE FROM sia_events WHERE id = ?', [e.id]);
+    moved++;
+  }
+  await getDb().execute('CREATE UNIQUE INDEX IF NOT EXISTS sia_idx_events_legacy ON sia_events(legacy_id) WHERE legacy_id IS NOT NULL');
+  await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    ['system', 'migrate.v8', 'sia_events', `活動代碼改為 YYYYMMDD-0001 格式，轉換 ${moved} 場活動（舊代碼仍可使用）`]);
 }
 
 async function upgradeToV3(): Promise<void> {

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { PageHeader, PhaseBadge } from '@/components/ui';
 import { getEventReport } from '@/services/event-admin';
@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic';
 export default async function EventReportPage({ params }: { params: { id: string } }) {
   const report = await getEventReport(params.id);
   if (!report) notFound();
+  if (report.event.id !== params.id) redirect(`/admin/events/${report.event.id}/report`);
   const e = report.event;
   return (
     <>

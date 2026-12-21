@@ -2,7 +2,7 @@ import { all, one, run } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
 import { audit, getSettings } from './settings';
 import { cycleForEvent, getCycleMap } from './lifecycle';
-import { getEvent, getEventSchema } from './events';
+import { canonicalEventId, getEvent, getEventSchema } from './events';
 import { getTemplate } from './templates';
 import { isValidLineUserId } from '@/lib/line';
 import { questionsFor } from '@/lib/scoring';
@@ -36,6 +36,7 @@ export async function responseCount(eventId: string): Promise<number> {
 
 export async function updateEvent(id: string, input: EventUpdate, actor = 'admin') {
   await ensureDb();
+  id = (await canonicalEventId(id)) ?? id;
   const cur = await one<{ branch_id: string; name: string; type: string; event_date: string; expected_count: number; budget: number;
     city: string; district: string; description: string; template_id: string }>(
     'SELECT branch_id, name, type, event_date, expected_count, budget, city, district, description, template_id FROM sia_events WHERE id = ?', [id]);
@@ -81,6 +82,7 @@ export async function updateEvent(id: string, input: EventUpdate, actor = 'admin
 /** 刪除活動：先完整封存（活動、填答、推播、週期紀錄），再刪除 */
 export async function deleteEvent(id: string, confirmId: string, reason: string, actor = 'admin') {
   await ensureDb();
+  id = (await canonicalEventId(id)) ?? id;
   if (confirmId.trim().toUpperCase() !== id.toUpperCase()) throw new EventAdminError('CONFIRM', '請輸入正確的活動代碼以確認刪除', 422, { confirm: '活動代碼不一致' });
   const ev = await one<Record<string, unknown>>('SELECT e.*, b.code AS branch_code FROM sia_events e JOIN sia_branches b ON b.id = e.branch_id WHERE e.id = ?', [id]);
   if (!ev) throw new EventAdminError('NOT_FOUND', '找不到活動', 404);
@@ -125,6 +127,7 @@ export async function getEventReport(id: string) {
   await ensureDb();
   const event = await getEvent(id);
   if (!event) return null;
+  id = event.id;
   const schema: TemplateSchema = (await getEventSchema(id))!;
   const cycles = await getCycleMap();
   const cycle = cycles.get(Number(event.lifecycle_version ?? 0)) ?? DEFAULT_LIFECYCLE;

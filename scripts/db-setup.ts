@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getDb, dbMode } from '../src/adapters/db';
 import { createSchema, dropSiaTables, seed, tableCounts } from '../src/services/bootstrap';
+import { upgradeToV8 } from '../src/services/migrations';
 
 const mode = process.argv.includes('--replace') ? 'replace' : process.argv.includes('--reset') ? 'reset' : 'setup';
 
@@ -52,6 +53,7 @@ async function main() {
   const c = await db.execute('SELECT COUNT(*) AS c FROM sia_regions');
   if (Number(c.rows[0].c) === 0) {
     const r = await seed();
+    await upgradeToV8(); // 示範活動改用 YYYYMMDD-0001 代碼
     console.log(`✔ 已寫入示範資料：${r.participants} 位參加者、${r.responses} 份問卷`);
   } else {
     console.log('• 已有資料，略過示範資料寫入');
