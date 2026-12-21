@@ -18,7 +18,7 @@ export default async function AdminDashboard() {
           <a href="/api/v1/admin/export?kind=all&format=xlsx" className="btn-primary btn-sm"><FileSpreadsheet className="h-4 w-4" />匯出 Excel</a>
           <a href="/api/v1/admin/export?kind=all&format=csv" className="btn-outline btn-sm"><FileText className="h-4 w-4" />匯出 CSV</a>
         </>} />
-      {n.due > 0 && <div className="mb-6"><Notice tone="warn">有 <b>{n.due}</b> 則推播已到期待發送。<Link href="/admin/settings#scheduler" className="ml-2 font-bold underline">前往排程中心</Link></Notice></div>}
+      {n.due > 0 && <div className="mb-6"><Notice tone="warn">有 <b>{n.due}</b> 則推播已到期待發送。<Link href="/admin/notifications" className="ml-2 font-bold underline">前往排程中心</Link></Notice></div>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={<PartyPopper />} label="累計場次" value={`${fmtNum(d.kpi.events)} 場`} hint={`${d.kpi.activeBranches}／${fmtNum(d.org.branches)} 個分會參與`} />
         <Kpi icon={<Users />} tone="sprout" label="有效參加人次" value={`${fmtNum(d.kpi.participants)} 人`} hint={`總問卷 ${fmtNum(d.kpi.responses)} 份`} />
