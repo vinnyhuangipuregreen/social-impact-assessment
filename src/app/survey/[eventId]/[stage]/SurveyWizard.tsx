@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarCheck, CheckCircle2, Clock, ListChecks, Lock, MessageCircle, Send, ShieldCheck, Smartphone } from 'lucide-react';
 import { api } from '@/lib/client';
 import type { Answers, Question, Role, Stage, StageQuestions } from '@/lib/types';
@@ -31,6 +31,8 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
   const [role, setRole] = useState<Role>('general');
   const [roleLocked, setRoleLocked] = useState(false);
   const [roleFrom, setRoleFrom] = useState<Stage | null>(null);
+  const [checking, setChecking] = useState(false);
+  const lookedUp = useRef('');
   const [consent, setConsent] = useState(false);
   const [answers, setAnswers] = useState<Answers>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -45,6 +47,36 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
     const s = form.schema.stage;
     return [...s.common, ...(role === 'cadre' ? s.cadre : s.general)];
   }, [form.schema.stage, role]);
+
+  // 輸入完整手機號碼後立即查詢：T1 之後依此號碼前一個已填階段的身分預先選好
+  useEffect(() => {
+    if (isT0 || step !== 0) return;
+    const p = normalizePhone(phone);
+    if (!p) {
+      if (lookedUp.current) { lookedUp.current = ''; setRoleFrom(null); setRoleLocked(false); }
+      return;
+    }
+    if (lookedUp.current === p) return;
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      setChecking(true);
+      const r = await api<{ role: Role | null; roleFrom: Stage | null; hasBaseline: boolean; alreadySubmitted: boolean }>(
+        `/api/v1/survey/${eventId}/${stage}/lookup`, 'POST', { phone: p });
+      if (cancelled) return;
+      setChecking(false);
+      lookedUp.current = p;
+      if (!r.ok) return;
+      if (r.data.role) {
+        setRole(r.data.role);
+        setRoleFrom(r.data.roleFrom);
+        setRoleLocked(r.data.hasBaseline);
+      } else {
+        setRoleFrom(null); setRoleLocked(false);
+      }
+    }, 350);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [phone, step, isT0, eventId, stage]);
+
   const total = questions.length;
 
   if (form.status.state !== 'open') {
@@ -201,6 +233,7 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
             <label className="label" htmlFor="phone">手機號碼（唯一識別碼）*</label>
             <input id="phone" className="input text-[20px] tracking-wider" type="tel" inputMode="numeric" autoComplete="tel" placeholder="0912345678"
               value={phone} onChange={(e) => { setPhone(e.target.value); setErrors((x) => ({ ...x, phone: '' })); }} />
+            {checking && <p className="hint">正在查詢此號碼先前的填寫紀錄…</p>}
             {normalizePhone(phone) && <p className="hint">將以 {maskPhone(phone)} 顯示</p>}
             {errors.phone && <p className="err">{errors.phone}</p>}
           </div>
