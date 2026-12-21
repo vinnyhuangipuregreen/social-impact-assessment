@@ -7,6 +7,7 @@ import { BIND_PREFIX, isValidLineUserId, lineOaMessageUrl } from '@/lib/line';
 import { hashPhone } from '@/lib/security';
 import { computeDimScores, questionsFor, validateAnswers } from '@/lib/scoring';
 import type { Answers, Role, Stage } from '@/lib/types';
+import { STAGES } from '@/lib/types';
 import { maskPhone, normalizePhone, shortId } from '@/lib/util';
 import { signSession, verifySession } from '@/lib/session';
 
@@ -39,10 +40,17 @@ export async function lookupParticipant(eventId: string, stage: Stage, rawPhone:
   const phone = normalizePhone(rawPhone);
   if (!phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確，請輸入 09 開頭的 10 碼號碼');
   const p = await one<{ id: string; is_fgs: number; line_user_id: string | null }>('SELECT id, is_fgs, line_user_id FROM sia_participants WHERE phone_hash = ?', [hashPhone(phone)]);
-  if (!p) return { known: false, masked: maskPhone(phone), role: null, hasBaseline: false, alreadySubmitted: false };
+  if (!p) return { known: false, masked: maskPhone(phone), role: null, roleFrom: null, hasBaseline: false, alreadySubmitted: false };
   const base = await one<{ role: Role }>(`SELECT role FROM sia_responses WHERE event_id=? AND participant_id=? AND stage='T0'`, [eventId, p.id]);
+  // 預設身分：依「前一個已填寫的階段」帶入（例如 T2 參考 T1；T1 沒填則往前找 T0）
+  const earlier = STAGES.slice(0, STAGES.indexOf(stage));
+  const prev = earlier.length
+    ? await one<{ role: Role; stage: Stage }>(
+      `SELECT role, stage FROM sia_responses WHERE event_id=? AND participant_id=? AND stage IN (${earlier.map(() => '?').join(',')})
+       ORDER BY stage DESC LIMIT 1`, [eventId, p.id, ...earlier])
+    : null;
   const done = await one<{ id: string }>('SELECT id FROM sia_responses WHERE event_id=? AND participant_id=? AND stage=?', [eventId, p.id, stage]);
-  const result = { known: true, masked: maskPhone(phone), role: base?.role ?? null, hasBaseline: !!base, alreadySubmitted: !!done, isFgs: Number(p.is_fgs) === 1 };
+  const result = { known: true, masked: maskPhone(phone), role: prev?.role ?? null, roleFrom: prev?.stage ?? null, hasBaseline: !!base, alreadySubmitted: !!done, isFgs: Number(p.is_fgs) === 1 };
   if (!done) return result;
   // 已填寫過：仍可補綁 LINE。只核發短效綁定憑證，且已綁定者不再核發，避免他人改綁
   const lineBound = await isLineBound(p.line_user_id);

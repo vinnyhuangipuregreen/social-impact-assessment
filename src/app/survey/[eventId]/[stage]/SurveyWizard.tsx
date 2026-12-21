@@ -30,6 +30,7 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
   const [fgsBranch, setFgsBranch] = useState('');
   const [role, setRole] = useState<Role>('general');
   const [roleLocked, setRoleLocked] = useState(false);
+  const [roleFrom, setRoleFrom] = useState<Stage | null>(null);
   const [consent, setConsent] = useState(false);
   const [answers, setAnswers] = useState<Answers>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -112,7 +113,7 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true);
-    const r = await api<{ known: boolean; masked: string; role: Role | null; hasBaseline: boolean; alreadySubmitted: boolean; lineBound?: boolean; token?: string }>(`/api/v1/survey/${eventId}/${stage}/lookup`, 'POST', { phone });
+    const r = await api<{ known: boolean; masked: string; role: Role | null; roleFrom: Stage | null; hasBaseline: boolean; alreadySubmitted: boolean; lineBound?: boolean; token?: string }>(`/api/v1/survey/${eventId}/${stage}/lookup`, 'POST', { phone });
     setBusy(false);
     if (!r.ok) return setErrors({ phone: r.error.message });
     // 已填寫過：直接顯示完成畫面，尚未綁定 LINE 者可再次取得綁定碼
@@ -121,7 +122,13 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
       return setDone({ token: r.data.token ?? '', masked: r.data.masked, lineBound: !!r.data.lineBound, already: true });
     }
     setNotice('');
-    if (!isT0 && r.data.role) { setRole(r.data.role); setRoleLocked(true); }
+    // 預設帶入前一個已填階段的身分；有 T0 基線時鎖定（確保前後測比較一致），否則可修改
+    setRoleFrom(null); setRoleLocked(false);
+    if (!isT0 && r.data.role) {
+      setRole(r.data.role);
+      setRoleFrom(r.data.roleFrom);
+      setRoleLocked(r.data.hasBaseline);
+    }
     if (!isT0 && !r.data.hasBaseline) setNotice('系統未找到您在本活動的報名紀錄，仍可填寫，資料將另行標記。');
     setStep(listMode ? total + 1 : 1);
   }
@@ -234,6 +241,12 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
             {roleLocked ? (
               <p className="rounded-xl bg-forest-50 px-4 py-3 text-forest">已帶入您報名時的身分：<b>{ROLE_LABEL[role]}</b></p>
             ) : (
+              <>
+              {roleFrom && (
+                <p className="mb-2 rounded-xl bg-forest-50 px-4 py-2 text-[15px] text-forest">
+                  已依您 {roleFrom} {STAGE_META[roleFrom].short}問卷的身分預先選好，如有變動可重新選擇。
+                </p>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 {(['general', 'cadre'] as Role[]).map((r) => (
                   <button key={r} type="button" onClick={() => setRole(r)}
@@ -242,6 +255,7 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
                   </button>
                 ))}
               </div>
+              </>
             )}
           </div>
           {isT0 && (
