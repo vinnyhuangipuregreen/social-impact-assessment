@@ -4,7 +4,7 @@ export const TABLES = [
   'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings', 'sia_lifecycle_history', 'sia_lifecycle_events', 'sia_event_archive',
 ] as const;
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 export const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS sia_regions (
@@ -65,7 +65,7 @@ export const DDL: string[] = [
     participant_id TEXT NOT NULL REFERENCES sia_participants(id),
     stage TEXT NOT NULL, channel TEXT NOT NULL DEFAULT 'mock',
     status TEXT NOT NULL DEFAULT 'pending', scheduled_at TEXT NOT NULL, sent_at TEXT,
-    payload TEXT NOT NULL DEFAULT '', error TEXT,
+    payload TEXT NOT NULL DEFAULT '', error TEXT, send_count INTEGER NOT NULL DEFAULT 0,
     UNIQUE (event_id, participant_id, stage)
   )`,
   `CREATE INDEX IF NOT EXISTS sia_idx_notifications_due ON sia_notifications(status, scheduled_at)`,

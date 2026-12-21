@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, CircleAlert, PlugZap, Save, Send, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/client';
 import type { NotificationRow } from '@/lib/types';
+import { NotificationCenter } from './NotificationCenter';
 import { STAGE_META } from '@/lib/types';
 import { cn, fmtDateTime } from '@/lib/util';
 
@@ -25,8 +26,6 @@ export function SettingsPanel({ settings, stats, due, upcoming, recent, audit, f
   const [s, setS] = useState(settings);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState('');
-  const [tab, setTab] = useState<'due' | 'upcoming' | 'log'>('due');
-  const [selected, setSelected] = useState<string[]>([]);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setS({ ...s, [k]: e.target.value });
 
   async function save() {
@@ -42,19 +41,6 @@ export function SettingsPanel({ settings, stats, due, upcoming, recent, audit, f
     setBusy('');
     setMsg(r.ok ? { ok: r.data.ok, text: r.data.message } : { ok: false, text: r.error.message });
   }
-  async function dispatch(ids?: string[]) {
-    setBusy('send');
-    const r = await api<{ processed: number; sent: number; failed: number; skipped: number; driver: string; reasons: string[] }>('/api/v1/admin/notifications', 'POST', ids ? { ids } : {});
-    setBusy('');
-    if (r.ok) {
-      const d = r.data;
-      setMsg({ ok: d.failed === 0 && d.sent > 0, text: `【${d.driver}】處理 ${d.processed} 則：成功 ${d.sent}、略過 ${d.skipped}、失敗 ${d.failed}${d.reasons.length ? `。原因：${d.reasons.join('；')}` : ''}` });
-      setSelected([]); router.refresh();
-    }
-    else setMsg({ ok: false, text: r.error.message });
-  }
-
-  const rows = tab === 'due' ? due : tab === 'upcoming' ? upcoming : recent;
   const checks: [boolean, string, string][] = [
     [true, '個資遮罩', '畫面、報表一律顯示 0912-***-678；姓名僅存於資料庫不對外輸出'],
     [env.PHONE_HASH_SECRET, '手機雜湊金鑰 PHONE_HASH_SECRET', 'HMAC-SHA256(金鑰, 手機)；未設定時使用開發用金鑰，正式環境務必設定且不可更換'],
@@ -133,39 +119,7 @@ export function SettingsPanel({ settings, stats, due, upcoming, recent, audit, f
         </section>
       </div>
 
-      <section id="scheduler" className="card scroll-mt-6 p-5 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-[19px]">推播排程中心與發送日誌</h2>
-            <p className="text-[15px] text-ink-mute">到期 {stats.due} · 未到期 {stats.upcoming} · 已發送 {stats.sent} · 失敗 {stats.failed} · 略過 {stats.skipped}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {selected.length > 0 && <button className="btn-outline btn-sm" onClick={() => dispatch(selected)} disabled={!!busy}><Send className="h-4 w-4" />發送選取（{selected.length}）</button>}
-            <button className="btn-gold btn-sm" onClick={() => dispatch()} disabled={!!busy || stats.due === 0}><Send className="h-4 w-4" />{busy === 'send' ? '發送中…' : `立即模擬發送到期推播（${stats.due}）`}</button>
-          </div>
-        </div>
-        <div className="mb-3 flex gap-2">
-          {([['due', `到期待發（${stats.due}）`], ['upcoming', `未來排程（${stats.upcoming}）`], ['log', '發送日誌']] as const).map(([k, l]) => (
-            <button key={k} onClick={() => { setTab(k); setSelected([]); }} className={cn('rounded-full px-4 py-2 text-[15px] font-bold', tab === k ? 'bg-forest text-white' : 'bg-canvas text-ink-soft')}>{l}</button>
-          ))}
-        </div>
-        <div className="-mx-5 max-h-[460px] overflow-auto sm:-mx-6">
-          <table className="table-base min-w-[820px]">
-            <thead className="sticky top-0"><tr>{tab !== 'upcoming' && <th className="w-10"></th>}<th>活動</th><th>階段</th><th>參加者</th><th>通道</th><th>排程時間</th><th>發送時間</th><th>狀態</th></tr></thead>
-            <tbody>
-              {rows.map((n) => (
-                <tr key={n.id}>
-                  {tab !== 'upcoming' && <td>{(n.status === 'pending' || n.status === 'failed') && <input type="checkbox" className="h-5 w-5 accent-forest" checked={selected.includes(n.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, n.id] : selected.filter((x) => x !== n.id))} />}</td>}
-                  <td className="font-bold">{n.event_name}</td><td>{STAGE_META[n.stage].label}</td><td className="font-mono">{n.phone_masked}</td>
-                  <td>{n.channel}</td><td className="whitespace-nowrap">{fmtDateTime(n.scheduled_at)}</td><td className="whitespace-nowrap">{fmtDateTime(n.sent_at)}</td>
-                  <td><span className={cn('badge', STATUS[n.status]?.[1])}>{STATUS[n.status]?.[0] ?? n.status}</span>{n.error && (n.status === 'failed' || n.status === 'skipped') && <div className={cn('max-w-[260px] text-[13px]', n.status === 'failed' ? 'text-red-700' : 'text-ink-mute')}>{n.error}</div>}</td>
-                </tr>
-              ))}
-              {rows.length === 0 && <tr><td colSpan={8} className="py-8 text-center text-ink-mute">沒有資料</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <NotificationCenter stats={stats} due={due} upcoming={upcoming} recent={recent} onResult={(m) => { setMsg(m); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
 
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="card p-5 sm:p-6">

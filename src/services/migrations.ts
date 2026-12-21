@@ -36,6 +36,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 4) await upgradeToV4();
   if (ver < 5) await upgradeToV5();
   if (ver < 6) await upgradeToV6();
+  if (ver < 7) await upgradeToV7();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -98,6 +99,17 @@ async function upgradeToV6(): Promise<void> {
     deleted_by TEXT NOT NULL DEFAULT 'admin', deleted_at TEXT NOT NULL DEFAULT (datetime('now')))`);
   await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
     ['system', 'migrate.v6', 'sia_event_archive', '新增活動刪除封存表']);
+}
+
+/** v7：推播記錄發送次數（已發送／失敗的舊資料視為發送過 1 次） */
+async function upgradeToV7(): Promise<void> {
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_notifications)')).map((c) => c.name));
+  if (!cols.has('send_count')) {
+    await getDb().execute('ALTER TABLE sia_notifications ADD COLUMN send_count INTEGER NOT NULL DEFAULT 0');
+    await run("UPDATE sia_notifications SET send_count = 1 WHERE status IN ('sent','failed')");
+  }
+  await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    ['system', 'migrate.v7', 'sia_notifications', '推播新增發送次數欄位']);
 }
 
 async function upgradeToV3(): Promise<void> {

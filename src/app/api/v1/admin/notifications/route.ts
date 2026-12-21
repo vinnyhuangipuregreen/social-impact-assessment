@@ -8,7 +8,8 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const scope = (u.searchParams.get('scope') ?? 'all') as 'due' | 'upcoming' | 'all';
   const status = u.searchParams.get('status') ?? undefined;
-  return ok({ stats: await notificationStats(), items: await listNotifications({ scope, status, limit: 200 }) });
+  const q = (u.searchParams.get('q') ?? '').slice(0, 50);
+  return ok({ stats: await notificationStats(), items: await listNotifications({ scope, status, q, limit: 200 }) });
 }
 
 export async function POST(req: Request) {

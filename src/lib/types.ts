@@ -106,4 +106,5 @@ export interface NotificationRow {
   id: string; event_id: string; event_name?: string; participant_id: string; phone_masked?: string;
   stage: Stage; channel: string; status: 'pending' | 'sent' | 'failed' | 'skipped';
   scheduled_at: string; sent_at: string | null; payload: string; error: string | null;
+  send_count?: number; participant_name?: string; is_fgs?: number; fgs_branch?: string; supervisor_area?: string;
 }

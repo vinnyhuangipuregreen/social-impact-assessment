@@ -3,6 +3,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronUp, Download, FileSpreadsheet, Search, Users } from 'lucide-react';
 import { ROLE_LABEL, STAGES, STAGE_META, type Role, type Stage } from '@/lib/types';
 import { cn, fmtDate, fmtDateTime } from '@/lib/util';
+import { ParticipantCell } from '@/components/admin/ParticipantCell';
 import type { BindState, EventReport, ReportParticipant } from '@/services/event-admin';
 
 const COLOR: Record<Stage, string> = { T0: '#8CC63F', T1: '#4F9A12', T2: '#2A7A22', T3: '#0B5D27' };
@@ -172,12 +173,7 @@ export function ReportView({ report }: { report: EventReport }) {
 }
 
 function Who({ p }: { p: ReportParticipant }) {
-  return (
-    <div>
-      <div className="font-mono font-bold tabular-nums text-ink">{p.phone}</div>
-      <div className="text-[13px] text-ink-mute">{[p.name, p.is_fgs ? `佛光人 ${p.fgs_branch || p.supervisor_area}`.trim() : ''].filter(Boolean).join(' · ') || '—'}</div>
-    </div>
-  );
+  return <ParticipantCell phone={p.phone} name={p.name} is_fgs={p.is_fgs} fgs_branch={p.fgs_branch} supervisor_area={p.supervisor_area} />;
 }
 
 function BindCell({ p }: { p: ReportParticipant }) {

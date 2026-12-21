@@ -5,7 +5,7 @@ import { isValidLineUserId } from '@/lib/line';
 import { getDriver, type NotifyConfig, type NotifyMessage } from '@/adapters/notification';
 import type { NotificationRow, Stage } from '@/lib/types';
 import { STAGE_META } from '@/lib/types';
-import { addDays, taipeiMorningIso, shortId } from '@/lib/util';
+import { addDays, maskName, taipeiMorningIso, shortId } from '@/lib/util';
 import { cycleForEvent, getLifecycle } from './lifecycle';
 import type { InValue } from '@libsql/client';
 
@@ -33,7 +33,7 @@ export async function markAnswered(eventId: string, participantId: string, stage
     [eventId, participantId, stage]);
 }
 
-export interface NotifyQuery { status?: string; scope?: 'due' | 'upcoming' | 'all'; limit?: number; eventId?: string }
+export interface NotifyQuery { status?: string; scope?: 'due' | 'upcoming' | 'all'; limit?: number; eventId?: string; q?: string }
 
 export async function listNotifications(q: NotifyQuery = {}): Promise<NotificationRow[]> {
   await ensureDb();
@@ -44,12 +44,22 @@ export async function listNotifications(q: NotifyQuery = {}): Promise<Notificati
   if (q.scope === 'due') { where.push("n.status = 'pending' AND n.scheduled_at <= ?"); args.push(now); }
   if (q.scope === 'upcoming') { where.push("n.status = 'pending' AND n.scheduled_at > ?"); args.push(now); }
   if (q.eventId) { where.push('n.event_id = ?'); args.push(q.eventId); }
+  // 搜尋：活動名稱／代碼、手機（可輸入末碼）、姓名、佛光人分會、階段、通道
+  const kw = (q.q ?? '').trim();
+  if (kw) {
+    const like = `%${kw.replace(/[%_]/g, '')}%`;
+    const digits = kw.replace(/\D/g, '');
+    where.push(`(e.name LIKE ? OR e.id LIKE ? OR p.name LIKE ? OR p.fgs_branch LIKE ? OR n.stage LIKE ? OR n.channel LIKE ?${digits ? " OR REPLACE(REPLACE(p.phone_masked,'-',''),'*','') LIKE ?" : ''})`);
+    args.push(like, like, like, like, like, like, ...(digits ? [`%${digits}%`] : []));
+  }
   const order = q.scope === 'upcoming' || q.scope === 'due' ? 'n.scheduled_at ASC' : 'COALESCE(n.sent_at, n.scheduled_at) DESC';
   args.push(q.limit ?? 100);
   return all<NotificationRow>(
-    `SELECT n.*, e.name AS event_name, p.phone_masked FROM sia_notifications n
+    `SELECT n.*, e.name AS event_name, p.phone_masked, p.name AS participant_name, p.is_fgs, p.fgs_branch, p.supervisor_area
+     FROM sia_notifications n
      JOIN sia_events e ON e.id = n.event_id JOIN sia_participants p ON p.id = n.participant_id
-     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order} LIMIT ?`, args);
+     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order} LIMIT ?`, args)
+    .then((rows) => rows.map((r) => ({ ...r, send_count: Number(r.send_count ?? 0), participant_name: r.participant_name ? maskName(r.participant_name) : '' })));
 }
 
 export async function notificationStats() {
@@ -95,7 +105,8 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
   let where = "n.status = 'pending' AND n.scheduled_at <= ?";
   args.push(now);
   if (opts.ids?.length) {
-    where = `n.status IN ('pending','failed') AND n.id IN (${opts.ids.map(() => '?').join(',')})`;
+    // 指定發送（單筆或勾選）：任何狀態都可再次發送，發送次數會累加
+    where = `n.id IN (${opts.ids.map(() => '?').join(',')})`;
     args.length = 0;
     args.push(...opts.ids);
   }
@@ -110,8 +121,9 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
     const msg = buildMessage(n, n.line_user_id);
     const res = await driver.send(msg, cfg);
     const status = res.ok ? 'sent' : res.skip ? 'skipped' : 'failed';
-    await run(`UPDATE sia_notifications SET status=?, channel=?, sent_at=?, error=?, payload=? WHERE id=?`,
-      [status, res.channel, new Date().toISOString(), res.error ?? null, JSON.stringify({ title: msg.title, url: msg.url, driver: driver.name }), n.id]);
+    await run(`UPDATE sia_notifications SET status=?, channel=?, sent_at=?, error=?, payload=?, send_count = send_count + ? WHERE id=?`,
+      [status, res.channel, new Date().toISOString(), res.error ?? null, JSON.stringify({ title: msg.title, url: msg.url, driver: driver.name }),
+       status === 'skipped' ? 0 : 1, n.id]);
     if (res.ok) sent++; else if (res.skip) skipped++; else failed++;
     if (!res.ok && res.error) reasons.set(res.error, (reasons.get(res.error) ?? 0) + 1);
   }
