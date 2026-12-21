@@ -1,20 +1,22 @@
-import { getLifecycle } from '@/services/lifecycle';
+import { currentVersion, listLifecycleHistory } from '@/services/lifecycle';
 import { one } from '@/adapters/db';
 import { PageHeader } from '@/components/ui';
 import { taipeiDate } from '@/lib/util';
 import { LifecycleEditor } from './LifecycleEditor';
+import { LifecycleHistory } from './LifecycleHistory';
 
 export const metadata = { title: '問卷週期設定' };
 export const dynamic = 'force-dynamic';
 
 export default async function LifecyclePage() {
-  const c = await getLifecycle();
+  const [cur, history] = await Promise.all([currentVersion(), listLifecycleHistory()]);
   const p = await one<{ n: number }>("SELECT COUNT(*) AS n FROM sia_notifications WHERE status = 'pending'");
   return (
     <>
       <PageHeader title="四階段問卷週期設定"
-        desc="設定 T0～T3 每個問卷「活動後第幾天開放、第幾天截止」與名稱。儲存後，前台首頁、分會專區、問卷解鎖與 LINE 推播時間全部同步更新。" />
-      <LifecycleEditor initial={c} today={taipeiDate()} pending={Number(p?.n ?? 0)} />
+        desc="設定 T0～T3 每個問卷「活動後第幾天開放、第幾天截止」與名稱。儲存後產生新版本：尚未結案的活動會一起套用新週期，已結案的活動保留原本的週期。" />
+      <LifecycleEditor key={cur.version} initial={cur.config} version={cur.version} updatedAt={cur.updatedAt} today={taipeiDate()} pending={Number(p?.n ?? 0)} />
+      <LifecycleHistory history={history} current={cur.version} />
     </>
   );
 }

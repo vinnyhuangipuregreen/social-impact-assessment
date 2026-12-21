@@ -1,7 +1,8 @@
 import { all, one, run } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
 import { getSettings } from './settings';
-import { getLifecycle } from './lifecycle';
+import { currentVersion, getCycleMap, getLifecycle } from './lifecycle';
+import { DEFAULT_LIFECYCLE, type Lifecycle } from '@/lib/lifecycle';
 import { getTemplate } from './templates';
 import type { EventPhase, SiaEvent, Stage, TemplateSchema } from '@/lib/types';
 import { STAGES } from '@/lib/types';
@@ -17,7 +18,7 @@ export interface EventWithStats extends SiaEvent {
 
 const BASE_SQL = `
   SELECT e.id, e.branch_id, b.code AS branch_code, b.name AS branch_name, r.name AS region_name,
-         e.name, e.type, e.event_date, e.expected_count, e.budget, e.location, e.city, e.district, e.description, e.template_id, t.name AS template_name, e.created_at,
+         e.name, e.type, e.event_date, e.expected_count, e.budget, e.location, e.city, e.district, e.description, e.lifecycle_version, e.template_id, t.name AS template_name, e.created_at,
          SUM(CASE WHEN s.stage='T0' THEN 1 ELSE 0 END) AS c0, SUM(CASE WHEN s.stage='T1' THEN 1 ELSE 0 END) AS c1,
          SUM(CASE WHEN s.stage='T2' THEN 1 ELSE 0 END) AS c2, SUM(CASE WHEN s.stage='T3' THEN 1 ELSE 0 END) AS c3
   FROM sia_events e
@@ -34,13 +35,15 @@ export async function timeLockMode(): Promise<'strict' | 'demo'> {
   return s.time_lock_mode === 'demo' ? 'demo' : 'strict';
 }
 
-function decorate(r: Raw, today: string, mode: 'strict' | 'demo'): EventWithStats {
+function decorate(r: Raw, today: string, mode: 'strict' | 'demo', cycles: Map<number, Lifecycle>): EventWithStats {
   const { c0, c1, c2, c3, ...e } = r;
+  // 每場活動依「自己套用的週期版本」計算時間鎖（已結案活動保留當時的週期）
+  const c = cycles.get(Number(e.lifecycle_version ?? 0)) ?? DEFAULT_LIFECYCLE;
   return {
-    ...e, expected_count: Number(e.expected_count), budget: Number(e.budget),
-    phase: eventPhase(e.event_date, today),
+    ...e, expected_count: Number(e.expected_count), budget: Number(e.budget), lifecycle_version: Number(e.lifecycle_version ?? 0),
+    phase: eventPhase(e.event_date, today, c),
     counts: { T0: Number(c0 ?? 0), T1: Number(c1 ?? 0), T2: Number(c2 ?? 0), T3: Number(c3 ?? 0) },
-    stages: Object.fromEntries(STAGES.map((s) => [s, stageStatus(e.event_date, s, today, mode)])) as Record<Stage, StageStatus>,
+    stages: Object.fromEntries(STAGES.map((s) => [s, stageStatus(e.event_date, s, today, mode, c)])) as Record<Stage, StageStatus>,
   };
 }
 
@@ -50,14 +53,15 @@ export async function listEvents(filter: { branchId?: string } = {}): Promise<Ev
   const mode = await timeLockMode();
   const where = filter.branchId ? 'WHERE e.branch_id = ?' : '';
   const rows = await all<Raw>(`${BASE_SQL} ${where} GROUP BY e.id ORDER BY e.event_date DESC`, filter.branchId ? [filter.branchId] : []);
-  return rows.map((r) => decorate(r, today, mode));
+  const cycles = await getCycleMap();
+  return rows.map((r) => decorate(r, today, mode, cycles));
 }
 
 export async function getEvent(id: string): Promise<EventWithStats | null> {
   await ensureDb();
   const r = await one<Raw>(`${BASE_SQL} WHERE e.id = ? GROUP BY e.id`, [id]);
   if (!r || !r.id) return null;
-  return decorate(r, taipeiDate(), await timeLockMode());
+  return decorate(r, taipeiDate(), await timeLockMode(), await getCycleMap());
 }
 
 /** 取得活動建立當下凍結的模板快照，避免模板改版影響進行中的活動 */
@@ -72,10 +76,10 @@ export async function createEvent(branchId: string, input: {
   const tpl = await getTemplate(input.template_id);
   if (!tpl || !tpl.active) throw new Error('TEMPLATE_UNAVAILABLE');
   const id = shortId('EV', 8);
-  await run(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, city, district, description, template_id, template_snapshot)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  await run(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, city, district, description, lifecycle_version, template_id, template_snapshot)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [id, branchId, input.name, input.type, input.event_date, input.expected_count, input.budget, `${input.city}${input.district}`,
-     input.city, input.district, input.description, tpl.id, JSON.stringify(tpl.schema)]);
+     input.city, input.district, input.description, (await currentVersion()).version, tpl.id, JSON.stringify(tpl.schema)]);
   return id;
 }
 

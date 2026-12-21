@@ -1,10 +1,10 @@
 /** 所有資料表一律以 sia_ 為前綴 */
 export const TABLES = [
   'sia_regions', 'sia_branches', 'sia_branch_contacts', 'sia_templates', 'sia_events',
-  'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings',
+  'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings', 'sia_lifecycle_history', 'sia_lifecycle_events',
 ] as const;
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS sia_regions (
@@ -38,6 +38,7 @@ export const DDL: string[] = [
     name TEXT NOT NULL, type TEXT NOT NULL, event_date TEXT NOT NULL,
     expected_count INTEGER NOT NULL DEFAULT 0, budget INTEGER NOT NULL DEFAULT 0, location TEXT NOT NULL DEFAULT '',
     city TEXT NOT NULL DEFAULT '', district TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '',
+    lifecycle_version INTEGER NOT NULL DEFAULT 0,
     template_id TEXT NOT NULL REFERENCES sia_templates(id),
     template_snapshot TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -73,6 +74,16 @@ export const DDL: string[] = [
   )`,
   `CREATE TABLE IF NOT EXISTS sia_settings (
     key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS sia_lifecycle_history (
+    version INTEGER PRIMARY KEY, config_json TEXT NOT NULL, locked INTEGER NOT NULL DEFAULT 1,
+    actor TEXT NOT NULL DEFAULT 'admin', summary TEXT NOT NULL DEFAULT '', applied_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS sia_lifecycle_events (
+    version INTEGER NOT NULL, event_id TEXT NOT NULL REFERENCES sia_events(id),
+    prev_version INTEGER NOT NULL DEFAULT 0, phase_before TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (version, event_id)
   )`,
   `CREATE TABLE IF NOT EXISTS sia_line_bindings (
     code TEXT PRIMARY KEY, participant_id TEXT NOT NULL REFERENCES sia_participants(id),

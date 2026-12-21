@@ -14,6 +14,7 @@ export interface StageCycle {
 export interface Lifecycle {
   stages: Record<Stage, StageCycle>;
   remindHour: number;  // 推播時間（台北時間，整點）
+  locked: boolean;     // 鎖定預設值：true = 儲存時檢核系統週期規則；false = 自訂，不檢核
 }
 
 export const DEFAULT_LIFECYCLE: Lifecycle = {
@@ -24,6 +25,7 @@ export const DEFAULT_LIFECYCLE: Lifecycle = {
     T3: { name: '六個月追蹤', short: '6 個月', open: 180, close: 210, notify: true },
   },
   remindHour: 9,
+  locked: true,
 };
 
 const STAGE_KEYS: Stage[] = ['T0', 'T1', 'T2', 'T3'];
@@ -44,10 +46,31 @@ export function normalizeLifecycle(raw: unknown): Lifecycle {
     };
   }
   const h = Number(r.remindHour);
-  return { stages, remindHour: Number.isInteger(h) && h >= 0 && h <= 23 ? h : DEFAULT_LIFECYCLE.remindHour };
+  return {
+    stages,
+    remindHour: Number.isInteger(h) && h >= 0 && h <= 23 ? h : DEFAULT_LIFECYCLE.remindHour,
+    locked: typeof r.locked === 'boolean' ? r.locked : true,
+  };
 }
 
-/** 檢查設定是否合理；回傳 { 欄位: 錯誤訊息 } */
+/** 不檢核模式下仍提醒（不擋儲存）：可能讓問卷永遠不開放或階段重疊的設定 */
+export function lifecycleWarnings(c: Lifecycle): string[] {
+  const w: string[] = [];
+  const { T1, T2, T3 } = c.stages;
+  for (const s of STAGE_KEYS) {
+    const st = c.stages[s];
+    if (st.open !== null && st.close < st.open) w.push(`${s} 截止日早於開放日，這個問卷將不會開放`);
+  }
+  if ((T2.open ?? 0) <= T1.close) w.push('T2 與 T1 的開放期間重疊');
+  if ((T3.open ?? 0) <= T2.close) w.push('T3 與 T2 的開放期間重疊');
+  return w;
+}
+
+export function lifecycleSummary(c: Lifecycle): string {
+  return STAGE_KEYS.map((s) => `${s} ${c.stages[s].open === null ? '建立' : c.stages[s].open}～${c.stages[s].close}`).join('、');
+}
+
+/** 檢查設定是否符合系統週期規則；回傳 { 欄位: 錯誤訊息 } */
 export function validateLifecycle(c: Lifecycle): Record<string, string> {
   const e: Record<string, string> = {};
   const { T0, T1, T2, T3 } = c.stages;

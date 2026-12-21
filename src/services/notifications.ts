@@ -6,8 +6,7 @@ import { getDriver, type NotifyConfig, type NotifyMessage } from '@/adapters/not
 import type { NotificationRow, Stage } from '@/lib/types';
 import { STAGE_META } from '@/lib/types';
 import { addDays, taipeiMorningIso, shortId } from '@/lib/util';
-import { STAGE_WINDOW } from '@/lib/timelock';
-import { getLifecycle } from './lifecycle';
+import { cycleForEvent, getLifecycle } from './lifecycle';
 import type { InValue } from '@libsql/client';
 
 export function publicBaseUrl(): string {
@@ -18,10 +17,10 @@ export function publicBaseUrl(): string {
 
 /** 參加者完成 T0 後，自動建立 T1~T3 推播排程 */
 export async function scheduleFollowups(eventId: string, eventDate: string, participantId: string, lineUserId: string | null): Promise<void> {
-  const c = await getLifecycle();
+  const c = await cycleForEvent(eventId); // 依此活動套用的週期版本排程
   for (const stage of ['T1', 'T2', 'T3'] as Stage[]) {
-    if (!c.stages[stage].notify) continue; // 後台關閉此階段推播
-    const at = taipeiMorningIso(addDays(eventDate, STAGE_WINDOW[stage].from ?? 0), c.remindHour);
+    if (!c.stages[stage].notify) continue; // 此階段關閉推播
+    const at = taipeiMorningIso(addDays(eventDate, c.stages[stage].open ?? 0), c.remindHour);
     await run(`INSERT INTO sia_notifications (id, event_id, participant_id, stage, channel, status, scheduled_at, payload)
                VALUES (?,?,?,?,?, 'pending', ?, '') ON CONFLICT(event_id, participant_id, stage) DO NOTHING`,
       [shortId('NT', 10), eventId, participantId, stage, lineUserId ? 'line' : 'sms', at]);

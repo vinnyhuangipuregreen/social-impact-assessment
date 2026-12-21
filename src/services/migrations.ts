@@ -34,6 +34,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver >= SCHEMA_VERSION) return;
   if (ver < 3) await upgradeToV3();
   if (ver < 4) await upgradeToV4();
+  if (ver < 5) await upgradeToV5();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -59,6 +60,33 @@ async function upgradeToV4(): Promise<void> {
   }
   await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
     ['system', 'migrate.v4', 'sia_events', '活動新增縣市、地區、活動內容欄位']);
+}
+
+/** v5：問卷週期改為「版本化」——每場活動記住自己套用的週期版本，並保留異動歷程 */
+async function upgradeToV5(): Promise<void> {
+  const db = getDb();
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_lifecycle_history (
+    version INTEGER PRIMARY KEY, config_json TEXT NOT NULL, locked INTEGER NOT NULL DEFAULT 1,
+    actor TEXT NOT NULL DEFAULT 'admin', summary TEXT NOT NULL DEFAULT '', applied_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_lifecycle_events (
+    version INTEGER NOT NULL, event_id TEXT NOT NULL REFERENCES sia_events(id),
+    prev_version INTEGER NOT NULL DEFAULT 0, phase_before TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (version, event_id))`);
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_events)')).map((c) => c.name));
+  if (!cols.has('lifecycle_version')) await db.execute('ALTER TABLE sia_events ADD COLUMN lifecycle_version INTEGER NOT NULL DEFAULT 0');
+  // 先前已在後台儲存過的週期設定 → 轉為第 1 版，並套用到全部活動（與舊版「全站共用」的行為一致）
+  const old = await one<{ value_json: string; updated_at: string }>("SELECT value_json, updated_at FROM sia_parameters WHERE key = 'lifecycle'");
+  const has = await one<{ n: number }>('SELECT COUNT(*) AS n FROM sia_lifecycle_history');
+  if (old && Number(has?.n ?? 0) === 0) {
+    const n = await one<{ n: number }>('SELECT COUNT(*) AS n FROM sia_events');
+    await run(`INSERT INTO sia_lifecycle_history (version, config_json, locked, actor, summary, applied_count, created_at)
+               VALUES (1, ?, 1, 'system', '升級前已儲存的設定', ?, ?)`, [old.value_json, Number(n?.n ?? 0), old.updated_at]);
+    await run(`INSERT OR IGNORE INTO sia_lifecycle_events (version, event_id, prev_version, phase_before) SELECT 1, id, 0, '' FROM sia_events`);
+    await run('UPDATE sia_events SET lifecycle_version = 1');
+  }
+  await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    ['system', 'migrate.v5', 'sia_lifecycle_history', '問卷週期改為版本化，新增異動歷程']);
 }
 
 async function upgradeToV3(): Promise<void> {

@@ -1,11 +1,11 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BellOff, BellRing, CalendarRange, RotateCcw, Save } from 'lucide-react';
+import { AlertTriangle, BellOff, BellRing, CalendarRange, History, Lock, LockOpen, RotateCcw, Save } from 'lucide-react';
 import { api } from '@/lib/client';
-import { DEFAULT_LIFECYCLE, dayText, normalizeLifecycle, stageDesc, validateLifecycle, type Lifecycle, type StageCycle } from '@/lib/lifecycle';
+import { DEFAULT_LIFECYCLE, dayText, lifecycleWarnings, normalizeLifecycle, stageDesc, validateLifecycle, type Lifecycle, type StageCycle } from '@/lib/lifecycle';
 import { STAGES, type Stage } from '@/lib/types';
-import { addDays, cn, fmtDate } from '@/lib/util';
+import { addDays, cn, fmtDate, fmtDateTime } from '@/lib/util';
 
 const COLOR: Record<Stage, string> = { T0: '#8CC63F', T1: '#4F9A12', T2: '#2A7A22', T3: '#0B5D27' };
 
@@ -24,7 +24,7 @@ function DayField({ label, value, onChange, error, hint }: { label: string; valu
   );
 }
 
-export function LifecycleEditor({ initial, today, pending }: { initial: Lifecycle; today: string; pending: number }) {
+export function LifecycleEditor({ initial, version, updatedAt, today, pending }: { initial: Lifecycle; version: number; updatedAt: string | null; today: string; pending: number }) {
   const router = useRouter();
   const [c, setC] = useState<Lifecycle>(initial);
   const [sample, setSample] = useState(today);
@@ -32,7 +32,9 @@ export function LifecycleEditor({ initial, today, pending }: { initial: Lifecycl
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [serverErr, setServerErr] = useState<Record<string, string>>({});
 
-  const errors = useMemo(() => ({ ...validateLifecycle(c), ...serverErr }), [c, serverErr]);
+  // 鎖定預設值：依系統規則檢核；取消鎖定：不檢核，只提醒可能的問題
+  const errors = useMemo(() => (c.locked ? { ...validateLifecycle(c), ...serverErr } : {}), [c, serverErr]);
+  const warnings = useMemo(() => (c.locked ? [] : lifecycleWarnings(c)), [c]);
   const dirty = JSON.stringify(c) !== JSON.stringify(initial);
   const setStage = (s: Stage, patch: Partial<StageCycle>) => {
     setServerErr({}); setMsg(null);
@@ -46,10 +48,10 @@ export function LifecycleEditor({ initial, today, pending }: { initial: Lifecycl
 
   async function save() {
     setBusy(true); setMsg(null);
-    const r = await api<{ rescheduled: number; cancelled: number }>('/api/v1/admin/lifecycle', 'PUT', c);
+    const r = await api<{ version: number; applied: number; kept: number; rescheduled: number; cancelled: number }>('/api/v1/admin/lifecycle', 'PUT', c);
     setBusy(false);
     if (!r.ok) { setServerErr(r.error.fields ?? {}); return setMsg({ ok: false, text: r.error.message }); }
-    setMsg({ ok: true, text: `已儲存並同步到前台。重新排程推播 ${r.data.rescheduled} 筆${r.data.cancelled ? `、取消 ${r.data.cancelled} 筆` : ''}。` });
+    setMsg({ ok: true, text: `已儲存為第 ${r.data.version} 版：${r.data.applied} 場未結案活動套用新週期（${r.data.kept} 場已結案保留原週期），重新排程推播 ${r.data.rescheduled} 筆${r.data.cancelled ? `、取消 ${r.data.cancelled} 筆` : ''}。` });
     router.refresh();
   }
 
@@ -57,6 +59,36 @@ export function LifecycleEditor({ initial, today, pending }: { initial: Lifecycl
 
   return (
     <div className="space-y-6">
+      {/* 鎖定預設值＋版本資訊 */}
+      <section className={cn('card flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6', !c.locked && 'border-gold bg-gold-50/40')}>
+        <label className="flex cursor-pointer items-start gap-3">
+          <input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-[#0B5D27]" checked={c.locked}
+            onChange={(e) => { setServerErr({}); setMsg(null); setC({ ...c, locked: e.target.checked }); }} />
+          <span>
+            <span className="flex items-center gap-2 text-[18px] font-bold text-ink">
+              {c.locked ? <Lock className="h-5 w-5 text-forest" /> : <LockOpen className="h-5 w-5 text-gold-700" />}鎖定預設值
+            </span>
+            <span className="block text-[14px] text-ink-mute">
+              {c.locked
+                ? '已勾選：儲存時檢核是否符合系統問卷週期規則（階段依序開放、不重疊、天數範圍合理）。'
+                : '未勾選：可自由輸入任何天數，儲存時不檢核規則。'}
+            </span>
+          </span>
+        </label>
+        <div className="text-right text-[15px] leading-relaxed">
+          <div className="font-bold text-ink">目前版本：{version === 0 ? '系統預設' : `第 ${version} 版`}</div>
+          <div className="text-ink-mute">規則更新日期：{updatedAt ? fmtDateTime(updatedAt) : '尚未異動（系統預設）'}</div>
+          <a href="#lifecycle-history" className="inline-flex items-center gap-1 font-bold text-forest hover:underline"><History className="h-4 w-4" />查看異動歷程</a>
+        </div>
+      </section>
+
+      {warnings.length > 0 && (
+        <div className="rounded-2xl border border-gold-100 bg-gold-50 px-5 py-3 text-[15px] text-[#6B5314]">
+          <div className="mb-1 flex items-center gap-2 font-bold"><AlertTriangle className="h-5 w-5" />提醒（不影響儲存）</div>
+          <ul className="list-disc pl-6">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+        </div>
+      )}
+
       {/* 時間軸預覽 */}
       <section className="card p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -141,7 +173,7 @@ export function LifecycleEditor({ initial, today, pending }: { initial: Lifecycl
           <select id="hour" className="input min-h-[46px]" value={c.remindHour} onChange={(e) => { setMsg(null); setC({ ...c, remindHour: Number(e.target.value) }); }}>
             {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
           </select>
-          <p className="hint">目前有 {pending} 筆待發送推播，儲存後會依新設定重新排程。已送出或已填答的不受影響。</p>
+          <p className="hint">目前有 {pending} 筆待發送推播。儲存後，未結案活動的待發送推播會依新設定重新排程；已送出或已填答的不受影響。</p>
         </section>
 
         {/* 實際日期試算 */}
@@ -176,7 +208,7 @@ export function LifecycleEditor({ initial, today, pending }: { initial: Lifecycl
 
       <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 p-4 shadow-lg backdrop-blur">
         <div className={cn('text-[15px] font-bold', msg ? (msg.ok ? 'text-sprout-700' : 'text-red-700') : hasErr ? 'text-red-700' : 'text-ink-mute')}>
-          {msg?.text ?? (hasErr ? '有欄位設定不合理，請先修正紅字' : dirty ? '有尚未儲存的變更' : '目前設定已生效')}
+          {msg?.text ?? (hasErr ? '有欄位不符合系統規則，請修正紅字，或取消勾選「鎖定預設值」' : dirty ? '有尚未儲存的變更；儲存後尚未結案的活動會一起套用' : '目前設定已生效')}
         </div>
         <div className="flex gap-2">
           <button className="btn-outline btn-sm" onClick={() => { setServerErr({}); setMsg(null); setC(normalizeLifecycle(DEFAULT_LIFECYCLE)); }}>
