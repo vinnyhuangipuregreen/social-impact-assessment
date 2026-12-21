@@ -2,9 +2,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Filter, RotateCcw } from 'lucide-react';
+import { BarChart3, Eye, Pencil, Plus, Trash2, Filter, RotateCcw } from 'lucide-react';
 import type { EventWithStats } from '@/services/events';
 import { Card, Empty, LockBadge, PhaseBadge, Progress } from '@/components/ui';
+import { DeleteEventDialog } from '@/components/admin/DeleteEventDialog';
 import { PHASE_LABEL, STAGES, STAGE_META, type EventPhase } from '@/lib/types';
 import { fmtDate, fmtMoney } from '@/lib/util';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
@@ -15,6 +16,7 @@ export function EventsBrowser({ events, regions, initial }: { events: EventWithS
   const router = useRouter();
   const path = usePathname();
   const [f, setF] = useState<F>(initial);
+  const [del, setDel] = useState<EventWithStats | null>(null);
 
   // 篩選條件同步到網址，方便分享與重新整理後保留
   useEffect(() => {
@@ -109,7 +111,10 @@ export function EventsBrowser({ events, regions, initial }: { events: EventWithS
           <button className="btn-outline btn-sm min-h-[46px] w-full" disabled={!active} onClick={() => setF({ region: '', code: '', name: '', city: '', district: '', phase: '' })}><RotateCcw className="h-4 w-4" />清除</button>
         </div>
       </div>
-      <p className="flex items-center gap-1.5 text-[15px] text-ink-soft"><Filter className="h-4 w-4" />共 {filtered.length} 場活動{active && `（全部 ${events.length} 場）`}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-1.5 text-[15px] text-ink-soft"><Filter className="h-4 w-4" />共 {filtered.length} 場活動{active && `（全部 ${events.length} 場）`}</p>
+        <Link href="/admin/events/new" className="btn-primary btn-sm"><Plus className="h-4 w-4" />新增活動</Link>
+      </div>
 
       {filtered.length === 0 ? (
         <Empty title="沒有符合條件的活動" desc="請調整督導區、分會、縣市或地區的篩選條件。" />
@@ -133,10 +138,17 @@ export function EventsBrowser({ events, regions, initial }: { events: EventWithS
                   );
                 })}
               </div>
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
+                <Link href={`/admin/events/${e.id}`} className="btn-outline btn-sm"><Eye className="h-4 w-4" />瀏覽</Link>
+                <Link href={`/admin/events/${e.id}/edit`} className="btn-outline btn-sm"><Pencil className="h-4 w-4" />修改</Link>
+                <Link href={`/admin/events/${e.id}/report`} className="btn-primary btn-sm"><BarChart3 className="h-4 w-4" />報表</Link>
+                <button type="button" onClick={() => setDel(e)} className="btn-outline btn-sm border-red-300 text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" />刪除</button>
+              </div>
             </Card>
           ))}
         </div>
       )}
+      {del && <DeleteEventDialog id={del.id} name={del.name} responses={STAGES.reduce((a, s) => a + del.counts[s], 0)} onClose={() => setDel(null)} />}
     </div>
   );
 }

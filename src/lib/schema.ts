@@ -1,10 +1,10 @@
 /** 所有資料表一律以 sia_ 為前綴 */
 export const TABLES = [
   'sia_regions', 'sia_branches', 'sia_branch_contacts', 'sia_templates', 'sia_events',
-  'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings', 'sia_lifecycle_history', 'sia_lifecycle_events',
+  'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings', 'sia_lifecycle_history', 'sia_lifecycle_events', 'sia_event_archive',
 ] as const;
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS sia_regions (
@@ -84,6 +84,11 @@ export const DDL: string[] = [
     version INTEGER NOT NULL, event_id TEXT NOT NULL REFERENCES sia_events(id),
     prev_version INTEGER NOT NULL DEFAULT 0, phase_before TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (version, event_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS sia_event_archive (
+    id TEXT PRIMARY KEY, event_id TEXT NOT NULL, event_name TEXT NOT NULL, branch_code TEXT NOT NULL DEFAULT '',
+    payload_json TEXT NOT NULL, responses INTEGER NOT NULL DEFAULT 0, reason TEXT NOT NULL DEFAULT '',
+    deleted_by TEXT NOT NULL DEFAULT 'admin', deleted_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
   `CREATE TABLE IF NOT EXISTS sia_line_bindings (
     code TEXT PRIMARY KEY, participant_id TEXT NOT NULL REFERENCES sia_participants(id),

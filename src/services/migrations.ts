@@ -35,6 +35,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 3) await upgradeToV3();
   if (ver < 4) await upgradeToV4();
   if (ver < 5) await upgradeToV5();
+  if (ver < 6) await upgradeToV6();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -87,6 +88,16 @@ async function upgradeToV5(): Promise<void> {
   }
   await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
     ['system', 'migrate.v5', 'sia_lifecycle_history', '問卷週期改為版本化，新增異動歷程']);
+}
+
+/** v6：刪除活動前先封存完整資料（活動、填答、推播），可追溯與復原 */
+async function upgradeToV6(): Promise<void> {
+  await getDb().execute(`CREATE TABLE IF NOT EXISTS sia_event_archive (
+    id TEXT PRIMARY KEY, event_id TEXT NOT NULL, event_name TEXT NOT NULL, branch_code TEXT NOT NULL DEFAULT '',
+    payload_json TEXT NOT NULL, responses INTEGER NOT NULL DEFAULT 0, reason TEXT NOT NULL DEFAULT '',
+    deleted_by TEXT NOT NULL DEFAULT 'admin', deleted_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    ['system', 'migrate.v6', 'sia_event_archive', '新增活動刪除封存表']);
 }
 
 async function upgradeToV3(): Promise<void> {
