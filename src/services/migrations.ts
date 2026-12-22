@@ -1,4 +1,4 @@
-import { all, getDb, one, run } from '@/adapters/db';
+import { all, batch, getDb, one, run } from '@/adapters/db';
 import { ORG_ROWS, orgRegions } from '@/lib/org';
 import { SCHEMA_VERSION } from '@/lib/schema';
 import { hashPin } from '@/lib/security';
@@ -41,6 +41,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 8) await upgradeToV8();
   if (ver < 9) await upgradeToV9();
   if (ver < 10) await upgradeToV10();
+  if (ver < 11) await upgradeToV11();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -239,4 +240,19 @@ export async function syncOrganization(rows: typeof ORG_ROWS): Promise<SyncResul
   const CHUNK = 200;
   for (let i = 0; i < stmts.length; i += CHUNK) await getDb().batch(stmts.slice(i, i + CHUNK), 'write');
   return { regionsCreated, created, updated };
+}
+
+/**
+ * v11（一次性資料整理）：只保留 A229 般若分會的登入帳號與聯絡人。
+ * 其他已開通登入或有聯絡人的分會：清空現任聯絡人與手機、撤銷登入驗證碼（改為未開通）。
+ * 歷任紀錄標記結束時間保留稽核軌跡；分會本身、活動與問卷資料不受影響。
+ */
+export async function upgradeToV11(): Promise<void> {
+  const KEEP = 'A229';
+  const where = `code <> ? AND (pin_hash <> '' OR contact_name <> '' OR contact_phone_masked <> '')`;
+  await batch([
+    { sql: `UPDATE sia_branch_contacts SET ended_at = datetime('now')
+            WHERE ended_at IS NULL AND branch_id IN (SELECT id FROM sia_branches WHERE ${where})`, args: [KEEP] },
+    { sql: `UPDATE sia_branches SET contact_name = '', contact_phone_masked = '', contact_phone_hash = '', pin_hash = '' WHERE ${where}`, args: [KEEP] },
+  ]);
 }
