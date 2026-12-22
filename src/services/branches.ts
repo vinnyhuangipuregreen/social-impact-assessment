@@ -89,3 +89,19 @@ export async function findBranchIdsByPhone(raw: string): Promise<string[]> {
   const rows = await all<{ id: string }>('SELECT id FROM sia_branches WHERE contact_phone_hash = ?', [h]);
   return rows.map((r) => r.id);
 }
+
+/**
+ * 登入頁提示用：目前已開通登入（有驗證碼且啟用中）的分會。
+ * 示範分會的預設驗證碼仍有效時才一併提供；其他分會的驗證碼只存雜湊，不會顯示。
+ */
+export async function listEnabledBranchHints(demo: { code: string; pin: string }[]): Promise<{ code: string; name: string; region: string; pin: string | null }[]> {
+  await ensureDb();
+  const rows = await all<{ code: string; name: string; region: string; pin_hash: string }>(
+    `SELECT b.code, b.name, r.name AS region, b.pin_hash FROM sia_branches b JOIN sia_regions r ON r.id = b.region_id
+     WHERE b.active = 1 AND b.pin_hash <> '' ORDER BY b.code`);
+  const demoPin = new Map(demo.map((d) => [d.code, d.pin]));
+  return rows.map((r) => {
+    const p = demoPin.get(r.code);
+    return { code: r.code, name: r.name, region: r.region, pin: p && verifyPin(p, r.pin_hash) ? p : null };
+  });
+}

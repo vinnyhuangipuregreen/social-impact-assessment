@@ -4,6 +4,7 @@ import { getBranchSession } from '@/lib/auth';
 import { listEvents } from '@/services/events';
 import { getSettings } from '@/services/settings';
 import { DEMO_BRANCHES } from '@/services/bootstrap';
+import { listEnabledBranchHints } from '@/services/branches';
 import { Empty, PageHeader, PhaseBadge, Progress, StageChip } from '@/components/ui';
 import { BranchLogin } from './BranchLogin';
 import { STAGES } from '@/lib/types';
@@ -16,7 +17,7 @@ export default async function BranchPage() {
   const s = await getBranchSession();
   if (!s) {
     const settings = await getSettings();
-    const demo = settings.demo_hints === 'true' ? DEMO_BRANCHES.map(({ code, name, region, pin }) => ({ code, name, region, pin })) : null;
+    const demo = settings.demo_hints === 'true' ? await listEnabledBranchHints(DEMO_BRANCHES) : null;
     return (
       <div className="container-page py-10">
         <PageHeader eyebrow="BRANCH PORTAL" title="分會籌備專區" desc="活動開始報名籌備時，請先在此申請活動，系統會一次產生全套 4 階段問卷。" />

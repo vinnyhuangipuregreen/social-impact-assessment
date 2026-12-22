@@ -5,7 +5,7 @@ import { Building2, KeyRound, LogIn } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Notice } from '@/components/ui';
 
-export function BranchLogin({ demo }: { demo: { code: string; name: string; region: string; pin: string }[] | null }) {
+export function BranchLogin({ demo }: { demo: { code: string; name: string; region: string; pin: string | null }[] | null }) {
   const router = useRouter();
   const [code, setCode] = useState('');
   const [pin, setPin] = useState('');
@@ -63,14 +63,14 @@ export function BranchLogin({ demo }: { demo: { code: string; name: string; regi
       </form>
       <div className="space-y-4">
         <Notice>登入後可以：申請新活動、一鍵產生 T0～T3 問卷連結、下載現場 QR Code、即時查看回收進度。</Notice>
-        {demo && (
+        {demo && demo.length > 0 && (
           <div className="card p-5">
-            <div className="mb-2 font-bold text-gold-700">示範帳號（點選帶入）</div>
+            <div className="mb-2 font-bold text-gold-700">示範已開通帳號（點選帶入）</div>
             <ul className="divide-y divide-line">
               {demo.map((d) => (
                 <li key={d.code}>
-                  <button type="button" className="flex w-full items-center justify-between py-2.5 text-left hover:text-forest" onClick={() => { setCode(d.code); setPin(d.pin); }}>
-                    <span><b className="font-mono">{d.code}</b> {d.name}<span className="ml-1 text-[14px] text-ink-mute">（{d.region}）</span></span><span className="font-mono text-[15px] text-ink-mute">{d.pin}</span>
+                  <button type="button" className="flex w-full items-center justify-between py-2.5 text-left hover:text-forest" onClick={() => { setCode(d.code); setPin(d.pin ?? ''); }}>
+                    <span><b className="font-mono">{d.code}</b> {d.name}<span className="ml-1 text-[14px] text-ink-mute">（{d.region}）</span></span>{d.pin ? <span className="font-mono text-[15px] text-ink-mute">{d.pin}</span> : <span className="text-[14px] text-ink-mute">驗證碼由總會核發</span>}
                   </button>
                 </li>
               ))}
