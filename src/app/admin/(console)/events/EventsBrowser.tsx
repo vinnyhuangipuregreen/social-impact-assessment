@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BarChart3, Eye, Pencil, Plus, Trash2, Filter, RotateCcw } from 'lucide-react';
+import { Archive, BarChart3, Eye, Pencil, Plus, Trash2, Filter, RotateCcw } from 'lucide-react';
 import type { EventWithStats } from '@/services/events';
 import { Card, Empty, LockBadge, PhaseBadge, Progress } from '@/components/ui';
 import { DeleteEventDialog } from '@/components/admin/DeleteEventDialog';
@@ -12,7 +12,7 @@ import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 
 type F = { region: string; code: string; name: string; city: string; district: string; phase: string };
 
-export function EventsBrowser({ events, regions, initial }: { events: EventWithStats[]; regions: string[]; initial: F }) {
+export function EventsBrowser({ events, regions, initial, archived = 0 }: { events: EventWithStats[]; regions: string[]; initial: F; archived?: number }) {
   const router = useRouter();
   const path = usePathname();
   const [f, setF] = useState<F>(initial);
@@ -113,7 +113,10 @@ export function EventsBrowser({ events, regions, initial }: { events: EventWithS
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-1.5 text-[15px] text-ink-soft"><Filter className="h-4 w-4" />共 {filtered.length} 場活動{active && `（全部 ${events.length} 場）`}</p>
-        <Link href="/admin/events/new" className="btn-primary btn-sm"><Plus className="h-4 w-4" />新增活動</Link>
+        <div className="flex gap-2">
+          <Link href="/admin/events/archive" className="btn-outline btn-sm"><Archive className="h-4 w-4" />封存區{archived ? `（${archived}）` : ''}</Link>
+          <Link href="/admin/events/new" className="btn-primary btn-sm"><Plus className="h-4 w-4" />新增活動</Link>
+        </div>
       </div>
 
       {filtered.length === 0 ? (

@@ -39,6 +39,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 6) await upgradeToV6();
   if (ver < 7) await upgradeToV7();
   if (ver < 8) await upgradeToV8();
+  if (ver < 9) await upgradeToV9();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -146,6 +147,16 @@ export async function upgradeToV8(): Promise<void> {
   await getDb().execute('CREATE UNIQUE INDEX IF NOT EXISTS sia_idx_events_legacy ON sia_events(legacy_id) WHERE legacy_id IS NOT NULL');
   await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
     ['system', 'migrate.v8', 'sia_events', `活動代碼改為 YYYYMMDD-0001 格式，轉換 ${moved} 場活動（舊代碼仍可使用）`]);
+}
+
+/** v9：封存區可復原活動，記錄復原時間、操作者與復原後的活動代碼 */
+async function upgradeToV9(): Promise<void> {
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_event_archive)')).map((c) => c.name));
+  for (const c of ['restored_at', 'restored_by', 'restored_event_id']) {
+    if (!cols.has(c)) await getDb().execute(`ALTER TABLE sia_event_archive ADD COLUMN ${c} TEXT`);
+  }
+  await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    ['system', 'migrate.v9', 'sia_event_archive', '封存區新增復原紀錄欄位']);
 }
 
 async function upgradeToV3(): Promise<void> {

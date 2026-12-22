@@ -75,7 +75,10 @@ export async function getEventSchema(id: string): Promise<TemplateSchema | null>
 /** 新活動代碼：今天（台北）YYYYMMDD-當日序號 */
 export async function nextEventId(): Promise<string> {
   const day = taipeiDate().replace(/-/g, '');
-  const r = await one<{ id: string }>("SELECT id FROM sia_events WHERE id LIKE ? ORDER BY id DESC LIMIT 1", [`${day}-%`]);
+  // 也要比對封存區：刪除過的代碼不再重複使用，日後復原才不會撞號
+  const r = await one<{ id: string }>(
+    `SELECT id FROM (SELECT id FROM sia_events WHERE id LIKE ? UNION ALL SELECT event_id AS id FROM sia_event_archive WHERE event_id LIKE ?)
+     ORDER BY id DESC LIMIT 1`, [`${day}-%`, `${day}-%`]);
   const n = r && isEventId(r.id) ? Number(r.id.slice(9)) + 1 : 1;
   return `${day}-${String(n).padStart(4, '0')}`;
 }

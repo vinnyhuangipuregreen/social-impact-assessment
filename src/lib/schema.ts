@@ -4,7 +4,7 @@ export const TABLES = [
   'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings', 'sia_lifecycle_history', 'sia_lifecycle_events', 'sia_event_archive',
 ] as const;
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 export const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS sia_regions (
@@ -88,7 +88,8 @@ export const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS sia_event_archive (
     id TEXT PRIMARY KEY, event_id TEXT NOT NULL, event_name TEXT NOT NULL, branch_code TEXT NOT NULL DEFAULT '',
     payload_json TEXT NOT NULL, responses INTEGER NOT NULL DEFAULT 0, reason TEXT NOT NULL DEFAULT '',
-    deleted_by TEXT NOT NULL DEFAULT 'admin', deleted_at TEXT NOT NULL DEFAULT (datetime('now'))
+    deleted_by TEXT NOT NULL DEFAULT 'admin', deleted_at TEXT NOT NULL DEFAULT (datetime('now')),
+    restored_at TEXT, restored_by TEXT, restored_event_id TEXT
   )`,
   `CREATE TABLE IF NOT EXISTS sia_line_bindings (
     code TEXT PRIMARY KEY, participant_id TEXT NOT NULL REFERENCES sia_participants(id),
