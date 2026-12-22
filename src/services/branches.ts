@@ -80,3 +80,12 @@ export async function contactHistory(branchId: string) {
   return all<{ contact_name: string; contact_phone_masked: string; started_at: string; ended_at: string | null }>(
     'SELECT contact_name, contact_phone_masked, started_at, ended_at FROM sia_branch_contacts WHERE branch_id = ? ORDER BY started_at DESC', [branchId]);
 }
+
+/** 以完整手機號碼找出現任聯絡人相符的分會 id（號碼格式不正確時回傳空陣列） */
+export async function findBranchIdsByPhone(raw: string): Promise<string[]> {
+  await ensureDb();
+  let h: string;
+  try { h = hashPhone(raw); } catch { return []; }
+  const rows = await all<{ id: string }>('SELECT id FROM sia_branches WHERE contact_phone_hash = ?', [h]);
+  return rows.map((r) => r.id);
+}
