@@ -9,6 +9,7 @@ import { DeleteEventDialog } from '@/components/admin/DeleteEventDialog';
 import { PHASE_LABEL, STAGES, STAGE_META, type EventPhase } from '@/lib/types';
 import { fmtDate, fmtMoney } from '@/lib/util';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
+import { PHASE_CYCLE_OPTIONS } from '@/lib/event-types';
 
 type F = { region: string; code: string; name: string; city: string; district: string; phase: string };
 
@@ -87,10 +88,10 @@ export function EventsBrowser({ events, regions, initial, archived = 0 }: { even
           <datalist id="f-name-list">{branchOptions.map(([c, n]) => <option key={c} value={n}>{c}</option>)}</datalist>
         </div>
         <div>
-          <label className="label" htmlFor="f-phase">活動狀態</label>
+          <label className="label" htmlFor="f-phase">活動狀態（問卷週期）</label>
           <select id="f-phase" className="input min-h-[46px]" value={f.phase} onChange={set('phase')}>
             <option value="">全部狀態</option>
-            {(Object.keys(PHASE_LABEL) as EventPhase[]).map((p) => <option key={p} value={p}>{PHASE_LABEL[p]}</option>)}
+            {PHASE_CYCLE_OPTIONS.map((o) => <option key={o.phase} value={o.phase}>{o.label}</option>)}
           </select>
         </div>
         <div>

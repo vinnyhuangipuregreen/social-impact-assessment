@@ -4,6 +4,7 @@ import { getSettings } from './settings';
 import { currentVersion, getCycleMap, getLifecycle } from './lifecycle';
 import { DEFAULT_LIFECYCLE, type Lifecycle } from '@/lib/lifecycle';
 import { getTemplate } from './templates';
+import { templateIdForType } from './question-sets';
 import type { EventPhase, SiaEvent, Stage, TemplateSchema } from '@/lib/types';
 import { STAGES } from '@/lib/types';
 import { eventPhase, stageStatus, type StageStatus } from '@/lib/timelock';
@@ -94,7 +95,8 @@ export async function canonicalEventId(id: string): Promise<string | null> {
 export async function createEvent(branchId: string, input: {
   name: string; type: string; event_date: string; expected_count: number; budget: number; city: string; district: string; description: string; template_id: string;
 }): Promise<string> {
-  const tpl = await getTemplate(input.template_id);
+  // 問卷模板由活動類型決定（VEGRUN／地球日／蔬食評鑑各自的 8 份模板組合）
+  const tpl = await getTemplate(templateIdForType(input.type) ?? input.template_id);
   if (!tpl || !tpl.active) throw new Error('TEMPLATE_UNAVAILABLE');
   const version = (await currentVersion()).version;
   // 同一時間有人建立活動時序號可能撞號：重新取號再試

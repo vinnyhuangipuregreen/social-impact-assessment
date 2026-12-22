@@ -20,9 +20,9 @@ export interface Lifecycle {
 export const DEFAULT_LIFECYCLE: Lifecycle = {
   stages: {
     T0: { name: '基線問卷', short: '基線', open: null, close: 0, notify: false },
-    T1: { name: '活動當下問卷', short: '活動當下', open: 0, close: 7, notify: true },
-    T2: { name: '三個月追蹤', short: '3 個月', open: 90, close: 120, notify: true },
-    T3: { name: '六個月追蹤', short: '6 個月', open: 180, close: 210, notify: true },
+    T1: { name: '活動進行問卷', short: '活動進行', open: 0, close: 7, notify: true },
+    T2: { name: '3個月追蹤問卷', short: '3個月', open: 90, close: 120, notify: true },
+    T3: { name: '6個月追蹤問卷', short: '6個月', open: 180, close: 210, notify: true },
   },
   remindHour: 9,
   locked: true,

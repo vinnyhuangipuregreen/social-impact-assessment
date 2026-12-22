@@ -4,11 +4,12 @@ import type { Template, TemplateSchema } from '@/lib/types';
 import { safeJson, shortId } from '@/lib/util';
 import { DEFAULT_TEMPLATE_SCHEMA } from '@/lib/default-template';
 
-interface TplRow { id: string; name: string; year: number; description: string; active: number; schema_json: string; created_at: string; updated_at: string }
+interface TplRow { id: string; name: string; year: number; description: string; active: number; schema_json: string; created_at: string; updated_at: string; event_type?: string | null }
 
 const toTpl = (r: TplRow): Template => ({
   id: r.id, name: r.name, year: Number(r.year), description: r.description, active: Number(r.active) === 1,
   schema: safeJson<TemplateSchema>(r.schema_json, DEFAULT_TEMPLATE_SCHEMA), created_at: r.created_at, updated_at: r.updated_at,
+  event_type: r.event_type ?? null,
 });
 
 export async function listTemplates(onlyActive = false): Promise<(Template & { usage: number })[]> {

@@ -4,10 +4,11 @@ import { audit, getSettings } from './settings';
 import { cycleForEvent, getCycleMap } from './lifecycle';
 import { canonicalEventId, getEvent, getEventSchema } from './events';
 import { getTemplate } from './templates';
+import { templateIdForType } from './question-sets';
 import { isValidLineUserId } from '@/lib/line';
 import { questionsFor } from '@/lib/scoring';
 import { DEFAULT_LIFECYCLE } from '@/lib/lifecycle';
-import { STAGES, type Answers, type Role, type Stage, type TemplateSchema } from '@/lib/types';
+import { EVENT_TYPES, STAGES, type Answers, type Role, type Stage, type TemplateSchema } from '@/lib/types';
 import { addDays, maskName, safeJson, shortId, taipeiMorningIso } from '@/lib/util';
 
 export class EventAdminError extends Error {
@@ -43,11 +44,15 @@ export async function updateEvent(id: string, input: EventUpdate, actor = 'admin
   if (!cur) throw new EventAdminError('NOT_FOUND', '找不到活動', 404);
   const responses = await responseCount(id);
 
+  // 問卷模板跟著活動類型走：改類型＝改用該類型的問卷；已有填答時不可改（題目要與已填答案一致）
   let snapshot: string | null = null;
-  if (input.template_id !== cur.template_id) {
-    if (responses > 0) throw new EventAdminError('TEMPLATE_LOCKED', '此活動已有填答，無法更換問卷模板', 422, { template_id: '已有填答，模板已鎖定' });
-    const tpl = await getTemplate(input.template_id);
-    if (!tpl) throw new EventAdminError('TEMPLATE', '找不到問卷模板', 422, { template_id: '找不到問卷模板' });
+  input = { ...input, template_id: cur.template_id };
+  if (input.type !== cur.type) {
+    if (!(EVENT_TYPES as readonly string[]).includes(input.type)) throw new EventAdminError('TYPE', '請選擇活動類型', 422, { type: '請選擇活動類型' });
+    if (responses > 0) throw new EventAdminError('TYPE_LOCKED', '此活動已有填答，無法更換活動類型（問卷題目已鎖定）', 422, { type: '已有填答，活動類型已鎖定' });
+    const tpl = await getTemplate(templateIdForType(input.type) ?? '');
+    if (!tpl) throw new EventAdminError('TEMPLATE', '找不到此活動類型的問卷模板', 422, { type: '找不到問卷模板' });
+    input = { ...input, template_id: tpl.id };
     snapshot = JSON.stringify(tpl.schema);
   }
   const br = await one<{ id: string }>('SELECT id FROM sia_branches WHERE id = ?', [input.branch_id]);

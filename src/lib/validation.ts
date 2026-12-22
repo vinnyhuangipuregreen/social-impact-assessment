@@ -40,17 +40,20 @@ export const templateMetaZ = z.object({
 
 const eventBaseZ = z.object({
   name: z.string().trim().min(2, '請輸入活動名稱').max(60),
-  type: z.string().trim().min(1).max(20),
+  type: z.string().trim().min(1, '請選擇活動類型').max(30),
   event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '日期格式錯誤'),
   expected_count: z.coerce.number().int().min(1, '預估人數至少 1 人').max(100000),
   budget: z.coerce.number().int().min(0).max(100_000_000).default(0),
   city: z.string().trim().min(1, '請選擇活動縣市').max(10),
   district: z.string().trim().min(1, '請選擇活動地區').max(10),
   description: z.string().trim().max(2000, '活動內容最多 2000 字').default(''),
-  template_id: z.string().min(1, '請選擇問卷模板'),
+  /** 由活動類型自動決定；只有舊活動沿用舊模板時才會帶入 */
+  template_id: z.string().default(''),
 });
 const geoOk = (v: { city: string; district: string }) => isValidDistrict(v.city, v.district);
-export const eventCreateZ = eventBaseZ.refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] });
+const typeOk = (v: { type: string }) => (EVENT_TYPES as readonly string[]).includes(v.type);
+export const eventCreateZ = eventBaseZ.refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] })
+  .refine(typeOk, { message: '請選擇活動類型', path: ['type'] });
 /** 後台新增／修改活動：可指定分會 */
 export const eventAdminZ = eventBaseZ.extend({ branch_id: z.string().min(1, '請選擇分會') })
   .refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] });

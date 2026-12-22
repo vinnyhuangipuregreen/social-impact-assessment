@@ -1,10 +1,10 @@
 /** 所有資料表一律以 sia_ 為前綴 */
 export const TABLES = [
   'sia_regions', 'sia_branches', 'sia_branch_contacts', 'sia_templates', 'sia_events',
-  'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings', 'sia_lifecycle_history', 'sia_lifecycle_events', 'sia_event_archive',
+  'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings', 'sia_lifecycle_history', 'sia_lifecycle_events', 'sia_event_archive', 'sia_question_sets',
 ] as const;
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 export const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS sia_regions (
@@ -30,7 +30,7 @@ export const DDL: string[] = [
   )`,
   `CREATE TABLE IF NOT EXISTS sia_templates (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, year INTEGER NOT NULL, description TEXT NOT NULL DEFAULT '',
-    active INTEGER NOT NULL DEFAULT 1, schema_json TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1, schema_json TEXT NOT NULL, event_type TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
   `CREATE TABLE IF NOT EXISTS sia_events (
@@ -90,6 +90,12 @@ export const DDL: string[] = [
     payload_json TEXT NOT NULL, responses INTEGER NOT NULL DEFAULT 0, reason TEXT NOT NULL DEFAULT '',
     deleted_by TEXT NOT NULL DEFAULT 'admin', deleted_at TEXT NOT NULL DEFAULT (datetime('now')),
     restored_at TEXT, restored_by TEXT, restored_event_id TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS sia_question_sets (
+    id TEXT PRIMARY KEY, event_type TEXT NOT NULL, stage TEXT NOT NULL, role TEXT NOT NULL,
+    name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', questions_json TEXT NOT NULL,
+    updated_by TEXT NOT NULL DEFAULT 'system', updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (event_type, stage, role)
   )`,
   `CREATE TABLE IF NOT EXISTS sia_line_bindings (
     code TEXT PRIMARY KEY, participant_id TEXT NOT NULL REFERENCES sia_participants(id),

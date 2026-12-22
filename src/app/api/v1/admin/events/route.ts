@@ -1,5 +1,6 @@
 import { ok, fail, handleError } from '@/lib/api';
 import { eventAdminZ } from '@/lib/validation';
+import { EVENT_TYPES } from '@/lib/types';
 import { createEvent, listEvents } from '@/services/events';
 import { audit } from '@/services/settings';
 
@@ -13,6 +14,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const { branch_id, ...input } = eventAdminZ.parse(await req.json());
+    if (!(EVENT_TYPES as readonly string[]).includes(input.type)) return fail(422, 'VALIDATION', '請選擇活動類型', { type: '請選擇活動類型' });
     const id = await createEvent(branch_id, input);
     await audit('admin', 'event.create', id, `${input.name}（後台建立）`);
     return ok({ id }, { status: 201 });

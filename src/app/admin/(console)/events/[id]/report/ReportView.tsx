@@ -94,7 +94,7 @@ export function ReportView({ report }: { report: EventReport }) {
                 <div key={s}>
                   <div className="mb-1 flex items-baseline justify-between text-[15px]">
                     <span><b>{STAGE_META[s].label}</b> <span className="text-[13px] text-ink-mute">{st.opensOn ? fmtDate(st.opensOn) : '報名即填'}～{fmtDate(st.closesOn)}</span></span>
-                    <span className="tabular-nums"><b>{n}</b> 份{stageSummary[s].cadre ? <span className="text-[13px] text-ink-mute">（幹部 {stageSummary[s].cadre}）</span> : null}</span>
+                    <span className="tabular-nums"><b>{n}</b> 份{stageSummary[s].cadre ? <span className="text-[13px] text-ink-mute">（佛光山幹部 {stageSummary[s].cadre}）</span> : null}</span>
                   </div>
                   <div className="h-7 overflow-hidden rounded-md bg-canvas" title={`${s}：${n} 份`}>
                     <div className="h-full rounded-md" style={{ width: `${Math.max(n ? 2 : 0, (n / maxCount) * 100)}%`, background: COLOR[s] }} />
@@ -151,7 +151,7 @@ export function ReportView({ report }: { report: EventReport }) {
             <input className="input min-h-[44px] pl-9" placeholder="搜尋手機末碼、姓名或綁定代碼" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <select className="input min-h-[44px]" value={role} onChange={(e) => setRole(e.target.value as '' | Role)}>
-            <option value="">全部身分</option><option value="general">一般參加者</option><option value="cadre">幹部</option>
+            <option value="">全部身分</option><option value="general">一般參加者</option><option value="cadre">佛光山幹部</option>
           </select>
           <select className="input min-h-[44px]" value={bind} onChange={(e) => setBind(e.target.value as '' | BindState)}>
             <option value="">全部綁定狀況</option>

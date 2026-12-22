@@ -9,6 +9,7 @@ import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { STAGE_WINDOW } from '@/lib/timelock';
 import { dayText } from '@/lib/lifecycle';
 import { cn } from '@/lib/util';
+import { TypeTemplateInfo } from '@/components/TypeTemplateInfo';
 
 interface BranchOpt { id: string; code: string; name: string; region: string }
 interface TplOpt { id: string; name: string; description: string; active: boolean }
@@ -26,7 +27,7 @@ export function AdminEventForm({ mode, id, initial, branches, templates, respons
   const [region, setRegion] = useState(initBranch?.region ?? '');
   const [f, setF] = useState({
     branch_id: initial?.branch_id ?? '', name: initial?.name ?? '',
-    type: initial ? (known ? initial.type : '其他') : (EVENT_TYPES[0] as string), customType: initial && !known ? initial.type : '',
+    type: initial?.type ?? (EVENT_TYPES[0] as string),
     event_date: initial?.event_date ?? '', expected_count: initial ? String(initial.expected_count) : '', budget: initial ? String(initial.budget) : '',
     city: initial?.city ?? '', district: initial?.district ?? '', description: initial?.description ?? '',
     template_id: initial?.template_id ?? templates.find((t) => t.active)?.id ?? '',
@@ -46,7 +47,7 @@ export function AdminEventForm({ mode, id, initial, branches, templates, respons
     e.preventDefault();
     setBusy(true); setErrors({}); setMsg('');
     const body = {
-      branch_id: f.branch_id, name: f.name, type: f.type === '其他' ? f.customType || '其他' : f.type, event_date: f.event_date,
+      branch_id: f.branch_id, name: f.name, type: f.type, event_date: f.event_date,
       expected_count: Number(f.expected_count), budget: Number(f.budget || 0), city: f.city, district: f.district,
       description: f.description, template_id: f.template_id,
     };
@@ -92,10 +93,12 @@ export function AdminEventForm({ mode, id, initial, branches, templates, respons
         </div>
         <div>
           <label className="label" htmlFor="type">活動類型 *</label>
-          <select id="type" className="input" value={f.type} onChange={set('type')}>
+          <select id="type" className="input" value={f.type} onChange={set('type')} disabled={tplLocked}>
+            {!known && initial && <option value={initial.type}>{initial.type}（舊類型）</option>}
             {EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
-          {f.type === '其他' && <input className="input mt-2" placeholder="請輸入活動類型" value={f.customType} onChange={set('customType')} />}
+          {tplLocked && <p className="hint">已有 {responses} 份填答，活動類型與問卷題目已鎖定。</p>}
+          <E k="type" />
         </div>
         <div>
           <label className="label" htmlFor="date">活動日期 *</label>
@@ -143,19 +146,10 @@ export function AdminEventForm({ mode, id, initial, branches, templates, respons
       </section>
 
       <section className="card p-6 sm:p-8">
-        <h2 className="mb-1 flex items-center gap-2 text-[19px]">問卷模板 {tplLocked && <Lock className="h-4 w-4 text-ink-mute" />}</h2>
-        {tplLocked && <p className="mb-3 text-[15px] text-ink-mute">已有 {responses} 份填答，模板已鎖定，避免題目與已填答案對不上。</p>}
-        <div className="grid gap-3 md:grid-cols-2">
-          {tplChoices.map((t) => (
-            <label key={t.id} className={cn('flex cursor-pointer gap-3 rounded-xl border-2 p-4 transition',
-              f.template_id === t.id ? 'border-sprout bg-sprout-50' : 'border-line', tplLocked && f.template_id !== t.id && 'cursor-not-allowed opacity-40')}>
-              <input type="radio" name="tpl" className="mt-1 h-5 w-5 accent-[#0B5D27]" checked={f.template_id === t.id} disabled={tplLocked}
-                onChange={() => setF({ ...f, template_id: t.id })} />
-              <span><b className="text-[17px]">{t.name}</b>{!t.active && <span className="ml-2 text-[13px] text-ink-mute">（已停用）</span>}
-                <span className="block text-[14px] text-ink-mute">{t.description}</span></span>
-            </label>
-          ))}
-        </div>
+        <h2 className="mb-3 flex items-center gap-2 text-[19px]">問卷模板 {tplLocked && <Lock className="h-4 w-4 text-ink-mute" />}</h2>
+        <TypeTemplateInfo type={f.type}
+          locked={tplLocked ? `已有 ${responses} 份填答，沿用建立時的問卷「${templates.find((t) => t.id === f.template_id)?.name ?? f.template_id}」，題目不會再變動。`
+            : mode === 'edit' && initial && f.type === initial.type ? `沿用建立時的問卷「${templates.find((t) => t.id === f.template_id)?.name ?? f.template_id}」。改變活動類型會改用新類型的問卷。` : undefined} />
         <E k="template_id" />
       </section>
 

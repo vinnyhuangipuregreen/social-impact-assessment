@@ -40,6 +40,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 7) await upgradeToV7();
   if (ver < 8) await upgradeToV8();
   if (ver < 9) await upgradeToV9();
+  if (ver < 10) await upgradeToV10();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -157,6 +158,26 @@ async function upgradeToV9(): Promise<void> {
   }
   await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
     ['system', 'migrate.v9', 'sia_event_archive', '封存區新增復原紀錄欄位']);
+}
+
+/**
+ * v10：問卷模板改為「活動類型 × 問卷週期 × 身分角色」共 24 份；
+ * 3 個活動類型各自組成完整問卷。舊模板停用（既有活動的問卷快照不受影響）
+ */
+export async function upgradeToV10(): Promise<void> {
+  const db = getDb();
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_question_sets (
+    id TEXT PRIMARY KEY, event_type TEXT NOT NULL, stage TEXT NOT NULL, role TEXT NOT NULL,
+    name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', questions_json TEXT NOT NULL,
+    updated_by TEXT NOT NULL DEFAULT 'system', updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (event_type, stage, role))`);
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_templates)')).map((c) => c.name));
+  if (!cols.has('event_type')) await db.execute('ALTER TABLE sia_templates ADD COLUMN event_type TEXT');
+  const { seedQuestionSets } = await import('./question-sets');
+  const n = await seedQuestionSets();
+  await run("UPDATE sia_templates SET active = 0 WHERE event_type IS NULL");
+  await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    ['system', 'migrate.v10', 'sia_question_sets', `建立 ${n} 份問卷模板（3 活動類型 × 4 週期 × 2 身分），舊模板改為停用`]);
 }
 
 async function upgradeToV3(): Promise<void> {

@@ -4,13 +4,14 @@ import { useRouter } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import { api } from '@/lib/client';
 import { EVENT_TYPES } from '@/lib/types';
+import { TypeTemplateInfo } from '@/components/TypeTemplateInfo';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { STAGE_WINDOW } from '@/lib/timelock';
 import { dayText } from '@/lib/lifecycle';
 
-export function EventForm({ templates, today }: { templates: { id: string; name: string; description: string }[]; today: string }) {
+export function EventForm({ today }: { today: string }) {
   const router = useRouter();
-  const [f, setF] = useState({ name: '', type: EVENT_TYPES[0] as string, customType: '', event_date: '', expected_count: '', budget: '', city: '', district: '', description: '', template_id: templates[0]?.id ?? '' });
+  const [f, setF] = useState({ name: '', type: EVENT_TYPES[0] as string, event_date: '', expected_count: '', budget: '', city: '', district: '', description: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -20,8 +21,8 @@ export function EventForm({ templates, today }: { templates: { id: string; name:
     e.preventDefault();
     setBusy(true); setErrors({}); setMsg('');
     const r = await api<{ id: string }>('/api/v1/branch/events', 'POST', {
-      name: f.name, type: f.type === '其他' ? f.customType || '其他' : f.type, event_date: f.event_date,
-      expected_count: Number(f.expected_count), budget: Number(f.budget || 0), city: f.city, district: f.district, description: f.description, template_id: f.template_id,
+      name: f.name, type: f.type, event_date: f.event_date,
+      expected_count: Number(f.expected_count), budget: Number(f.budget || 0), city: f.city, district: f.district, description: f.description,
     });
     setBusy(false);
     if (!r.ok) { setErrors(r.error.fields ?? {}); setMsg(r.error.message); return; }
@@ -43,7 +44,7 @@ export function EventForm({ templates, today }: { templates: { id: string; name:
         <select id="type" className="input" value={f.type} onChange={set('type')}>
           {EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}
         </select>
-        {f.type === '其他' && <input className="input mt-2" placeholder="請輸入活動類型" value={f.customType} onChange={set('customType')} />}
+        <E k="type" />
       </div>
       <div>
         <label className="label" htmlFor="date">活動日期 *</label>
@@ -85,17 +86,8 @@ export function EventForm({ templates, today }: { templates: { id: string; name:
         <E k="description" />
       </div>
       <div className="md:col-span-2">
-        <span className="label">套用問卷模板 *</span>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {templates.map((t) => (
-            <label key={t.id} className={`cursor-pointer rounded-xl border-2 p-4 transition ${f.template_id === t.id ? 'border-sprout bg-sprout-50' : 'border-line bg-white hover:border-sprout/50'}`}>
-              <input type="radio" name="tpl" className="sr-only" checked={f.template_id === t.id} onChange={() => setF({ ...f, template_id: t.id })} />
-              <div className="font-bold">{t.name}</div>
-              <div className="text-[15px] text-ink-mute">{t.description}</div>
-            </label>
-          ))}
-        </div>
-        <E k="template_id" />
+        <span className="label">套用問卷模板</span>
+        <TypeTemplateInfo type={f.type} />
       </div>
       {msg && <p className="err md:col-span-2" role="alert">{msg}</p>}
       <div className="md:col-span-2">

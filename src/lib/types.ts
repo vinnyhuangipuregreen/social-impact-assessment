@@ -19,9 +19,10 @@ export const STAGE_META: Record<Stage, StageMeta> = {
   get T3() { return stageMeta('T3'); },
 };
 
-export const ROLE_LABEL: Record<Role, string> = { general: '一般參加者', cadre: '幹部' };
+export const ROLE_LABEL: Record<Role, string> = { general: '一般參加者', cadre: '佛光山幹部' };
 
-export const EVENT_TYPES = ['公益路跑', '環保講座', '社區關懷', '淨灘淨山', '樂齡學習', '志工培訓', '其他'] as const;
+/** 活動類型：前後台統一使用 event-types.ts 的清單 */
+export const EVENT_TYPES = ['VEGRUN 復蔬公益路跑', '世界地球日 × 森林覺醒', '綠・蔬食評鑑指南'] as const;
 
 export type QuestionType = 'single' | 'multi' | 'scale' | 'text' | 'number';
 export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
@@ -50,6 +51,7 @@ export interface TemplateSchema {
 }
 
 export interface Template {
+  event_type?: string | null;
   id: string; name: string; year: number; description: string;
   active: boolean; schema: TemplateSchema; created_at: string; updated_at: string;
 }
