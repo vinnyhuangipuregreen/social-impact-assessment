@@ -31,7 +31,6 @@ export function EventsBrowser({ events, regions, initial, archived = 0 }: { even
     const withEvents = [...new Set(events.map((e) => e.region_name ?? ''))].filter(Boolean);
     return [...withEvents, ...regions.filter((r) => !withEvents.includes(r))];
   }, [events, regions]);
-  const withEventCount = useMemo(() => new Set(events.map((e) => e.region_name)).size, [events]);
 
   // 依目前督導區提供分會代碼、名稱的建議清單
   const branchOptions = useMemo(() => {
@@ -51,6 +50,13 @@ export function EventsBrowser({ events, regions, initial, archived = 0 }: { even
       (!f.district || e.district === f.district) &&
       (!f.phase || e.phase === f.phase));
   }, [events, f]);
+
+  // 督導區：有活動的標示場次數，沒有活動的不加註
+  const regionCount = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const e of events) if (e.region_name) m.set(e.region_name, (m.get(e.region_name) ?? 0) + 1);
+    return m;
+  }, [events]);
 
   // 縣市：有活動的排前面並標示場次；地區：依所選縣市連動
   const cityCount = useMemo(() => {
@@ -81,7 +87,7 @@ export function EventsBrowser({ events, regions, initial, archived = 0 }: { even
           <label className="label" htmlFor="f-region">督導區</label>
           <select id="f-region" className="input min-h-[46px]" value={f.region} onChange={(e) => setF({ ...f, region: e.target.value, code: '', name: '' })}>
             <option value="">全部督導區</option>
-            {regionOptions.map((r, i) => <option key={r} value={r}>{r}{i >= withEventCount ? '（尚無活動）' : ''}</option>)}
+            {regionOptions.map((r) => <option key={r} value={r}>{r}{regionCount.get(r) ? `（${regionCount.get(r)}）` : ''}</option>)}
           </select>
         </div>
         <div>
