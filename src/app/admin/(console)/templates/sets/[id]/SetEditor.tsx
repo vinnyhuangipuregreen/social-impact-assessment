@@ -82,14 +82,14 @@ export function SetEditor({ id, title, chips, description, initial, prefix }: {
         <div className="space-y-3">
           {list.map((q, i) => (
             <div key={i} className="card p-4">
-              <div className="grid gap-3 md:grid-cols-[auto_1fr_160px_170px_auto]">
-                <div className="flex items-center gap-1 md:flex-col">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[auto_minmax(0,1fr)_150px_160px_auto]">
+                <div className="flex items-center gap-1 sm:col-span-2 xl:col-span-1 xl:flex-col">
                   <span className="text-[14px] font-black text-sprout">Q{i + 1}</span>
                   <button className="rounded p-1 hover:bg-canvas" onClick={() => move(i, -1)} aria-label="上移"><ArrowUp className="h-4 w-4" /></button>
                   <button className="rounded p-1 hover:bg-canvas" onClick={() => move(i, 1)} aria-label="下移"><ArrowDown className="h-4 w-4" /></button>
                 </div>
-                <div>
-                  <input className="input min-h-[44px]" value={q.label} onChange={(e) => update(i, { label: e.target.value })} aria-label="題目文字" />
+                <div className="sm:col-span-2 xl:col-span-1">
+                  <textarea rows={2} className="input min-h-[44px] resize-y py-2 leading-snug" value={q.label} onChange={(e) => update(i, { label: e.target.value })} aria-label="題目文字" />
                   <div className="mt-1 font-mono text-[13px] text-ink-mute">代碼：<input className="w-52 rounded border border-line px-1" value={q.id} onChange={(e) => update(i, { id: e.target.value.replace(/[^a-zA-Z0-9_]/g, '') })} aria-label="題目代碼" /></div>
                 </div>
                 <select className="input min-h-[44px]" value={q.type} aria-label="題型" onChange={(e) => {
@@ -112,7 +112,7 @@ export function SetEditor({ id, title, chips, description, initial, prefix }: {
                 </div>
               </div>
               {(q.type === 'single' || q.type === 'multi') && (
-                <div className="mt-3 md:pl-10">
+                <div className="mt-3 xl:pl-10">
                   <label className="text-[14px] font-bold text-ink-soft">選項（每行一個）</label>
                   <textarea className="input min-h-[88px] py-2 text-[15px]" value={(q.options ?? []).join('\n')}
                     onChange={(e) => update(i, { options: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) })} />

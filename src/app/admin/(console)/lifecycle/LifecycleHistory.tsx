@@ -53,8 +53,8 @@ export function LifecycleHistory({ history, current }: { history: Version[]; cur
         <h2 className="flex items-center gap-2 text-[19px]"><History className="h-5 w-5 text-forest" />問卷週期異動歷程</h2>
         <p className="text-[14px] text-ink-mute">每次儲存都會產生新版本；點「活動」查看該次異動套用到哪些活動。</p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="table-base min-w-[900px]">
+      <div className="rtable-wrap overflow-x-auto">
+        <table className="table-base rtable min-w-[900px]">
           <thead>
             <tr><th>版本</th><th>更新日期</th><th>模式</th><th>週期（活動後第幾天）</th><th className="text-right">套用活動</th><th className="text-right">目前使用中</th><th /></tr>
           </thead>

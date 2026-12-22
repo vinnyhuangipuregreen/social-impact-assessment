@@ -67,7 +67,31 @@ export function QuestionSetLibrary({ sets }: { sets: SetCard[] }) {
                 <h2 className="text-[21px]">{t.label}</h2>
                 <span className="text-[14px] text-ink-mute">已建立 {sets.find((x) => x.event_type === t.key)?.usage ?? 0} 場活動使用</span>
               </div>
-              <div className="overflow-x-auto">
+              {/* 手機版：依身分角色分組，每個週期一張卡 */}
+              <div className="space-y-4 md:hidden">
+                {roles.map((r) => (
+                  <div key={r.role}>
+                    <div className="mb-2 text-[16px] font-bold text-ink">{r.label}</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {stages.map((s) => {
+                        const c = sets.find((x) => x.event_type === t.key && x.stage === s && x.role === r.role);
+                        if (!c) return <div key={s} className="rounded-xl border-2 border-dashed border-line p-3 text-center text-[14px] text-ink-mute">{s} 尚未建立</div>;
+                        return (
+                          <Link key={s} href={`/admin/templates/sets/${c.id}`} className="rounded-xl border-2 border-line bg-white p-3 active:border-sprout">
+                            <div className="mb-1 inline-block rounded-md px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: STAGE_COLOR[s] }}>{s}</div>
+                            <div className="text-[13px] font-bold leading-snug text-ink">{CYCLE_LABEL[s]}</div>
+                            <div className="mt-1 flex items-baseline justify-between">
+                              <span className="text-[22px] font-black tabular-nums">{c.count}<span className="ml-0.5 text-[13px] font-normal text-ink-mute">題</span></span>
+                              <Pencil className="h-4 w-4 text-ink-mute" />
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto md:block">
                 <div className="grid min-w-[760px] gap-3" style={{ gridTemplateColumns: `9rem repeat(${stages.length}, minmax(0, 1fr))` }}>
                   <div />
                   {stages.map((s) => (

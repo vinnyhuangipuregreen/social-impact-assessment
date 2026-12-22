@@ -27,7 +27,7 @@ export function DeleteEventDialog({ id, name, responses, onClose, redirect }: {
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" role="dialog" aria-modal="true" aria-labelledby="del-title" onClick={onClose}>
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between gap-3">
           <h2 id="del-title" className="flex items-center gap-2 text-[21px] text-red-700"><AlertTriangle className="h-6 w-6" />刪除活動</h2>
           <button className="rounded-lg p-1 text-ink-mute hover:bg-canvas" onClick={onClose} aria-label="關閉"><X className="h-5 w-5" /></button>

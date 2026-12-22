@@ -36,12 +36,12 @@ export function PageHeader({ title, desc, action, eyebrow }: { title: ReactNode;
 export function Kpi({ label, value, hint, icon, tone = 'forest' }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: 'forest' | 'sprout' | 'gold' }) {
   const tones = { forest: 'bg-forest-50 text-forest', sprout: 'bg-sprout-50 text-sprout-700', gold: 'bg-gold-50 text-gold-700' };
   return (
-    <div className="card flex items-start gap-4 p-5">
-      {icon && <div className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-xl', tones[tone])}>{icon}</div>}
+    <div className="card flex flex-col items-start gap-2 p-4 sm:flex-row sm:gap-4 sm:p-5">
+      {icon && <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12', tones[tone])}>{icon}</div>}
       <div className="min-w-0">
-        <div className="text-[15px] font-bold text-ink-soft">{label}</div>
-        <div className="mt-0.5 text-[28px] font-black leading-tight text-ink">{value}</div>
-        {hint && <div className="mt-0.5 text-[14px] text-ink-mute">{hint}</div>}
+        <div className="text-[14px] font-bold text-ink-soft sm:text-[15px]">{label}</div>
+        <div className="mt-0.5 text-[22px] font-black leading-tight text-ink sm:text-[28px]">{value}</div>
+        {hint && <div className="mt-0.5 text-[13px] text-ink-mute sm:text-[14px]">{hint}</div>}
       </div>
     </div>
   );

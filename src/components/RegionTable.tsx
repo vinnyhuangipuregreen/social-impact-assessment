@@ -3,8 +3,8 @@ import { fmtMoney, fmtNum } from '@/lib/util';
 export function RegionTable({ rows }: { rows: { region: string; branches: number; events: number; participants: number; value: number; ratio: number }[] }) {
   const max = Math.max(1, ...rows.map((r) => r.participants));
   return (
-    <div className="-mx-5 overflow-x-auto sm:-mx-6">
-      <table className="table-base min-w-[640px]">
+    <div className="rtable-wrap -mx-5 overflow-x-auto sm:-mx-6">
+      <table className="table-base rtable min-w-[640px]">
         <thead><tr><th>督導區</th><th className="text-right">參與分會</th><th className="text-right">場次</th><th>參加人次（T0）</th><th className="text-right">社會價值</th><th className="text-right">SROI</th></tr></thead>
         <tbody>
           {rows.map((r) => (

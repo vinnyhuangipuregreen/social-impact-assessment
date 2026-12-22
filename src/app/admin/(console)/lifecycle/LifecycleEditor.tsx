@@ -212,9 +212,9 @@ export function LifecycleEditor({ initial, version, updatedAt, today, pending }:
         </div>
         <div className="flex gap-2">
           <button className="btn-outline btn-sm" onClick={() => { setServerErr({}); setMsg(null); setC(normalizeLifecycle(DEFAULT_LIFECYCLE)); }}>
-            <RotateCcw className="h-4 w-4" />還原預設（0／90／180 天）
+            <RotateCcw className="h-4 w-4" />還原預設<span className="hidden sm:inline">（0／90／180 天）</span>
           </button>
-          <button className="btn-primary btn-sm" disabled={busy || hasErr || !dirty} onClick={save}><Save className="h-4 w-4" />{busy ? '儲存中…' : '儲存並同步前台'}</button>
+          <button className="btn-primary btn-sm" disabled={busy || hasErr || !dirty} onClick={save}><Save className="h-4 w-4" />{busy ? '儲存中…' : <>儲存<span className="hidden sm:inline">並同步前台</span></>}</button>
         </div>
       </div>
     </div>

@@ -113,7 +113,7 @@ export function OrgManager({ regions, branches }: { regions: OrgRegion[]; branch
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {[
           ['督導區', stats.regions, MapPinned, 'bg-forest-50 text-forest'],
           ['分會', stats.branches, Building2, 'bg-forest-50 text-forest'],
@@ -123,9 +123,9 @@ export function OrgManager({ regions, branches }: { regions: OrgRegion[]; branch
         ].map(([label, value, Icon, tone]) => {
           const I = Icon as typeof MapPinned;
           return (
-            <div key={label as string} className="card flex items-center gap-3 p-4">
-              <div className={cn('flex h-11 w-11 items-center justify-center rounded-xl', tone as string)}><I className="h-5 w-5" /></div>
-              <div><div className="text-[14px] font-bold text-ink-soft">{label as string}</div><div className="text-[24px] font-black">{fmtNum(value as number)}</div></div>
+            <div key={label as string} className="card flex items-center gap-3 p-3 sm:p-4">
+              <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11', tone as string)}><I className="h-5 w-5" /></div>
+              <div className="min-w-0"><div className="text-[13px] font-bold text-ink-soft sm:text-[14px]">{label as string}</div><div className="text-[22px] font-black sm:text-[24px]">{fmtNum(value as number)}</div></div>
             </div>
           );
         })}
@@ -216,8 +216,8 @@ export function OrgManager({ regions, branches }: { regions: OrgRegion[]; branch
             <label className="flex items-center gap-1.5 text-[15px] font-bold"><input type="checkbox" className="h-5 w-5 accent-forest" checked={onlyVerify} onChange={(e) => { setOnlyVerify(e.target.checked); resetPage(); }} />只看待核實</label>
             <label className="flex items-center gap-1.5 text-[15px] font-bold"><input type="checkbox" className="h-5 w-5 accent-forest" checked={showInactive} onChange={(e) => { setShowInactive(e.target.checked); resetPage(); }} />含停用</label>
           </div>
-          <div className="overflow-x-auto">
-            <table className="table-base min-w-[720px]">
+          <div className="rtable-wrap overflow-x-auto">
+            <table className="table-base rtable min-w-[720px]">
               <thead><tr><th>分會代碼</th><th>分會名稱</th><th>督導區</th><th>核對狀態</th><th className="text-center">登入</th><th className="text-right">活動</th><th className="w-12"><span className="sr-only">編輯</span></th></tr></thead>
               <tbody>
                 {view.map((b) => (

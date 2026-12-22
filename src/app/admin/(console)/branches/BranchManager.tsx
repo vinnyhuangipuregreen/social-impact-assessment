@@ -55,8 +55,8 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
         <span className="text-[15px] text-ink-mute">已開通 {fmtNum(enabled)} 個分會</span>
       </div>
 
-      <div className="card overflow-x-auto">
-        <table className="table-base min-w-[900px]">
+      <div className="rtable-wrap card overflow-x-auto">
+        <table className="table-base rtable min-w-[900px]">
           <thead><tr><th>分會代碼</th><th>分會名稱</th><th>督導區</th><th>現任聯絡人</th><th>手機（遮罩）</th><th>登入</th><th className="text-right">活動</th><th>操作</th></tr></thead>
           <tbody>
             {view.map((b) => (

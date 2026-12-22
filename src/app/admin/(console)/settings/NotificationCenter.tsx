@@ -32,7 +32,7 @@ function ConfirmSend({ n, busy, onCancel, onConfirm }: { n: NotificationRow; bus
   ];
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" role="dialog" aria-modal="true" aria-labelledby="send-title" onClick={onCancel}>
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between">
           <h2 id="send-title" className="text-[21px]">確定要發送這筆資料？</h2>
           <button onClick={onCancel} className="rounded-lg p-1 text-ink-mute hover:bg-canvas" aria-label="關閉"><X className="h-5 w-5" /></button>
@@ -136,8 +136,8 @@ export function NotificationCenter({ stats: initialStats, due, upcoming, recent,
       </div>
       {q.trim() && <p className="mb-2 text-[14px] text-ink-mute">{loading ? '搜尋中…' : `找到 ${list.length} 筆${list.length >= 200 ? '（最多顯示 200 筆，請輸入更精確的關鍵字）' : ''}`}</p>}
 
-      <div className="-mx-5 max-h-[520px] overflow-auto sm:-mx-6">
-        <table className="table-base min-w-[1040px]">
+      <div className="rtable-wrap -mx-5 overflow-auto sm:-mx-6 md:max-h-[520px]">
+        <table className="table-base rtable min-w-[1040px]">
           <thead className="sticky top-0 z-[1]">
             <tr>
               <th className="w-10"></th><th>活動</th><th>階段</th><th>參加者</th><th>通道</th><th>排程時間</th><th>發送時間</th>

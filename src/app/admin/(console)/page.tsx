@@ -19,7 +19,7 @@ export default async function AdminDashboard() {
           <a href="/api/v1/admin/export?kind=all&format=csv" className="btn-outline btn-sm"><FileText className="h-4 w-4" />匯出 CSV</a>
         </>} />
       {n.due > 0 && <div className="mb-6"><Notice tone="warn">有 <b>{n.due}</b> 則推播已到期待發送。<Link href="/admin/notifications" className="ml-2 font-bold underline">前往排程中心</Link></Notice></div>}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Kpi icon={<PartyPopper />} label="累計場次" value={`${fmtNum(d.kpi.events)} 場`} hint={`${d.kpi.activeBranches}／${fmtNum(d.org.branches)} 個分會參與`} />
         <Kpi icon={<Users />} tone="sprout" label="有效參加人次" value={`${fmtNum(d.kpi.participants)} 人`} hint={`總問卷 ${fmtNum(d.kpi.responses)} 份`} />
         <Kpi icon={<BarChart3 />} tone="sprout" label="平均回收率（T0～T3）" value={`${fmtNum(d.kpi.avgRate * 100, 1)}%`}
@@ -42,8 +42,8 @@ export default async function AdminDashboard() {
         </Card>
       </div>
       <Card title="活動影響力明細" className="mt-6" action={<a href="/api/v1/admin/export?kind=events&format=xlsx" className="btn-ghost btn-sm"><FileSpreadsheet className="h-4 w-4" />匯出</a>}>
-        <div className="-mx-5 overflow-x-auto sm:-mx-6">
-          <table className="table-base min-w-[900px]">
+        <div className="rtable-wrap -mx-5 overflow-x-auto sm:-mx-6">
+          <table className="table-base rtable min-w-[900px]">
             <thead><tr><th>活動</th><th>督導區／分會</th><th>日期</th><th>狀態</th><th className="text-right">T0</th><th className="text-right">T1</th><th className="text-right">T2</th><th className="text-right">T3</th><th className="text-right">社會價值</th><th className="text-right">SROI</th></tr></thead>
             <tbody>
               {d.events.map((e) => (

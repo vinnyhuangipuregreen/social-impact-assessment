@@ -53,6 +53,42 @@ h1, h2, h3, h4 { @apply text-ink font-bold tracking-wide; }
   .table-base tr:hover td { @apply bg-canvas; }
 }
 
+/* ───── 響應式基礎 ───── */
+/* grid 子元素預設不會縮小，圖表、長字串會把卡片撐出螢幕 */
+.grid > * { min-width: 0; }
+/* 長代碼、網址自動換行 */
+code, .break-anywhere { overflow-wrap: anywhere; }
+/* 手機上 iOS 輸入框字小於 16px 會自動放大，統一 16px 以上 */
+@media (max-width: 639px) {
+  .input, select, textarea { font-size: 16px; }
+  .btn-sm { min-height: 44px; } /* 觸控目標至少 44px */
+}
+
+/*
+ * 手機版表格 → 卡片：table 加上 .rtable，欄位名稱由 ResponsiveTables 自動填入 data-label
+ * 平板以上維持原本表格
+ */
+@media (max-width: 767px) {
+  .rtable { min-width: 0 !important; }
+  .rtable thead { display: none; }
+  .rtable, .rtable tbody, .rtable tr, .rtable td { display: block; width: 100%; }
+  .rtable tr { margin: 0 0 12px; padding: 8px 14px; border: 1px solid #DDE5DD; border-radius: 16px; background: #fff; }
+  .rtable tr:hover td { background: transparent; }
+  .rtable td { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 7px 0; border: 0; border-bottom: 1px dashed #E6ECE6; text-align: right; }
+  .rtable td:last-child { border-bottom: 0; }
+  .rtable td::before { content: attr(data-label); flex: 0 0 auto; max-width: 42%; text-align: left; font-size: 14px; font-weight: 700; color: #5B6B60; }
+  .rtable td[data-label=""]::before { display: none; }
+  .rtable td[data-label=""] { justify-content: flex-end; }
+  .rtable td > * { min-width: 0; }
+  .rtable td .whitespace-nowrap { white-space: normal; }
+  /* 展開的明細列（跨欄）全寬顯示 */
+  .rtable td[colspan] { display: block; text-align: left; padding: 8px 0; }
+  .rtable td[colspan]::before { display: none; }
+  .rtable tr:has(> td[colspan]) { margin-top: -8px; padding: 0 10px; border-top-left-radius: 0; border-top-right-radius: 0; }
+  /* 表格外層不用再左右捲動 */
+  .rtable-wrap { overflow-x: visible !important; margin-left: 0 !important; margin-right: 0 !important; }
+}
+
 @media print {
   .no-print { display: none !important; }
   body { background: white; }

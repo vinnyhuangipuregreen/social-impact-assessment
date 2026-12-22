@@ -13,7 +13,7 @@ type Dialog = { kind: 'restore' | 'purge'; row: ArchiveRow } | null;
 function Modal({ title, tone, children, onClose }: { title: string; tone: 'green' | 'red'; children: React.ReactNode; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" role="dialog" aria-modal="true" aria-labelledby="ar-title" onClick={onClose}>
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between gap-3">
           <h2 id="ar-title" className={cn('flex items-center gap-2 text-[21px]', tone === 'red' ? 'text-red-700' : 'text-forest')}>
             {tone === 'red' ? <AlertTriangle className="h-6 w-6" /> : <ArchiveRestore className="h-6 w-6" />}{title}
@@ -96,8 +96,8 @@ export function ArchiveManager({ rows }: { rows: ArchiveRow[] }) {
           <Archive className="h-10 w-10" />{rows.length === 0 ? '封存區目前是空的。刪除活動後，資料會保存在這裡。' : '沒有符合條件的封存資料。'}
         </div>
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="table-base min-w-[1080px]">
+        <div className="rtable-wrap card overflow-x-auto">
+          <table className="table-base rtable min-w-[1080px]">
             <thead>
               <tr><th>活動</th><th>主辦分會</th><th>活動日期</th><th className="text-right">填答</th><th>刪除時間／原因</th><th>狀態</th><th className="text-right">操作</th></tr>
             </thead>

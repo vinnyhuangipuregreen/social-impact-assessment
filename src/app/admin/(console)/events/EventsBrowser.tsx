@@ -7,7 +7,7 @@ import type { EventWithStats } from '@/services/events';
 import { Card, Empty, LockBadge, PhaseBadge, Progress } from '@/components/ui';
 import { DeleteEventDialog } from '@/components/admin/DeleteEventDialog';
 import { PHASE_LABEL, STAGES, STAGE_META, type EventPhase } from '@/lib/types';
-import { fmtDate, fmtMoney } from '@/lib/util';
+import { cn, fmtDate, fmtMoney } from '@/lib/util';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { PHASE_CYCLE_OPTIONS } from '@/lib/event-types';
 
@@ -66,10 +66,17 @@ export function EventsBrowser({ events, regions, initial, archived = 0 }: { even
 
   const set = (k: keyof F) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   const active = Object.values(f).some(Boolean);
+  const activeCount = Object.values(f).filter(Boolean).length;
+  const [showFilters, setShowFilters] = useState(false); // 手機版：篩選條件預設收合
 
   return (
     <div className="space-y-4">
-      <div className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <button type="button" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}
+        className="card flex w-full items-center justify-between px-4 py-3 text-left font-bold text-forest md:hidden">
+        <span className="flex items-center gap-2"><Filter className="h-4 w-4" />篩選條件{activeCount ? `（已套用 ${activeCount} 項）` : ''}</span>
+        <span className="text-[14px] text-ink-mute">{showFilters ? '收合 ▲' : '展開 ▼'}</span>
+      </button>
+      <div className={cn('card gap-3 p-4 sm:grid-cols-2 md:grid lg:grid-cols-4', showFilters ? 'grid' : 'hidden')}>
         <div>
           <label className="label" htmlFor="f-region">督導區</label>
           <select id="f-region" className="input min-h-[46px]" value={f.region} onChange={(e) => setF({ ...f, region: e.target.value, code: '', name: '' })}>

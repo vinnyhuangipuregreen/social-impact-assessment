@@ -15,7 +15,7 @@ export default async function ImpactPage() {
     <div className="container-page py-10">
       <PageHeader eyebrow="PUBLIC IMPACT DASHBOARD" title="影響力公開儀表板"
         desc="以下為全體活動的彙總數據，不包含任何可識別個人的資料。SROI 為依目前參數估算之社會投資報酬率。" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Kpi icon={<PartyPopper />} label="累計場次" value={`${fmtNum(d.kpi.events)} 場`} hint={`${d.kpi.activeBranches} 個分會、${d.org.activeRegions} 個督導區參與`} />
         <Kpi icon={<Users />} tone="sprout" label="有效參加人次" value={`${fmtNum(d.kpi.participants)} 人`} hint={`問卷總數 ${fmtNum(d.kpi.responses)} 份`} />
         <Kpi icon={<BarChart3 />} tone="sprout" label="問卷平均回收率" value={`${fmtNum(d.kpi.avgRate * 100)}%`} hint="T0～T3 已開放階段平均" />
@@ -32,12 +32,12 @@ export default async function ImpactPage() {
           <DimensionTrendChart data={d.dimTrend} />
           <details className="mt-3 text-[15px]">
             <summary className="cursor-pointer font-bold text-forest">以表格檢視</summary>
-            <table className="table-base mt-2">
+            <div className="mt-2 overflow-x-auto"><table className="table-base min-w-[420px]">
               <thead><tr><th>向度</th>{STAGES.map((s) => <th key={s}>{s} {STAGE_META[s].short}</th>)}</tr></thead>
               <tbody>{d.dimTrend.map((r) => (
                 <tr key={r.dimension}><td className="font-bold">{r.dimension}</td><td>{r.T0.toFixed(2)}</td><td>{r.T1.toFixed(2)}</td><td>{r.T2.toFixed(2)}</td><td>{r.T3.toFixed(2)}</td></tr>
               ))}</tbody>
-            </table>
+            </table></div>
           </details>
         </Card>
         <Card title="督導區參與概況" subtitle={`全台 ${d.org.regions} 個督導區、${fmtNum(d.org.branches)} 個分會；以下為已辦理活動的督導區`} className="lg:col-span-2">

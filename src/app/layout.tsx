@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { LifecycleProvider } from '@/components/LifecycleProvider';
+import { ResponsiveTables } from '@/components/ResponsiveTables';
 import { getLifecycle } from '@/services/lifecycle';
 import { DEFAULT_LIFECYCLE } from '@/lib/lifecycle';
 
@@ -25,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400..900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet" />
       </head>
-      <body><LifecycleProvider value={lifecycle}>{children}</LifecycleProvider></body>
+      <body><LifecycleProvider value={lifecycle}>{children}</LifecycleProvider><ResponsiveTables /></body>
     </html>
   );
 }

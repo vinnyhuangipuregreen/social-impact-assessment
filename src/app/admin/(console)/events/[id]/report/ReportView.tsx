@@ -27,9 +27,9 @@ function BindBadge({ s }: { s: BindState }) {
 
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="card p-4">
-      <div className="text-[14px] text-ink-mute">{label}</div>
-      <div className="mt-1 text-[28px] font-black tabular-nums text-ink">{value}</div>
+    <div className="card p-3 sm:p-4">
+      <div className="text-[13px] text-ink-mute sm:text-[14px]">{label}</div>
+      <div className="mt-1 text-[22px] font-black tabular-nums text-ink sm:text-[28px]">{value}</div>
       {sub && <div className="text-[13px] text-ink-mute">{sub}</div>}
     </div>
   );
@@ -74,7 +74,7 @@ export function ReportView({ report }: { report: EventReport }) {
       </div>
 
       {/* KPI */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
         <Kpi label="參與人數" value={String(total)} sub={`預估 ${event.expected_count} 人`} />
         <Kpi label="T0 → T1 留存" value={pct(stageSummary.T1.count, stageSummary.T0.count)} sub={`${stageSummary.T1.count} / ${stageSummary.T0.count} 人`} />
         <Kpi label={`T1 → T2 留存`} value={pct(stageSummary.T2.count, stageSummary.T1.count)} sub={`${stageSummary.T2.count} / ${stageSummary.T1.count} 人`} />
@@ -192,8 +192,8 @@ function BindCell({ p }: { p: ReportParticipant }) {
 
 function OverviewTable({ rows, cycleNotify }: { rows: ReportParticipant[]; cycleNotify: (s: Stage) => boolean }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="table-base min-w-[1000px]">
+    <div className="rtable-wrap overflow-x-auto">
+      <table className="table-base rtable min-w-[1000px]">
         <thead>
           <tr><th>填寫者</th><th>身分</th><th>LINE 綁定狀況／綁定代碼</th>{STAGES.map((s) => <th key={s} className="text-center">{s} {STAGE_META[s].short}</th>)}</tr>
         </thead>
@@ -234,8 +234,8 @@ function StageTable({ stage, rows, dims, open, setOpen }: {
   stage: Stage; rows: ReportParticipant[]; dims: { key: string; label: string }[]; open: string | null; setOpen: (v: string | null) => void;
 }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="table-base min-w-[960px]">
+    <div className="rtable-wrap overflow-x-auto">
+      <table className="table-base rtable min-w-[960px]">
         <thead>
           <tr><th>填寫者</th><th>身分</th><th>填寫日期</th><th>LINE 綁定狀況／綁定代碼</th><th>向度分數</th><th className="text-right">填寫內容</th></tr>
         </thead>
