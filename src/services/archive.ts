@@ -5,6 +5,7 @@ import { nextEventId } from './events';
 import { EventAdminError } from './event-admin';
 import { safeJson } from '@/lib/util';
 import { STAGES, type Stage } from '@/lib/types';
+import { EVENT_TYPE_LIST, typeByKey, typeByLabel } from '@/lib/event-types';
 
 /** 封存資料內容（刪除活動時寫入） */
 interface ArchivePayload {
@@ -80,8 +81,14 @@ export async function restoreArchive(id: string, actor = 'admin') {
 
   const branch = await one<{ id: string }>('SELECT id FROM sia_branches WHERE id = ?', [String(ev.branch_id)]);
   if (!branch) throw new EventAdminError('BRANCH', '原主辦分會已不存在，無法復原。請先在「組織架構管理」恢復該分會。', 422);
-  const tpl = await one<{ id: string }>('SELECT id FROM sia_templates WHERE id = ?', [String(ev.template_id)]);
-  if (!tpl) throw new EventAdminError('TEMPLATE', '原問卷模板已被刪除，無法復原。', 422);
+  // 原模板已刪除（例如舊版模板）時，改掛到活動類型的模板；活動自己的問卷快照仍原封不動
+  let tpl = await one<{ id: string }>('SELECT id FROM sia_templates WHERE id = ?', [String(ev.template_id)]);
+  if (!tpl) {
+    const t = typeByLabel(String(ev.type ?? '')) ?? typeByKey(String(ev.type ?? '')) ?? EVENT_TYPE_LIST[0];
+    tpl = await one<{ id: string }>('SELECT id FROM sia_templates WHERE id = ?', [t.templateId]);
+    if (!tpl) throw new EventAdminError('TEMPLATE', '找不到可套用的問卷模板，無法復原。', 422);
+    ev.template_id = tpl.id;
+  }
 
   let eventId = String(ev.id);
   const taken = await one<{ id: string }>('SELECT id FROM sia_events WHERE id = ?', [eventId]);

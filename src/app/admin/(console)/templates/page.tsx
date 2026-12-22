@@ -1,10 +1,8 @@
 import { listTemplates } from '@/services/templates';
 import { listQuestionSets } from '@/services/question-sets';
 import { PageHeader } from '@/components/ui';
-import { TemplateList } from './TemplateList';
 import { QuestionSetLibrary } from './QuestionSetLibrary';
 import { EVENT_TYPE_LIST } from '@/lib/event-types';
-import { STAGES } from '@/lib/types';
 
 export const metadata = { title: '問卷模板庫' };
 export const dynamic = 'force-dynamic';
@@ -12,7 +10,6 @@ export const dynamic = 'force-dynamic';
 export default async function TemplatesPage() {
   const [sets, tpls] = await Promise.all([listQuestionSets(), listTemplates()]);
   const usage = new Map(tpls.map((t) => [t.id, t.usage]));
-  const legacy = tpls.filter((t) => !t.event_type);
   return (
     <>
       <PageHeader title="問卷模板庫"
@@ -23,17 +20,6 @@ export default async function TemplatesPage() {
         updated_at: s.updated_at, updated_by: s.updated_by,
         usage: usage.get(EVENT_TYPE_LIST.find((t) => t.key === s.event_type)?.templateId ?? '') ?? 0,
       }))} />
-      {legacy.length > 0 && (
-        <details className="mt-8">
-          <summary className="cursor-pointer text-[17px] font-bold text-ink-soft">舊版問卷模板（{legacy.length}）— 僅供既有活動使用，新活動不再套用</summary>
-          <div className="mt-4">
-            <TemplateList items={legacy.map((t) => ({
-              id: t.id, name: t.name, year: t.year, description: t.description, active: t.active, usage: t.usage, updated_at: t.updated_at,
-              counts: STAGES.map((s) => t.schema.stages[s].common.length + t.schema.stages[s].general.length + t.schema.stages[s].cadre.length),
-            }))} />
-          </div>
-        </details>
-      )}
     </>
   );
 }

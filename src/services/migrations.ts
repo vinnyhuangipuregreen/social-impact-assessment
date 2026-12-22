@@ -42,6 +42,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 9) await upgradeToV9();
   if (ver < 10) await upgradeToV10();
   if (ver < 11) await upgradeToV11();
+  if (ver < 12) await upgradeToV12();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -255,4 +256,26 @@ export async function upgradeToV11(): Promise<void> {
             WHERE ended_at IS NULL AND branch_id IN (SELECT id FROM sia_branches WHERE ${where})`, args: [KEEP] },
     { sql: `UPDATE sia_branches SET contact_name = '', contact_phone_masked = '', contact_phone_hash = '', pin_hash = '' WHERE ${where}`, args: [KEEP] },
   ]);
+}
+
+/**
+ * v12：刪除舊版問卷模板（event_type 為空的 sia_templates）。
+ * 仍引用舊模板的活動改掛到所屬活動類型的模板（活動自己的問卷快照不變，已填答資料不受影響）。
+ */
+export async function upgradeToV12(): Promise<void> {
+  const { EVENT_TYPE_LIST, typeByKey, typeByLabel } = await import('@/lib/event-types');
+  const legacy = await all<{ id: string }>('SELECT id FROM sia_templates WHERE event_type IS NULL');
+  if (legacy.length === 0) return;
+  const ids = legacy.map((t) => t.id);
+  const ph = ids.map(() => '?').join(',');
+  const events = await all<{ id: string; type: string }>(`SELECT id, type FROM sia_events WHERE template_id IN (${ph})`, ids);
+  const stmts: { sql: string; args: (string | number)[] }[] = [];
+  for (const e of events) {
+    const t = typeByLabel(e.type) ?? typeByKey(e.type) ?? EVENT_TYPE_LIST[0];
+    stmts.push({ sql: 'UPDATE sia_events SET template_id = ? WHERE id = ?', args: [t.templateId, e.id] });
+  }
+  stmts.push({ sql: `DELETE FROM sia_templates WHERE id IN (${ph})`, args: ids });
+  stmts.push({ sql: 'INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    args: ['system', 'migrate.v12', 'sia_templates', `刪除舊版問卷模板 ${ids.length} 份；${events.length} 場活動改掛活動類型模板`] });
+  await batch(stmts);
 }
