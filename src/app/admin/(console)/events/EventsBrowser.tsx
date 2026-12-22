@@ -13,6 +13,20 @@ import { PHASE_CYCLE_OPTIONS } from '@/lib/event-types';
 
 type F = { region: string; code: string; name: string; city: string; district: string; phase: string };
 
+const ZH_NUM: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+function zhToNum(t: string) {
+  if (t === '十') return 10;
+  if (t.startsWith('十')) return 10 + (ZH_NUM[t[1]] ?? 0);
+  if (t.length === 2 && t[1] === '十') return (ZH_NUM[t[0]] ?? 0) * 10;
+  if (t.length === 3 && t[1] === '十') return (ZH_NUM[t[0]] ?? 0) * 10 + (ZH_NUM[t[2]] ?? 0);
+  return ZH_NUM[t] ?? 0;
+}
+// 督導區排序鍵：「第一區」→「第001區」，數字補零，讓第十區排在第九區之後
+function regionSortKey(name: string) {
+  return name.replace(/第([一二三四五六七八九十]+)區/g, (_, n: string) => `第${String(zhToNum(n)).padStart(3, '0')}區`)
+    .replace(/(\d+)/g, (d) => d.padStart(3, '0'));
+}
+
 export function EventsBrowser({ events, regions, initial, archived = 0 }: { events: EventWithStats[]; regions: string[]; initial: F; archived?: number }) {
   const router = useRouter();
   const path = usePathname();
@@ -28,8 +42,9 @@ export function EventsBrowser({ events, regions, initial, archived = 0 }: { even
 
   // 有辦活動的督導區排前面，其餘督導區也可選
   const regionOptions = useMemo(() => {
-    const withEvents = [...new Set(events.map((e) => e.region_name ?? ''))].filter(Boolean);
-    return [...withEvents, ...regions.filter((r) => !withEvents.includes(r))];
+    // 依名稱排序；「第一區、第二區…第十區」按數字順序排列
+    const all = [...new Set([...regions, ...events.map((e) => e.region_name ?? '')])].filter(Boolean);
+    return all.sort((a, b) => regionSortKey(a).localeCompare(regionSortKey(b), 'zh-Hant-TW'));
   }, [events, regions]);
 
   // 依目前督導區提供分會代碼、名稱的建議清單
