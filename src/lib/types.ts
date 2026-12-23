@@ -109,4 +109,5 @@ export interface NotificationRow {
   stage: Stage; channel: string; status: 'pending' | 'sent' | 'failed' | 'skipped';
   scheduled_at: string; sent_at: string | null; payload: string; error: string | null;
   send_count?: number; participant_name?: string; is_fgs?: number; fgs_branch?: string; supervisor_area?: string;
+  line_bound?: number;
 }

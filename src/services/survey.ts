@@ -154,3 +154,19 @@ export async function completeLineBinding(code: string, lineUserId: string): Pro
   await audit('line', 'line.bind', b.participant_id, '已透過官方帳號完成綁定');
   return 'ok';
 }
+
+/**
+ * 後台重設 LINE 綁定：清除參加者的 LINE userId，並讓尚未使用的綁定碼立即失效。
+ * 之後參加者重新開啟任一問卷（或填下一階段）時，完成頁會再出現綁定卡片。
+ * 待發送的提醒保留；發送時因未綁定被略過的，重新綁定後會自動重排。
+ */
+export async function resetLineBinding(participantId: string, actor = 'admin'): Promise<{ masked: string }> {
+  await ensureDb();
+  const p = await one<{ id: string; phone_masked: string; line_user_id: string | null }>(
+    'SELECT id, phone_masked, line_user_id FROM sia_participants WHERE id = ?', [participantId]);
+  if (!p) throw new SurveyError('NOT_FOUND', '找不到這位參加者', 404);
+  await run('UPDATE sia_participants SET line_user_id = NULL WHERE id = ?', [p.id]);
+  await run(`UPDATE sia_line_bindings SET expires_at = datetime('now', '-1 second') WHERE participant_id = ? AND used_at IS NULL`, [p.id]);
+  await audit(actor, 'line.reset', p.id, `${p.phone_masked} 重設 LINE 綁定${p.line_user_id ? '' : '（原本未綁定）'}`);
+  return { masked: p.phone_masked };
+}

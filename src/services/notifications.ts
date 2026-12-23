@@ -55,11 +55,12 @@ export async function listNotifications(q: NotifyQuery = {}): Promise<Notificati
   const order = q.scope === 'upcoming' || q.scope === 'due' ? 'n.scheduled_at ASC' : 'COALESCE(n.sent_at, n.scheduled_at) DESC';
   args.push(q.limit ?? 100);
   return all<NotificationRow>(
-    `SELECT n.*, e.name AS event_name, p.phone_masked, p.name AS participant_name, p.is_fgs, p.fgs_branch, p.supervisor_area
+    `SELECT n.*, e.name AS event_name, p.phone_masked, p.name AS participant_name, p.is_fgs, p.fgs_branch, p.supervisor_area,
+            CASE WHEN p.line_user_id IS NULL OR p.line_user_id = '' THEN 0 ELSE 1 END AS line_bound
      FROM sia_notifications n
      JOIN sia_events e ON e.id = n.event_id JOIN sia_participants p ON p.id = n.participant_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order} LIMIT ?`, args)
-    .then((rows) => rows.map((r) => ({ ...r, send_count: Number(r.send_count ?? 0), participant_name: r.participant_name ? maskName(r.participant_name) : '' })));
+    .then((rows) => rows.map((r) => ({ ...r, send_count: Number(r.send_count ?? 0), line_bound: Number(r.line_bound ?? 0), participant_name: r.participant_name ? maskName(r.participant_name) : '' })));
 }
 
 export async function notificationStats() {

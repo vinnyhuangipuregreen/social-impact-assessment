@@ -1,9 +1,11 @@
 'use client';
-import { Fragment, useMemo, useState } from 'react';
+import { createContext, Fragment, useContext, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CheckCircle2, ChevronDown, ChevronUp, Download, FileSpreadsheet, Search, Users } from 'lucide-react';
 import { ROLE_LABEL, STAGES, STAGE_META, type Role, type Stage } from '@/lib/types';
 import { cn, fmtDate, fmtDateTime } from '@/lib/util';
 import { ParticipantCell } from '@/components/admin/ParticipantCell';
+import { ResetLineButton } from '@/components/admin/ResetLineButton';
 import type { BindState, EventReport, ReportParticipant } from '@/services/event-admin';
 
 const COLOR: Record<Stage, string> = { T0: '#8CC63F', T1: '#4F9A12', T2: '#2A7A22', T3: '#0B5D27' };
@@ -20,6 +22,9 @@ const BIND_TONE: Record<BindState, string> = {
 const NOTIFY_LABEL: Record<string, string> = { pending: '待提醒', sent: '已提醒', failed: '提醒失敗', skipped: '不提醒' };
 
 type Tab = 'all' | Stage;
+
+/** 重設 LINE 綁定完成後的回呼（顯示訊息並重新載入報表） */
+const ResetCtx = createContext<(m: { ok: boolean; text: string }) => void>(() => {});
 
 function BindBadge({ s }: { s: BindState }) {
   return <span className={cn('inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[13px] font-bold', BIND_TONE[s])}>{BIND_LABEL[s]}</span>;
@@ -38,6 +43,9 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : '—');
 
 export function ReportView({ report }: { report: EventReport }) {
+  const router = useRouter();
+  const [resetMsg, setResetMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const onReset = (m: { ok: boolean; text: string }) => { setResetMsg(m); if (m.ok) router.refresh(); };
   const { event, schema, participants, stageSummary, bindCount, cycle } = report;
   const [tab, setTab] = useState<Tab>('all');
   const [q, setQ] = useState('');
@@ -158,14 +166,22 @@ export function ReportView({ report }: { report: EventReport }) {
             {(Object.keys(BIND_LABEL) as BindState[]).map((k) => <option key={k} value={k}>{BIND_LABEL[k]}（{bindCount[k]}）</option>)}
           </select>
         </div>
+        {resetMsg && (
+          <div role="status" className={cn('mb-3 flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-[15px]', resetMsg.ok ? 'border-sprout/40 bg-sprout-50 text-forest' : 'border-red-200 bg-red-50 text-red-700')}>
+            <span>{resetMsg.text}</span>
+            <button type="button" className="shrink-0 text-[14px] underline" onClick={() => setResetMsg(null)}>關閉</button>
+          </div>
+        )}
         <p className="mb-2 flex items-center gap-1.5 text-[14px] text-ink-mute"><Users className="h-4 w-4" />顯示 {filtered.length} 人</p>
 
         {filtered.length === 0 ? (
           <p className="rounded-xl bg-canvas p-8 text-center text-ink-mute">{total === 0 ? '這場活動還沒有任何填答。' : '沒有符合條件的填寫者。'}</p>
-        ) : tab === 'all' ? (
-          <OverviewTable rows={filtered} cycleNotify={(s) => cycle.stages[s].notify} />
         ) : (
-          <StageTable stage={tab} rows={filtered} dims={dims} open={open} setOpen={setOpen} />
+          <ResetCtx.Provider value={onReset}>
+            {tab === 'all'
+              ? <OverviewTable rows={filtered} cycleNotify={(s) => cycle.stages[s].notify} />
+              : <StageTable stage={tab} rows={filtered} dims={dims} open={open} setOpen={setOpen} />}
+          </ResetCtx.Provider>
         )}
       </section>
     </div>
@@ -177,6 +193,7 @@ function Who({ p }: { p: ReportParticipant }) {
 }
 
 function BindCell({ p }: { p: ReportParticipant }) {
+  const onReset = useContext(ResetCtx);
   return (
     <div className="space-y-1">
       <BindBadge s={p.bind.state} />
@@ -185,6 +202,9 @@ function BindCell({ p }: { p: ReportParticipant }) {
           <span className="font-mono font-bold tracking-wider text-ink">{p.bind.code}</span>
           {p.bind.used_at ? ` · ${fmtDateTime(p.bind.used_at)} 完成` : p.bind.expires_at ? ` · ${fmtDateTime(p.bind.expires_at)} 到期` : ''}
         </div>
+      )}
+      {(p.bind.state === 'bound' || p.bind.state === 'demo') && (
+        <ResetLineButton participantId={p.id} phone={p.phone} name={p.name} is_fgs={p.is_fgs} fgs_branch={p.fgs_branch} supervisor_area={p.supervisor_area} onDone={onReset} />
       )}
     </div>
   );

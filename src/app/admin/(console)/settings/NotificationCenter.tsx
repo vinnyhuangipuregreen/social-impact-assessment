@@ -6,6 +6,7 @@ import { api } from '@/lib/client';
 import { STAGE_META, type NotificationRow } from '@/lib/types';
 import { cn, fmtDateTime } from '@/lib/util';
 import { ParticipantCell, participantLine } from '@/components/admin/ParticipantCell';
+import { ResetLineButton } from '@/components/admin/ResetLineButton';
 
 type Tab = 'due' | 'upcoming' | 'log';
 interface Stats { due: number; upcoming: number; sent: number; failed: number; skipped: number }
@@ -151,7 +152,14 @@ export function NotificationCenter({ stats: initialStats, due, upcoming, recent,
                   onChange={(e) => setSelected(e.target.checked ? [...selected, n.id] : selected.filter((x) => x !== n.id))} /></td>
                 <td className="whitespace-nowrap font-bold">{n.event_name}</td>
                 <td className="whitespace-nowrap">{STAGE_META[n.stage].label}</td>
-                <td><ParticipantCell phone={n.phone_masked} name={n.participant_name} is_fgs={n.is_fgs} fgs_branch={n.fgs_branch} supervisor_area={n.supervisor_area} /></td>
+                <td>
+                  <ParticipantCell phone={n.phone_masked} name={n.participant_name} is_fgs={n.is_fgs} fgs_branch={n.fgs_branch} supervisor_area={n.supervisor_area} />
+                  {n.line_bound ? (
+                    <div className="mt-1"><ResetLineButton participantId={n.participant_id} phone={n.phone_masked} name={n.participant_name} is_fgs={n.is_fgs}
+                      fgs_branch={n.fgs_branch} supervisor_area={n.supervisor_area}
+                      onDone={async (m) => { onResult(m); if (m.ok) { if (q.trim()) await load(); else router.refresh(); } }} /></div>
+                  ) : null}
+                </td>
                 <td>{CHANNEL[n.channel] ?? n.channel}</td>
                 <td className="whitespace-nowrap tabular-nums">{fmtDateTime(n.scheduled_at)}</td>
                 <td className="whitespace-nowrap tabular-nums">{fmtDateTime(n.sent_at)}</td>
