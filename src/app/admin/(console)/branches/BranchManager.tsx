@@ -93,7 +93,7 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
         </div>
         <div className="flex flex-wrap items-center gap-2">
         <select className="input min-h-[44px] w-auto" value={login} onChange={(e) => { setLogin(e.target.value as '' | 'on' | 'off'); setPage(0); }} aria-label="登入狀態">
-          <option value="">全部登入狀態</option><option value="on">已開通登入</option><option value="off">尚未開通</option>
+          <option value="">全部登入狀態</option><option value="on">已開通</option><option value="off">未開通</option>
         </select>
         <label className="flex items-center gap-1.5 text-[15px] font-bold"><input type="checkbox" className="h-5 w-5 accent-forest" checked={showInactive} onChange={(e) => { setShowInactive(e.target.checked); setPage(0); }} />含停用</label>
         <span className="text-[15px] text-ink-mute">已開通 {fmtNum(enabled)} 個分會</span>
