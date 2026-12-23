@@ -214,8 +214,17 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
 
   const header = (
     <div className="mb-5">
+      {/* 活動資訊：填寫過程每一頁都顯示，讓填答者隨時確認是哪一場活動、哪一份問卷 */}
+      <div className="mb-4 rounded-2xl bg-forest px-5 py-4 text-white sm:px-6 sm:py-5">
+        <div className="text-[13px] font-bold tracking-[0.2em] text-gold sm:text-[14px]">{meta.label}</div>
+        <div className="mt-1 text-[19px] font-bold leading-snug sm:text-[22px]">{form.event.name}</div>
+        <div className="mt-1 text-[14px] text-white/80 sm:text-[15px]">
+          主辦：{form.event.branch_name}（{form.event.region_name}）
+          <span className="block sm:inline sm:before:mx-2 sm:before:content-['·']">{fmtDate(form.event.event_date)}{form.event.location && ` · ${form.event.location}`}</span>
+        </div>
+      </div>
       <div className="mb-2 flex items-center justify-between text-[15px] font-bold text-ink-soft">
-        <span>{meta.label}</span>
+        <span>填寫進度</span>
         {step >= 1 && !listMode && <span>{Math.min(step, total)} / {total}</span>}
       </div>
       <div className="h-3 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-sprout transition-all" style={{ width: `${listMode && step > 0 ? 100 : progress}%` }} /></div>
