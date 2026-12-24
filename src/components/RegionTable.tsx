@@ -5,7 +5,7 @@ export function RegionTable({ rows }: { rows: { region: string; branches: number
   return (
     <div className="rtable-wrap -mx-5 overflow-x-auto sm:-mx-6">
       <table className="table-base rtable min-w-[640px]">
-        <thead><tr><th>督導區</th><th className="text-right">參與分會</th><th className="text-right">場次</th><th>參加人次（T0）</th><th className="text-right">社會價值</th><th className="text-right">SROI</th></tr></thead>
+        <thead><tr><th>督導區</th><th className="text-right">參與分會</th><th className="text-right">場次</th><th>參加人次（T-1）</th><th className="text-right">社會價值</th><th className="text-right">SROI</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.region}>

@@ -5,7 +5,7 @@ import { getBranchSession, requestOrigin } from '@/lib/auth';
 import { getEvent } from '@/services/events';
 import { Card, LockBadge, Notice, PageHeader, PhaseBadge, Progress } from '@/components/ui';
 import { CopyButton } from '@/components/ClientBits';
-import { STAGES, STAGE_META } from '@/lib/types';
+import { STAGES, STAGE_META, stageCode } from '@/lib/types';
 import { fmtDate, fmtMoney } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
@@ -21,8 +21,8 @@ export default async function BranchEventPage({ params, searchParams }: { params
       <Link href="/branch" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到籌備專區</Link>
       <PageHeader eyebrow={e.id} title={e.name}
         desc={<span className="inline-flex flex-wrap items-center gap-2"><PhaseBadge phase={e.phase} />{e.branch_code} {e.branch_name}（{e.region_name}）· {e.type} · {fmtDate(e.event_date)} · {[e.city, e.district].filter(Boolean).join(' ') || e.location || '地點未填'} · 預估 {e.expected_count} 人 · 投入 {fmtMoney(e.budget)}</span>}
-        action={<Link href={`/branch/events/${e.id}/poster`} className="btn-gold"><Printer className="h-5 w-5" />列印 T1 現場海報</Link>} />
-      {searchParams.created && <div className="mb-6"><Notice tone="ok">🎉 活動申請成功！4 份問卷連結已產生，請將 T0 報名表連結分享給報名者。</Notice></div>}
+        action={<Link href={`/branch/events/${e.id}/poster`} className="btn-gold"><Printer className="h-5 w-5" />列印 T0 現場海報</Link>} />
+      {searchParams.created && <div className="mb-6"><Notice tone="ok">🎉 活動申請成功！4 份問卷連結已產生，請將 T-1 報名表連結分享給報名者。</Notice></div>}
       {e.description && (
         <div className="mb-6"><Card title="活動內容"><p className="whitespace-pre-line leading-relaxed text-ink-soft">{e.description}</p></Card></div>
       )}
@@ -37,7 +37,7 @@ export default async function BranchEventPage({ params, searchParams }: { params
               subtitle={status.opensOn ? `開放期間 ${fmtDate(status.opensOn)} ～ ${fmtDate(status.closesOn)}` : `即日起 ～ ${fmtDate(status.closesOn)}`}>
               <div className="flex gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/v1/qr?path=${encodeURIComponent(path)}`} alt={`${st} QR Code`} className="h-28 w-28 shrink-0 rounded-lg border border-line" />
+                <img src={`/api/v1/qr?path=${encodeURIComponent(path)}`} alt={`${stageCode(st)} QR Code`} className="h-28 w-28 shrink-0 rounded-lg border border-line" />
                 <div className="min-w-0 flex-1">
                   <div className="break-all rounded-lg bg-canvas px-3 py-2 font-mono text-[14px] text-ink-soft">{url}</div>
                   <div className="mt-3 flex flex-wrap gap-2">

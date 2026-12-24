@@ -2,7 +2,7 @@
 import { createContext, Fragment, useContext, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, ChevronDown, ChevronUp, Download, FileSpreadsheet, Search, Users } from 'lucide-react';
-import { ROLE_LABEL, STAGES, STAGE_META, type Role, type Stage } from '@/lib/types';
+import { ROLE_LABEL, STAGES, STAGE_META, type Role, type Stage, stageCode } from '@/lib/types';
 import { cn, fmtDate, fmtDateTime } from '@/lib/util';
 import { ParticipantCell } from '@/components/admin/ParticipantCell';
 import { ResetLineButton } from '@/components/admin/ResetLineButton';
@@ -84,8 +84,8 @@ export function ReportView({ report }: { report: EventReport }) {
       {/* KPI */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
         <Kpi label="參與人數" value={String(total)} sub={`預估 ${event.expected_count} 人`} />
-        <Kpi label="T0 → T1 留存" value={pct(stageSummary.T1.count, stageSummary.T0.count)} sub={`${stageSummary.T1.count} / ${stageSummary.T0.count} 人`} />
-        <Kpi label={`T1 → T2 留存`} value={pct(stageSummary.T2.count, stageSummary.T1.count)} sub={`${stageSummary.T2.count} / ${stageSummary.T1.count} 人`} />
+        <Kpi label="T-1 → T0 留存" value={pct(stageSummary.T1.count, stageSummary.T0.count)} sub={`${stageSummary.T1.count} / ${stageSummary.T0.count} 人`} />
+        <Kpi label={`T0 → T1 留存`} value={pct(stageSummary.T2.count, stageSummary.T1.count)} sub={`${stageSummary.T2.count} / ${stageSummary.T1.count} 人`} />
         <Kpi label="LINE 綁定率" value={pct(bindCount.bound, total)} sub={`已綁定 ${bindCount.bound} 人`} />
         <Kpi label="綁定碼未完成" value={String(bindCount.pending + bindCount.expired)} sub={`待傳送 ${bindCount.pending}、已過期 ${bindCount.expired}`} />
       </div>
@@ -104,7 +104,7 @@ export function ReportView({ report }: { report: EventReport }) {
                     <span><b>{STAGE_META[s].label}</b> <span className="text-[13px] text-ink-mute">{st.opensOn ? fmtDate(st.opensOn) : '報名即填'}～{fmtDate(st.closesOn)}</span></span>
                     <span className="tabular-nums"><b>{n}</b> 份{stageSummary[s].cadre ? <span className="text-[13px] text-ink-mute">（佛光山幹部 {stageSummary[s].cadre}）</span> : null}</span>
                   </div>
-                  <div className="h-7 overflow-hidden rounded-md bg-canvas" title={`${s}：${n} 份`}>
+                  <div className="h-7 overflow-hidden rounded-md bg-canvas" title={`${stageCode(s)}：${n} 份`}>
                     <div className="h-full rounded-md" style={{ width: `${Math.max(n ? 2 : 0, (n / maxCount) * 100)}%`, background: COLOR[s] }} />
                   </div>
                 </div>
@@ -119,7 +119,7 @@ export function ReportView({ report }: { report: EventReport }) {
           <h2 className="mb-4 text-[19px]">影響力向度平均分數（1～5 分）</h2>
           <div className="overflow-x-auto">
             <table className="table-base">
-              <thead><tr><th>向度</th>{STAGES.map((s) => <th key={s} className="text-center">{s}</th>)}</tr></thead>
+              <thead><tr><th>向度</th>{STAGES.map((s) => <th key={s} className="text-center">{stageCode(s)}</th>)}</tr></thead>
               <tbody>
                 {dims.map((d) => (
                   <tr key={d.key}>
@@ -139,7 +139,7 @@ export function ReportView({ report }: { report: EventReport }) {
               </tbody>
             </table>
           </div>
-          <p className="hint mt-3">顏色越深代表分數越高；同一向度由 T0 往右看，即可看出參與者的改變。</p>
+          <p className="hint mt-3">顏色越深代表分數越高；同一向度由 T-1 往右看，即可看出參與者的改變。</p>
         </section>
       </div>
 
@@ -149,7 +149,7 @@ export function ReportView({ report }: { report: EventReport }) {
           {(['all', ...STAGES] as Tab[]).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setOpen(null); }}
               className={cn('rounded-xl border-2 px-4 py-2 text-[15px] font-bold transition', tab === t ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink hover:border-sprout')}>
-              {t === 'all' ? `追蹤總覽（${total}）` : `${t} ${STAGE_META[t].short}（${stageSummary[t].count}）`}
+              {t === 'all' ? `追蹤總覽（${total}）` : `${stageCode(t)} ${STAGE_META[t].short}（${stageSummary[t].count}）`}
             </button>
           ))}
         </div>
@@ -215,7 +215,7 @@ function OverviewTable({ rows, cycleNotify }: { rows: ReportParticipant[]; cycle
     <div className="rtable-wrap overflow-x-auto">
       <table className="table-base rtable min-w-[1000px]">
         <thead>
-          <tr><th>填寫者</th><th>身分</th><th>LINE 綁定狀況／綁定代碼</th>{STAGES.map((s) => <th key={s} className="text-center">{s} {STAGE_META[s].short}</th>)}</tr>
+          <tr><th>填寫者</th><th>身分</th><th>LINE 綁定狀況／綁定代碼</th>{STAGES.map((s) => <th key={s} className="text-center">{stageCode(s)} {STAGE_META[s].short}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((p) => (

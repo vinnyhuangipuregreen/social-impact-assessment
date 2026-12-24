@@ -1,3 +1,4 @@
+import { stageCode } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { getQuestionSet } from '@/services/question-sets';
 import { CYCLE_LABEL, ROLE_OPTIONS, typeByKey } from '@/lib/event-types';
@@ -12,7 +13,7 @@ export default async function EditSet({ params }: { params: { id: string } }) {
   const type = typeByKey(s.event_type)?.label ?? s.event_type;
   const role = ROLE_OPTIONS.find((r) => r.role === s.role)?.label ?? s.role;
   return (
-    <SetEditor id={s.id} title={`${s.stage} ${CYCLE_LABEL[s.stage]}・${role}`} chips={[type, CYCLE_LABEL[s.stage], role]}
+    <SetEditor id={s.id} title={`${stageCode(s.stage)} ${CYCLE_LABEL[s.stage]}・${role}`} chips={[type, CYCLE_LABEL[s.stage], role]}
       description={s.description} initial={s.questions} prefix={s.stage.toLowerCase()} />
   );
 }

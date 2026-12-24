@@ -25,7 +25,7 @@ export default async function PosterPage({ params }: { params: { id: string } })
           <div className="text-[26px] font-black text-forest">掃描填寫活動回饋問卷</div>
           <p className="mt-2 text-[18px] text-ink-soft">約 3 分鐘，您的回饋讓善的影響被看見</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/v1/qr?path=${encodeURIComponent(path)}`} alt="T1 問卷 QR Code" className="mx-auto my-6 h-72 w-72" />
+          <img src={`/api/v1/qr?path=${encodeURIComponent(path)}`} alt="T0 問卷 QR Code" className="mx-auto my-6 h-72 w-72" />
           <div className="break-all font-mono text-[14px] text-ink-mute">{requestOrigin()}{path}</div>
         </div>
         <div className="bg-sprout-50 px-8 py-4 text-[16px] font-bold text-sprout-700">請使用報名時的手機號碼填寫，以便串聯追蹤</div>

@@ -2,13 +2,21 @@ import { activeLifecycle, phaseLabel, stageDesc } from './lifecycle';
 // ───────── 核心領域型別 ─────────
 export type Stage = 'T0' | 'T1' | 'T2' | 'T3';
 export const STAGES: Stage[] = ['T0', 'T1', 'T2', 'T3'];
+/**
+ * 畫面顯示用的階段代號。系統內部（網址、QR Code、資料庫）仍使用 T0～T3，
+ * 已列印的 QR Code 與舊連結都能繼續使用；畫面一律顯示 T-1～T2。
+ */
+export const STAGE_CODE: Record<Stage, string> = { T0: 'T-1', T1: 'T0', T2: 'T1', T3: 'T2' };
+export const stageCode = (s: Stage): string => STAGE_CODE[s];
+/** 四個階段的範圍文字，例如「T-1～T2」 */
+export const STAGE_RANGE = 'T-1～T2';
 export type Role = 'general' | 'cadre';
 
 export interface StageMeta { label: string; short: string; desc: string; offsetDays: number }
 
 function stageMeta(s: Stage): StageMeta {
   const st = activeLifecycle().stages[s];
-  return { label: `${s} ${st.name}`, short: st.short, desc: stageDesc(s), offsetDays: st.open ?? 0 };
+  return { label: `${STAGE_CODE[s]} ${st.name}`, short: st.short, desc: stageDesc(s), offsetDays: st.open ?? 0 };
 }
 
 /** 各階段名稱與說明：依後台「問卷週期設定」即時產生 */

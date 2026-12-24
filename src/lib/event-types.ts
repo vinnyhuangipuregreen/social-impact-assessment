@@ -21,15 +21,15 @@ export function typeByKey(key: string) {
 /** 活動狀態（問卷週期）：前 4 項各對應一份問卷，已結案為活動成果報表 */
 export const CYCLE_LABEL: Record<Stage, string> = {
   T0: '籌備報名（基線問卷）',
-  T1: '活動進行（活動進行問卷）',
-  T2: '3個月追蹤（3個月追蹤問卷）',
-  T3: '6個月追蹤（6個月追蹤問卷）',
+  T1: '活動當下（活動當下問卷）',
+  T2: '三個月追蹤（三個月追蹤問卷）',
+  T3: '六個月追蹤（六個月追蹤問卷）',
 };
 export const PHASE_CYCLE_OPTIONS: { phase: EventPhase; label: string }[] = [
   { phase: 'preparing', label: '籌備報名（基線問卷）' },
-  { phase: 'live', label: '活動進行（活動進行問卷）' },
-  { phase: 'followup3', label: '3個月追蹤（3個月追蹤問卷）' },
-  { phase: 'followup6', label: '6個月追蹤（6個月追蹤問卷）' },
+  { phase: 'live', label: '活動當下（活動當下問卷）' },
+  { phase: 'followup3', label: '三個月追蹤（三個月追蹤問卷）' },
+  { phase: 'followup6', label: '六個月追蹤（六個月追蹤問卷）' },
   { phase: 'closed', label: '已結案（活動成果報表）' },
 ];
 

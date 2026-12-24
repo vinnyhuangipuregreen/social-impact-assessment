@@ -11,7 +11,7 @@ export async function buildReport(kind: 'summary' | 'events' | 'sroi' | 'respons
   if (kind === 'summary' || kind === 'all') {
     sheets.push({
       name: '總覽', header: ['指標', '數值'], rows: [
-        ['累計場次', d.kpi.events], ['有效參加人次（T0）', d.kpi.participants], ['問卷總份數', d.kpi.responses],
+        ['累計場次', d.kpi.events], ['有效參加人次（T-1）', d.kpi.participants], ['問卷總份數', d.kpi.responses],
         ['平均回收率', `${(d.kpi.avgRate * 100).toFixed(1)}%`], ['SROI 倍數', d.kpi.sroi.toFixed(2)],
         ['預估社會價值（NT$）', Math.round(d.kpi.totalValue)], ['總投入（NT$）', Math.round(d.kpi.totalInvestment)],
         ...d.funnel.map((f) => [`${STAGE_META[f.stage].label} 回收率`, `${(f.rate * 100).toFixed(1)}%（${f.count}/${f.eligible}）`] as (string | number)[]),

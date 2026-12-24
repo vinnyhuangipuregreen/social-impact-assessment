@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ClipboardList, Pencil, RotateCcw } from 'lucide-react';
 import { CYCLE_LABEL, EVENT_TYPE_LIST, ROLE_OPTIONS, type EventTypeKey } from '@/lib/event-types';
-import { STAGES, type Role, type Stage } from '@/lib/types';
+import { STAGES, type Role, type Stage, stageCode } from '@/lib/types';
 import { cn, fmtDateTime } from '@/lib/util';
 
 export interface SetCard {
@@ -55,7 +55,7 @@ export function QuestionSetLibrary({ sets }: { sets: SetCard[] }) {
         <div className="card p-8 text-center">
           <ClipboardList className="mx-auto mb-2 h-10 w-10 text-sprout" />
           <p className="text-[17px] font-bold">「已結案」不需要問卷模板</p>
-          <p className="mt-1 text-ink-mute">活動結案後改看<b>活動成果報表</b>：到「活動總覽」點活動的「報表」，即可看到 T0～T3 的回收與影響力變化，並下載 Excel。</p>
+          <p className="mt-1 text-ink-mute">活動結案後改看<b>活動成果報表</b>：到「活動總覽」點活動的「報表」，即可看到 T-1～T2 的回收與影響力變化，並下載 Excel。</p>
           <Link href="/admin/events?phase=closed" className="btn-primary btn-sm mt-4 inline-flex">查看已結案活動</Link>
         </div>
       ) : (
@@ -78,7 +78,7 @@ export function QuestionSetLibrary({ sets }: { sets: SetCard[] }) {
                         if (!c) return <div key={s} className="rounded-xl border-2 border-dashed border-line p-3 text-center text-[14px] text-ink-mute">{s} 尚未建立</div>;
                         return (
                           <Link key={s} href={`/admin/templates/sets/${c.id}`} className="rounded-xl border-2 border-line bg-white p-3 active:border-sprout">
-                            <div className="mb-1 inline-block rounded-md px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: STAGE_COLOR[s] }}>{s}</div>
+                            <div className="mb-1 inline-block rounded-md px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: STAGE_COLOR[s] }}>{stageCode(s)}</div>
                             <div className="text-[13px] font-bold leading-snug text-ink">{CYCLE_LABEL[s]}</div>
                             <div className="mt-1 flex items-baseline justify-between">
                               <span className="text-[22px] font-black tabular-nums">{c.count}<span className="ml-0.5 text-[13px] font-normal text-ink-mute">題</span></span>
@@ -95,7 +95,7 @@ export function QuestionSetLibrary({ sets }: { sets: SetCard[] }) {
                 <div className="grid min-w-[760px] gap-3" style={{ gridTemplateColumns: `9rem repeat(${stages.length}, minmax(0, 1fr))` }}>
                   <div />
                   {stages.map((s) => (
-                    <div key={s} className="rounded-lg px-3 py-2 text-center text-[14px] font-bold text-white" style={{ background: STAGE_COLOR[s] }}>{s} {CYCLE_LABEL[s]}</div>
+                    <div key={s} className="rounded-lg px-3 py-2 text-center text-[14px] font-bold text-white" style={{ background: STAGE_COLOR[s] }}>{stageCode(s)} {CYCLE_LABEL[s]}</div>
                   ))}
                   {roles.map((r) => (
                     <div key={r.role} className="contents">

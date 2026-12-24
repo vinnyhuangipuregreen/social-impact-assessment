@@ -22,7 +22,7 @@ export default async function AdminDashboard() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Kpi icon={<PartyPopper />} label="累計場次" value={`${fmtNum(d.kpi.events)} 場`} hint={`${d.kpi.activeBranches}／${fmtNum(d.org.branches)} 個分會參與`} />
         <Kpi icon={<Users />} tone="sprout" label="有效參加人次" value={`${fmtNum(d.kpi.participants)} 人`} hint={`總問卷 ${fmtNum(d.kpi.responses)} 份`} />
-        <Kpi icon={<BarChart3 />} tone="sprout" label="平均回收率（T0～T3）" value={`${fmtNum(d.kpi.avgRate * 100, 1)}%`}
+        <Kpi icon={<BarChart3 />} tone="sprout" label="平均回收率（T-1～T2）" value={`${fmtNum(d.kpi.avgRate * 100, 1)}%`}
           hint={d.funnel.map((f) => `${f.stage} ${fmtNum(f.rate * 100)}%`).join(' · ')} />
         <Kpi icon={<Coins />} tone="gold" label="SROI 倍數" value={`1 : ${d.kpi.sroi.toFixed(2)}`}
           hint={`價值 ${fmtMoney(d.kpi.totalValue)} ／ 投入 ${fmtMoney(d.kpi.totalInvestment)}`} />
@@ -31,7 +31,7 @@ export default async function AdminDashboard() {
         <Card title="各階段回收漏斗"><FunnelChart data={d.funnel} /></Card>
         <Card title="活動類型影響力" subtitle="淨社會價值（萬元）與 SROI 倍數"><TypeImpactChart data={d.byType} /></Card>
         <Card title="月度回收趨勢" subtitle="近 12 個月"><MonthlyTrendChart data={d.monthly} /></Card>
-        <Card title="各向度淨社會價值" subtitle={`追蹤配對 ${d.sroi.pairs} 筆；${fmtNum(d.sroi.confirmedShare * 100)}% 來自 T2/T3 確認數據`}
+        <Card title="各向度淨社會價值" subtitle={`追蹤配對 ${d.sroi.pairs} 筆；${fmtNum(d.sroi.confirmedShare * 100)}% 來自 T1/T2 確認數據`}
           action={<Link href="/admin/parameters" className="btn-ghost btn-sm">調整參數</Link>}>
           <SroiDimChart data={d.sroi.dims} />
         </Card>
@@ -44,7 +44,7 @@ export default async function AdminDashboard() {
       <Card title="活動影響力明細" className="mt-6" action={<a href="/api/v1/admin/export?kind=events&format=xlsx" className="btn-ghost btn-sm"><FileSpreadsheet className="h-4 w-4" />匯出</a>}>
         <div className="rtable-wrap -mx-5 overflow-x-auto sm:-mx-6">
           <table className="table-base rtable min-w-[900px]">
-            <thead><tr><th>活動</th><th>督導區／分會</th><th>日期</th><th>狀態</th><th className="text-right">T0</th><th className="text-right">T1</th><th className="text-right">T2</th><th className="text-right">T3</th><th className="text-right">社會價值</th><th className="text-right">SROI</th></tr></thead>
+            <thead><tr><th>活動</th><th>督導區／分會</th><th>日期</th><th>狀態</th><th className="text-right">T-1</th><th className="text-right">T0</th><th className="text-right">T1</th><th className="text-right">T2</th><th className="text-right">社會價值</th><th className="text-right">SROI</th></tr></thead>
             <tbody>
               {d.events.map((e) => (
                 <tr key={e.id}>

@@ -63,7 +63,7 @@ export function ParamsEditor({ initial, inputs }: { initial: SroiParams; inputs:
           <NumField label="歸因 Attribution" suffix="%" value={p.attribution} onChange={(v) => set('attribution', v)} hint="歸功於其他單位或因素的比例" />
           <NumField label="年衰減 Drop-off" suffix="%" value={p.dropoff} onChange={(v) => set('dropoff', v)} hint="成效每年遞減比例" />
           <NumField label="效益延續年限" suffix="年" value={p.durationYears} onChange={(v) => set('durationYears', Math.max(1, Math.round(v)))} />
-          <NumField label="成效判定門檻" suffix="分" step={0.1} value={p.improveThreshold} onChange={(v) => set('improveThreshold', v)} hint="追蹤分數較 T0 提升達此值才計為有成效" />
+          <NumField label="成效判定門檻" suffix="分" step={0.1} value={p.improveThreshold} onChange={(v) => set('improveThreshold', v)} hint="追蹤分數較 T-1 提升達此值才計為有成效" />
           <NumField label="未填預算時每人投入" suffix="元" step={50} value={p.defaultCostPerPerson} onChange={(v) => set('defaultCostPerPerson', v)} />
           <div className="sm:col-span-2"><label className="label">備註</label><input className="input" value={p.note} onChange={(e) => set('note', e.target.value)} /></div>
         </div>
@@ -87,7 +87,7 @@ export function ParamsEditor({ initial, inputs }: { initial: SroiParams; inputs:
         <div className="card p-5 text-[15px] leading-relaxed text-ink-soft">
           <b className="text-ink">計算公式</b>
           <p className="mt-1">淨價值 = Σ 有成效人數 × Proxy × 權重 × (1−DW) × (1−DP) × (1−AT) × Σ<sub>年</sub>(1−DO)<sup>y</sup></p>
-          <p className="mt-1">SROI = 淨價值 ÷ 總投入。有成效＝最近一次追蹤（T3＞T2＞T1）較 T0 提升 ≥ 門檻。</p>
+          <p className="mt-1">SROI = 淨價值 ÷ 總投入。有成效＝最近一次追蹤（T2＞T1＞T0）較 T-1 提升 ≥ 門檻。</p>
         </div>
         {msg && <p className={cn('rounded-xl px-4 py-3 font-bold', msg.ok ? 'bg-sprout-50 text-sprout-700' : 'bg-red-50 text-red-700')}>{msg.text}</p>}
         <div className="flex gap-2">

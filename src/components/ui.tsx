@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/util';
-import { PHASE_LABEL, STAGE_META, type EventPhase, type Stage } from '@/lib/types';
+import { PHASE_LABEL, STAGE_META, type EventPhase, type Stage, stageCode } from '@/lib/types';
 import type { LockState } from '@/lib/timelock';
 
 export function Card({ children, className, title, action, subtitle }: { children: ReactNode; className?: string; title?: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {
@@ -80,7 +80,7 @@ export function LockBadge({ state }: { state: LockState }) {
 export function StageChip({ stage, active = true }: { stage: Stage; active?: boolean }) {
   return (
     <span className={cn('inline-flex h-8 min-w-[2.5rem] items-center justify-center rounded-lg px-2 text-[15px] font-black',
-      active ? 'bg-forest text-white' : 'bg-line text-ink-mute')} title={STAGE_META[stage].label}>{stage}</span>
+      active ? 'bg-forest text-white' : 'bg-line text-ink-mute')} title={STAGE_META[stage].label}>{stageCode(stage)}</span>
   );
 }
 

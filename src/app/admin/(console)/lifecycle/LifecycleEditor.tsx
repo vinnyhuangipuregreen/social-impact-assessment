@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { AlertTriangle, BellOff, BellRing, CalendarRange, History, Lock, LockOpen, RotateCcw, Save } from 'lucide-react';
 import { api } from '@/lib/client';
 import { DEFAULT_LIFECYCLE, dayText, lifecycleWarnings, normalizeLifecycle, stageDesc, validateLifecycle, type Lifecycle, type StageCycle } from '@/lib/lifecycle';
-import { STAGES, type Stage } from '@/lib/types';
+import { STAGES, type Stage, stageCode } from '@/lib/types';
 import { addDays, cn, fmtDate, fmtDateTime } from '@/lib/util';
 
 const COLOR: Record<Stage, string> = { T0: '#8CC63F', T1: '#4F9A12', T2: '#2A7A22', T3: '#0B5D27' };
@@ -105,8 +105,8 @@ export function LifecycleEditor({ initial, version, updatedAt, today, pending }:
                 {ok && (
                   <div className="absolute inset-y-1 flex items-center overflow-hidden rounded-md px-2 text-[14px] font-bold text-white"
                     style={{ left: pos(from), width: `max(2.5rem, calc(${pos(st.close + 1)} - ${pos(from)}))`, background: COLOR[s] }}
-                    title={`${s} ${st.name}：${st.open === null ? '建立活動起' : dayText(st.open)} ～ ${dayText(st.close)}`}>
-                    <span className="truncate">{s} {st.short}</span>
+                    title={`${stageCode(s)} ${st.name}：${st.open === null ? '建立活動起' : dayText(st.open)} ～ ${dayText(st.close)}`}>
+                    <span className="truncate">{stageCode(s)} {st.short}</span>
                   </div>
                 )}
               </div>
@@ -128,7 +128,7 @@ export function LifecycleEditor({ initial, version, updatedAt, today, pending }:
           return (
             <section key={s} className="card overflow-hidden">
               <div className="flex items-center justify-between px-5 py-3 text-white" style={{ background: COLOR[s] }}>
-                <b className="text-[18px]">{s}</b>
+                <b className="text-[18px]">{stageCode(s)}</b>
                 <span className="text-[14px] text-white/90">{s === 'T0' ? '報名即填' : `開放 ${len > 0 ? len : '—'} 天`}</span>
               </div>
               <div className="grid gap-4 p-5">
@@ -193,7 +193,7 @@ export function LifecycleEditor({ initial, version, updatedAt, today, pending }:
                   const st = c.stages[s];
                   return (
                     <tr key={s}>
-                      <td><span className="mr-2 inline-block h-3 w-3 rounded-sm align-middle" style={{ background: COLOR[s] }} /><b>{s}</b> {st.name}</td>
+                      <td><span className="mr-2 inline-block h-3 w-3 rounded-sm align-middle" style={{ background: COLOR[s] }} /><b>{stageCode(s)}</b> {st.name}</td>
                       <td className="tabular-nums">{st.open === null ? '建立活動起' : fmtDate(addDays(sample, st.open))}</td>
                       <td className="tabular-nums">{fmtDate(addDays(sample, st.close))}</td>
                       <td className="tabular-nums">{s === 'T0' || !st.notify ? '—' : `${fmtDate(addDays(sample, st.open ?? 0))} ${String(c.remindHour).padStart(2, '0')}:00`}</td>

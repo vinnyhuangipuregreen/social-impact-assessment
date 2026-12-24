@@ -2,7 +2,7 @@ import { fail } from '@/lib/api';
 import { BIND_LABEL, getEventReport } from '@/services/event-admin';
 import { toCsv, toXlsx, type Sheet } from '@/services/export';
 import { audit } from '@/services/settings';
-import { ROLE_LABEL, STAGES, STAGE_META } from '@/lib/types';
+import { ROLE_LABEL, STAGES, STAGE_META, stageCode } from '@/lib/types';
 import { fmtDateTime, taipeiDate } from '@/lib/util';
 import { questionsFor } from '@/lib/scoring';
 
@@ -18,7 +18,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   const sheets: Sheet[] = [{
     name: '追蹤總覽',
     header: ['手機（遮罩）', '姓名', '身分', '佛光人', '督導區', '分會', 'LINE 綁定狀況', '綁定代碼', '綁定碼建立時間',
-      ...STAGES.map((s) => `${s} 填寫時間`)],
+      ...STAGES.map((s) => `${stageCode(s)} 填寫時間`)],
     rows: participants.map((p) => [p.phone, p.name, p.role ? ROLE_LABEL[p.role] : '', p.is_fgs ? '是' : '否', p.supervisor_area, p.fgs_branch,
       BIND_LABEL[p.bind.state], p.bind.code ?? '', p.bind.created_at ? fmtDateTime(p.bind.created_at) : '',
       ...STAGES.map((s) => (p.responses[s] ? fmtDateTime(p.responses[s]!.submitted_at) : ''))]),
@@ -27,7 +27,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     const list = participants.filter((p) => p.responses[s]);
     const qs = [...new Map([...questionsFor(schema, s, 'general'), ...questionsFor(schema, s, 'cadre')].map((q) => [q.id, q])).values()];
     sheets.push({
-      name: `${s} ${STAGE_META[s].short}`.slice(0, 30),
+      name: `${stageCode(s)} ${STAGE_META[s].short}`.slice(0, 30),
       header: ['手機（遮罩）', '身分', '填寫時間', 'LINE 綁定狀況', ...schema.dimensions.map((d) => `${d.label}（平均）`), ...qs.map((q) => q.label)],
       rows: list.map((p) => {
         const r = p.responses[s]!;

@@ -3,7 +3,7 @@ import { Fragment, useState } from 'react';
 import Link from 'next/link';
 import { CalendarDays, ChevronUp, History, Lock, LockOpen } from 'lucide-react';
 import { api } from '@/lib/client';
-import { PHASE_LABEL, STAGES, type EventPhase } from '@/lib/types';
+import { PHASE_LABEL, STAGES, type EventPhase, stageCode } from '@/lib/types';
 import { cn, fmtDate, fmtDateTime } from '@/lib/util';
 import type { Lifecycle } from '@/lib/lifecycle';
 
@@ -23,7 +23,7 @@ function CycleCells({ c }: { c: Lifecycle }) {
     <div className="flex flex-wrap gap-1.5">
       {STAGES.map((s) => (
         <span key={s} className="whitespace-nowrap rounded-md bg-canvas px-2 py-0.5 text-[13px] tabular-nums text-ink-soft">
-          <b className="text-ink">{s}</b> {c.stages[s].open === null ? '建立' : c.stages[s].open}～{c.stages[s].close}
+          <b className="text-ink">{stageCode(s)}</b> {c.stages[s].open === null ? '建立' : c.stages[s].open}～{c.stages[s].close}
         </span>
       ))}
     </div>
