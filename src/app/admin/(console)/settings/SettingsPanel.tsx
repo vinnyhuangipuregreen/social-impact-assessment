@@ -1,16 +1,17 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { PlugZap, Save } from 'lucide-react';
+import { Mail, PlugZap, Save } from 'lucide-react';
 import { api } from '@/lib/client';
 import { cn } from '@/lib/util';
 
 type Flex = { altText: string; contents: { header: { contents: { text: string }[] }; body: { contents: { text: string }[] }; footer: { contents: { action: { label: string; uri: string } }[] } } };
 
 
-export function SettingsPanel({ settings, flex, origin, lineStats }: {
+export function SettingsPanel({ settings, flex, origin, lineStats, mail }: {
   settings: Record<string, string>; flex: Flex | null; origin: string;
   lineStats: { total: number; valid: number; invalid: number; none: number };
+  mail: { configured: boolean; sender: string };
 }) {
   const router = useRouter();
   const [s, setS] = useState(settings);
@@ -30,6 +31,14 @@ export function SettingsPanel({ settings, flex, origin, lineStats }: {
     const r = await api<{ ok: boolean; message: string }>('/api/v1/admin/settings/test', 'POST', { driver: s.notify_driver });
     setBusy('');
     setMsg(r.ok ? { ok: r.data.ok, text: r.data.message } : { ok: false, text: r.error.message });
+  }
+
+  async function mailTest() {
+    setBusy('mail');
+    await api('/api/v1/admin/settings', 'PUT', s);
+    const r = await api<{ sent: boolean; to: string; error?: string }>('/api/v1/admin/mail-test', 'POST');
+    setBusy('');
+    setMsg(r.ok ? { ok: r.data.sent, text: r.data.sent ? `測試信已寄出至 ${r.data.to}，請到信箱確認（也請看看垃圾郵件匣）` : `寄信失敗：${r.data.error}` } : { ok: false, text: r.error.message });
   }
 
   return (
@@ -99,6 +108,32 @@ export function SettingsPanel({ settings, flex, origin, lineStats }: {
         </section>
       </div>
 
+      <section className="card p-5 sm:p-6">
+        <h2 className="mb-1 flex items-center gap-2 text-[19px]"><Mail className="h-5 w-5 text-forest" />Email 通知（分會登入驗證碼）</h2>
+        <p className="mb-4 text-[15px] text-ink-mute">核發或重設分會驗證碼時，系統會自動寄出通知信。寄件帳號與應用程式密碼放在 deploy\sia-mail.env，部署時同步到 Vercel 加密環境變數。</p>
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-[15px]">
+          <span className="text-ink-soft">寄件帳號：</span>
+          {mail.configured
+            ? <span className="badge bg-sprout-50 text-sprout-700">已設定 {mail.sender}</span>
+            : <span className="badge bg-red-50 text-red-700">尚未設定（請在 deploy\sia-mail.env 填入並重新部署）</span>}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div><label className="label" htmlFor="mail-mode">寄送模式</label>
+            <select id="mail-mode" className="input" value={s.mail_test_mode} onChange={set('mail_test_mode')}>
+              <option value="true">測試模式（一律寄到測試收件者，主旨加【測試】）</option>
+              <option value="false">正式模式（寄到各分會信箱）</option>
+            </select></div>
+          <div><label className="label" htmlFor="mail-to">測試收件者</label>
+            <input id="mail-to" type="email" className="input" value={s.mail_test_to ?? ''} onChange={set('mail_test_to')} placeholder="name@example.com" /></div>
+          <div><label className="label" htmlFor="mail-from">寄件者名稱</label>
+            <input id="mail-from" className="input" value={s.mail_from_name ?? ''} onChange={set('mail_from_name')} maxLength={40} /></div>
+        </div>
+        {s.mail_test_mode === 'false' && <p className="mt-3 rounded-xl bg-gold-50 px-4 py-2.5 text-[15px] font-bold text-[#6B5314]">正式模式：驗證碼會直接寄到分會信箱（例如 A101@blia.org.tw），請確認分會信箱資料正確。</p>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button className="btn-primary" onClick={save} disabled={!!busy}><Save className="h-5 w-5" />儲存設定</button>
+          <button className="btn-outline" onClick={mailTest} disabled={!!busy || !mail.configured}><Mail className="h-5 w-5" />{busy === 'mail' ? '寄送中…' : '寄送測試信'}</button>
+        </div>
+      </section>
     </div>
   );
 }

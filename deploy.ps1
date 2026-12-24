@@ -198,6 +198,13 @@ if (-not $SkipVercel) {
     PHONE_HASH_SECRET = $sec['PHONE_HASH_SECRET']; SESSION_SECRET = $sec['SESSION_SECRET']
     CRON_SECRET = $sec['CRON_SECRET']; ADMIN_PASSWORD = $sec['ADMIN_PASSWORD']; NOTIFY_DRIVER = 'mock'
   }
+  # Email 寄信帳號（選用）：deploy\sia-mail.env 的 MAIL_USER、MAIL_APP_PASSWORD
+  $mailFile = Join-Path $ScriptDir 'deploy\sia-mail.env'
+  if (Test-Path $mailFile) {
+    $mail = Read-EnvFile $mailFile
+    foreach ($k in 'MAIL_USER', 'MAIL_APP_PASSWORD') { if ($mail[$k]) { $envs[$k] = $mail[$k] } }
+    if ($mail['MAIL_USER'] -and $mail['MAIL_APP_PASSWORD']) { Info "Email 寄件帳號：$($mail['MAIL_USER'])" } else { Warn 'deploy\sia-mail.env 缺少 MAIL_USER 或 MAIL_APP_PASSWORD' }
+  } else { Info 'Email 寄信：未設定（找不到 deploy\sia-mail.env）' }
   $sep = $(if ($teamQ) { '&' } else { '?' })
   foreach ($k in $envs.Keys) {
     $body = @{ key = $k; value = $envs[$k]; type = 'encrypted'; target = @('production', 'preview') }

@@ -62,8 +62,11 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
   async function issuePin(b: BranchAccount) {
     const verb = b.login_enabled ? '重設' : '核發';
     if (!confirm(`${verb} ${b.code} ${b.name} 的登入驗證碼？${b.login_enabled ? '舊驗證碼將立即失效。' : ''}`)) return;
-    const r = await api<{ pin: string }>(`/api/v1/admin/branches/${b.id}`, 'PATCH', { action: 'reset_pin' });
-    if (r.ok) done(`${b.code} ${b.name} 的登入驗證碼：${r.data.pin}（僅顯示這一次，請以安全管道交給分會）`); else err(r.error.message);
+    const r = await api<{ pin: string; mail?: { sent: boolean; to: string; test: boolean; error?: string } }>(`/api/v1/admin/branches/${b.id}`, 'PATCH', { action: 'reset_pin' });
+    if (!r.ok) { err(r.error.message); return; }
+    const m = r.data.mail;
+    const mailNote = !m ? '' : m.sent ? `｜已寄出通知信至 ${m.to}${m.test ? '（測試）' : ''}` : `｜通知信未寄出：${m.error ?? '未知原因'}`;
+    done(`${b.code} ${b.name} 的登入驗證碼：${r.data.pin}（僅顯示這一次，請以安全管道交給分會）${mailNote}`);
   }
 
   return (
