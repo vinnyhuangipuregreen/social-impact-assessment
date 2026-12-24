@@ -17,15 +17,12 @@ export interface Lifecycle {
   locked: boolean;     // 鎖定預設值：true = 儲存時檢核系統週期規則；false = 自訂，不檢核
 }
 
-// 畫面顯示代號（與 types.ts 的 STAGE_CODE 相同；此檔不能引用 types.ts 以免循環相依）
-const CODE = { T0: 'T-1', T1: 'T0', T2: 'T1', T3: 'T2' } as const;
-
 export const DEFAULT_LIFECYCLE: Lifecycle = {
   stages: {
     T0: { name: '基線問卷', short: '基線', open: null, close: 0, notify: false },
-    T1: { name: '活動當下問卷', short: '活動當下', open: 0, close: 7, notify: true },
-    T2: { name: '三個月追蹤', short: '3 個月', open: 90, close: 120, notify: true },
-    T3: { name: '六個月追蹤', short: '6 個月', open: 180, close: 210, notify: true },
+    T1: { name: '活動進行問卷', short: '活動進行', open: 0, close: 7, notify: true },
+    T2: { name: '3個月追蹤問卷', short: '3個月', open: 90, close: 120, notify: true },
+    T3: { name: '6個月追蹤問卷', short: '6個月', open: 180, close: 210, notify: true },
   },
   remindHour: 9,
   locked: true,
@@ -62,15 +59,15 @@ export function lifecycleWarnings(c: Lifecycle): string[] {
   const { T1, T2, T3 } = c.stages;
   for (const s of STAGE_KEYS) {
     const st = c.stages[s];
-    if (st.open !== null && st.close < st.open) w.push(`${CODE[s]} 截止日早於開放日，這個問卷將不會開放`);
+    if (st.open !== null && st.close < st.open) w.push(`${s} 截止日早於開放日，這個問卷將不會開放`);
   }
-  if ((T2.open ?? 0) <= T1.close) w.push('T1 與 T0 的開放期間重疊');
-  if ((T3.open ?? 0) <= T2.close) w.push('T2 與 T1 的開放期間重疊');
+  if ((T2.open ?? 0) <= T1.close) w.push('T2 與 T1 的開放期間重疊');
+  if ((T3.open ?? 0) <= T2.close) w.push('T3 與 T2 的開放期間重疊');
   return w;
 }
 
 export function lifecycleSummary(c: Lifecycle): string {
-  return STAGE_KEYS.map((s) => `${CODE[s]} ${c.stages[s].open === null ? '建立' : c.stages[s].open}～${c.stages[s].close}`).join('、');
+  return STAGE_KEYS.map((s) => `${s} ${c.stages[s].open === null ? '建立' : c.stages[s].open}～${c.stages[s].close}`).join('、');
 }
 
 /** 檢查設定是否符合系統週期規則；回傳 { 欄位: 錯誤訊息 } */
@@ -85,10 +82,10 @@ export function validateLifecycle(c: Lifecycle): Record<string, string> {
     if (st.open !== null && Math.abs(st.open) > 1095) e[`${s}.open`] = '天數需在 ±1095 天內';
     if (st.open !== null && st.close < st.open) e[`${s}.close`] = '截止日不可早於開放日';
   }
-  if (T0.close < -60 || T0.close > 30) e['T0.close'] = 'T-1 截止日需介於活動前 60 天～活動後 30 天';
-  if (T1.open! < -7 || T1.open! > 30) e['T1.open'] = 'T0 開放日需介於活動前 7 天～活動後 30 天';
-  if (T2.open! <= T1.close) e['T2.open'] = `T1 需在 T0 截止（第 ${T1.close} 天）之後才開放`;
-  if (T3.open! <= T2.close) e['T3.open'] = `T2 需在 T1 截止（第 ${T2.close} 天）之後才開放`;
+  if (T0.close < -60 || T0.close > 30) e['T0.close'] = 'T0 截止日需介於活動前 60 天～活動後 30 天';
+  if (T1.open! < -7 || T1.open! > 30) e['T1.open'] = 'T1 開放日需介於活動前 7 天～活動後 30 天';
+  if (T2.open! <= T1.close) e['T2.open'] = `T2 需在 T1 截止（第 ${T1.close} 天）之後才開放`;
+  if (T3.open! <= T2.close) e['T3.open'] = `T3 需在 T2 截止（第 ${T2.close} 天）之後才開放`;
   if (c.remindHour < 0 || c.remindHour > 23) e.remindHour = '推播時間需為 0～23 點';
   return e;
 }

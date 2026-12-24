@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, BarChart3, BellRing, ClipboardList, LayoutDashboard, QrCode, ShieldCheck, Sprout, Users } from 'lucide-react';
 import { getDashboard } from '@/services/analytics';
-import { STAGE_META, STAGES, stageCode } from '@/lib/types';
+import { STAGE_META, STAGES } from '@/lib/types';
 import { fmtMoney, fmtNum } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +26,7 @@ export default async function HomePage() {
               讓每一份善意<br /><span className="text-forest">都被看見、被衡量</span>
             </h1>
             <p className="mt-5 max-w-xl text-[18px] text-ink-soft">
-              SIA 社會影響力評估平台以 <b className="text-ink">T-1 → T0 → T1 → T2</b> 四階段問卷，追蹤每一場活動與每一位參加者的改變歷程，
+              SIA 社會影響力評估平台以 <b className="text-ink">T0 → T1 → T2 → T3</b> 四階段問卷，追蹤每一場活動與每一位參加者的改變歷程，
               並以 SROI（社會投資報酬率）呈現公益行動創造的社會價值。
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -75,8 +75,8 @@ export default async function HomePage() {
                 <div className={`mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl text-white ${STAGE_TONE[i]}`}>
                   <Icon className="h-7 w-7" />
                 </div>
-                <div className="text-[15px] font-black tracking-widest text-gold-700">{stageCode(s)}</div>
-                <h3 className="mt-1 text-[20px]">{STAGE_META[s].label.replace(`${stageCode(s)} `, '')}</h3>
+                <div className="text-[15px] font-black tracking-widest text-gold-700">{s}</div>
+                <h3 className="mt-1 text-[20px]">{STAGE_META[s].label.replace(`${s} `, '')}</h3>
                 <p className="mt-2 text-[16px] text-ink-soft">{STAGE_META[s].desc}</p>
                 <div className="mt-4 border-t border-line pt-3 text-[15px] text-ink-mute">累計回收 <b className="text-forest">{fmtNum(f.count)}</b> 份</div>
                 {i < 3 && <ArrowRight className="absolute -right-5 top-1/2 z-10 hidden h-7 w-7 -translate-y-1/2 rounded-full bg-white p-1 text-sprout shadow md:block" />}
@@ -90,7 +90,7 @@ export default async function HomePage() {
       <section className="bg-white py-16">
         <div className="container-page grid gap-6 md:grid-cols-3">
           {[
-            { icon: ShieldCheck, title: '個資保護優先', desc: '手機號碼以伺服器端金鑰 HMAC 雜湊作為唯一識別，串聯 T-1～T2；所有畫面與報表一律遮罩為 0912-***-678。' },
+            { icon: ShieldCheck, title: '個資保護優先', desc: '手機號碼以伺服器端金鑰 HMAC 雜湊作為唯一識別，串聯 T0～T3；所有畫面與報表一律遮罩為 0912-***-678。' },
             { icon: Users, title: '一般／幹部雙題組', desc: '依填答者身分自動切換差異題組，後續階段沿用基線身分，確保追蹤比較一致。' },
             { icon: BarChart3, title: 'SROI 即時計算', desc: `可調整權重、財務代理、無謂損失與替代效果；目前預估社會價值 ${fmtMoney(d.kpi.totalValue)}。` },
           ].map(({ icon: Icon, title, desc }) => (

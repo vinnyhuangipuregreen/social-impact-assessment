@@ -104,9 +104,9 @@ export function AdminEventForm({ mode, id, initial, branches, templates, respons
           <label className="label" htmlFor="date">活動日期 *</label>
           <input id="date" type="date" className="input" value={f.event_date} onChange={set('event_date')} />
           {dateChanged ? (
-            <p className="mt-1 flex items-start gap-1.5 text-[14px] text-[#8a6a12]"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />改日期後，T0～T2 的解鎖日與尚未發送的 LINE 提醒會依新日期重新計算。</p>
+            <p className="mt-1 flex items-start gap-1.5 text-[14px] text-[#8a6a12]"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />改日期後，T1～T3 的解鎖日與尚未發送的 LINE 提醒會依新日期重新計算。</p>
           ) : (
-            <p className="hint">T0 於{dayText(STAGE_WINDOW.T1.from ?? 0)}解鎖；T1、T2 於活動後第 {STAGE_WINDOW.T2.from}、{STAGE_WINDOW.T3.from} 天解鎖。後台可補登過去日期。</p>
+            <p className="hint">T1 於{dayText(STAGE_WINDOW.T1.from ?? 0)}解鎖；T2、T3 於活動後第 {STAGE_WINDOW.T2.from}、{STAGE_WINDOW.T3.from} 天解鎖。後台可補登過去日期。</p>
           )}
           <E k="event_date" />
         </div>
@@ -154,7 +154,7 @@ export function AdminEventForm({ mode, id, initial, branches, templates, respons
       </section>
 
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 p-4 shadow-lg backdrop-blur">
-        <span className={cn('text-[15px] font-bold', msg ? 'text-red-700' : 'text-ink-mute')}>{msg || (mode === 'create' ? '新增後會自動產生 T-1～T2 四份問卷連結' : '修改會記錄在稽核紀錄')}</span>
+        <span className={cn('text-[15px] font-bold', msg ? 'text-red-700' : 'text-ink-mute')}>{msg || (mode === 'create' ? '新增後會自動產生 T0～T3 四份問卷連結' : '修改會記錄在稽核紀錄')}</span>
         <div className="flex gap-2">
           <Link href={mode === 'edit' ? `/admin/events/${id}` : '/admin/events'} className="btn-outline btn-sm"><ArrowLeft className="h-4 w-4" />取消</Link>
           <button className="btn-primary btn-sm" disabled={busy}><Save className="h-4 w-4" />{busy ? '儲存中…' : mode === 'create' ? '新增活動' : '儲存修改'}</button>

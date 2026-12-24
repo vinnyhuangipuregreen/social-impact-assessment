@@ -1,7 +1,6 @@
 import { isValidDistrict } from './tw-geo';
 import { z } from 'zod';
 import { EVENT_TYPES } from './types';
-import { STAGE_CODE } from '@/lib/types';
 
 const question = z.object({
   id: z.string().regex(/^[a-zA-Z0-9_]+$/, '題目代碼僅限英數與底線').min(1).max(40),
@@ -28,7 +27,7 @@ export const templateSchemaZ = z.object({
   for (const [stage, sq] of Object.entries(s.stages)) {
     const ids = [...sq.common, ...sq.general, ...sq.cadre].map((q) => q.id);
     const dup = ids.find((id, i) => ids.indexOf(id) !== i);
-    if (dup) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${STAGE_CODE[stage as keyof typeof STAGE_CODE] ?? stage} 題目代碼重複：${dup}` });
+    if (dup) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${stage} 題目代碼重複：${dup}` });
   }
 });
 

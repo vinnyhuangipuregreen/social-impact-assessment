@@ -49,7 +49,7 @@ export function EventForm({ today }: { today: string }) {
       <div>
         <label className="label" htmlFor="date">活動日期 *</label>
         <input id="date" type="date" className="input" min={today} value={f.event_date} onChange={set('event_date')} />
-        <p className="hint">T0 於{dayText(STAGE_WINDOW.T1.from ?? 0)}解鎖；T1、T2 於活動後第 {STAGE_WINDOW.T2.from}、{STAGE_WINDOW.T3.from} 天自動解鎖並推播。</p>
+        <p className="hint">T1 於{dayText(STAGE_WINDOW.T1.from ?? 0)}解鎖；T2、T3 於活動後第 {STAGE_WINDOW.T2.from}、{STAGE_WINDOW.T3.from} 天自動解鎖並推播。</p>
         <E k="event_date" />
       </div>
       <div>

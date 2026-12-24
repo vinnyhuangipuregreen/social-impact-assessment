@@ -62,7 +62,7 @@ export function BranchLogin({ demo }: { demo: { code: string; name: string; regi
         <button className="btn-primary mt-6 w-full" disabled={busy || !code || pin.length !== 6}><LogIn className="h-5 w-5" />{busy ? '登入中…' : '登入籌備專區'}</button>
       </form>
       <div className="space-y-4">
-        <Notice>登入後可以：申請新活動、一鍵產生 T-1～T2 問卷連結、下載現場 QR Code、即時查看回收進度。</Notice>
+        <Notice>登入後可以：申請新活動、一鍵產生 T0～T3 問卷連結、下載現場 QR Code、即時查看回收進度。</Notice>
         {demo && demo.length > 0 && (
           <div className="card p-5">
             <div className="mb-2 font-bold text-gold-700">示範已開通帳號（點選帶入）</div>

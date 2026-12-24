@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Card, LockBadge, PageHeader, PhaseBadge, Progress } from '@/components/ui';
 import { getEvent } from '@/services/events';
-import { STAGES, STAGE_META, stageCode } from '@/lib/types';
+import { STAGES, STAGE_META } from '@/lib/types';
 import { fmtDate, fmtDateTime, fmtMoney, fmtNum } from '@/lib/util';
 import { EventActions } from './EventActions';
 
@@ -28,7 +28,7 @@ export default async function ViewEvent({ params, searchParams }: { params: { id
         action={<EventActions id={e.id} name={e.name} responses={responses} />} />
       {(searchParams.created || searchParams.saved) && (
         <div className="mb-5 flex items-center gap-2 rounded-2xl bg-sprout-50 px-5 py-3 font-bold text-forest">
-          <CheckCircle2 className="h-5 w-5" />{searchParams.created ? '活動已建立，T-1～T2 問卷連結已產生。' : '修改已儲存。'}
+          <CheckCircle2 className="h-5 w-5" />{searchParams.created ? '活動已建立，T0～T3 問卷連結已產生。' : '修改已儲存。'}
         </div>
       )}
       <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
@@ -54,7 +54,7 @@ export default async function ViewEvent({ params, searchParams }: { params: { id
               <div className="flex items-center justify-between"><b className="text-[17px]">{STAGE_META[s].label}</b><LockBadge state={st.state} /></div>
               <p className="mt-1 text-[14px] text-ink-mute">{st.opensOn ? `${fmtDate(st.opensOn)} 起` : '建立即開放'} ～ {fmtDate(st.closesOn)}</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/v1/qr?path=${encodeURIComponent(path)}`} alt={`${stageCode(s)} 問卷 QR Code`} className="mx-auto my-3 h-36 w-36" />
+              <img src={`/api/v1/qr?path=${encodeURIComponent(path)}`} alt={`${s} 問卷 QR Code`} className="mx-auto my-3 h-36 w-36" />
               <Progress value={e.counts[s]} max={denom} tone={s === 'T0' ? 'gold' : 'sprout'} />
               <div className="mt-2 flex items-center justify-between text-[14px]">
                 <span>{e.counts[s]} / {denom} 份</span>
