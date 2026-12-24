@@ -12,16 +12,16 @@ export async function listRegions(): Promise<(Region & { branches: number })[]> 
 }
 
 type BranchRow = Omit<Branch, 'active'> & { active: number; events: number; has_pin: number; area: string; temple: string; email: string; region_code: string;
-  updated_at: string; deactivated_at: string | null; deactivated_reason: string };
+  updated_at: string; deactivated_at: string | null; deactivated_reason: string; pin_issued_at: string | null };
 
 export type BranchAccount = Branch & { events: number; login_enabled: boolean; area: string; temple: string; email: string; region_code: string;
-  updated_at: string; deactivated_at: string | null; deactivated_reason: string };
+  updated_at: string; deactivated_at: string | null; deactivated_reason: string; pin_issued_at: string | null };
 
 export async function listBranches(): Promise<BranchAccount[]> {
   await ensureDb();
   const rows = await all<BranchRow>(
     `SELECT b.id, b.code, b.name, b.region_id, r.name AS region_name, r.code AS region_code, b.area, b.temple, b.email,
-            b.contact_name, b.contact_phone_masked, b.active, b.created_at, b.updated_at, b.deactivated_at, b.deactivated_reason,
+            b.contact_name, b.contact_phone_masked, b.active, b.created_at, b.updated_at, b.deactivated_at, b.deactivated_reason, b.pin_issued_at,
             CASE WHEN b.pin_hash <> '' THEN 1 ELSE 0 END AS has_pin,
             (SELECT COUNT(*) FROM sia_events e WHERE e.branch_id = b.id) AS events
      FROM sia_branches b JOIN sia_regions r ON r.id = b.region_id ORDER BY b.code`);
@@ -71,7 +71,7 @@ export async function handoverContact(branchId: string, name: string, phone: str
 
 export async function resetBranchPin(branchId: string): Promise<string> {
   const pin = newPin();
-  await run('UPDATE sia_branches SET pin_hash = ? WHERE id = ?', [hashPin(pin), branchId]);
+  await run(`UPDATE sia_branches SET pin_hash = ?, pin_issued_at = datetime('now') WHERE id = ?`, [hashPin(pin), branchId]);
   return pin;
 }
 

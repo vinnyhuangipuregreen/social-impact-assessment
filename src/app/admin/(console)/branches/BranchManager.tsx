@@ -22,11 +22,13 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
   const q0 = initialQ.trim();
   const isCode = /^[A-Za-z]\d{0,3}$/.test(q0);
   const [f, setF] = useState({ area: '', region: '', code: isCode ? q0 : '', name: isCode ? '' : q0 });
-  const [login, setLogin] = useState<'' | 'on' | 'off'>('');
+  const [login, setLogin] = useState<'' | 'on' | 'off' | 'stopped'>('');
   const [showInactive, setShowInactive] = useState(false);
   const [size, setSize] = useState<(typeof PAGE_SIZES)[number]>(20);
   const [page, setPage] = useState(0);
   const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+  // 剛按過停用／啟用的分會先留在畫面上，讓操作者看到狀態變成「已停用」（重新整理頁面後依篩選條件顯示）
+  const [touched, setTouched] = useState<Set<string>>(new Set());
 
   const done = (text: string) => { setMsg({ tone: 'ok', text }); router.refresh(); };
   const err = (text: string) => setMsg({ tone: 'err', text });
@@ -43,12 +45,14 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
 
   const filtered = useMemo(() => {
     const code = f.code.trim().toUpperCase().replace(/^ACH0/, ''), name = f.name.trim();
-    return branches.filter((b) => (showInactive || b.active) && (!login || (login === 'on') === b.login_enabled) &&
+    // 開通狀態：已開通＝啟用中且已核發驗證碼；未開通＝啟用中但未核發；已停用＝停用（選「已停用」時不需勾含停用）
+    const status = (b: BranchAccount) => (!b.active ? 'stopped' : b.login_enabled ? 'on' : 'off');
+    return branches.filter((b) => (login ? status(b) === login : (showInactive || b.active || touched.has(b.id))) &&
       (!f.area || b.area === f.area) &&
       (!f.region || b.region_name === f.region) &&
       (!code || b.code.toUpperCase().includes(code)) &&
       (!name || b.name.includes(name)));
-  }, [branches, f, login, showInactive]);
+  }, [branches, f, login, showInactive, touched]);
   const anyFilter = Object.values(f).some(Boolean) || !!login || showInactive;
   const pages = Math.max(1, Math.ceil(filtered.length / size));
   const cur = Math.min(page, pages - 1);
@@ -99,8 +103,8 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
           </div>
           <div>
             <label className="label" htmlFor="b-login">開通狀態</label>
-            <select id="b-login" className="input min-h-[44px]" value={login} onChange={(e) => { setLogin(e.target.value as '' | 'on' | 'off'); setPage(0); }}>
-              <option value="">全部</option><option value="on">已開通</option><option value="off">未開通</option>
+            <select id="b-login" className="input min-h-[44px]" value={login} onChange={(e) => { setLogin(e.target.value as '' | 'on' | 'off' | 'stopped'); setPage(0); }}>
+              <option value="">全部</option><option value="on">已開通</option><option value="off">未開通</option><option value="stopped">已停用</option>
             </select>
           </div>
           <label className="flex min-h-[44px] items-center gap-1.5 whitespace-nowrap text-[15px] font-bold"><input type="checkbox" className="h-5 w-5 accent-forest" checked={showInactive} onChange={(e) => { setShowInactive(e.target.checked); setPage(0); }} />含停用</label>
@@ -111,10 +115,10 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
       </div>
 
       <div className="rtable-wrap card overflow-x-auto">
-        <table className="table-base rtable min-w-[1460px]">
+        <table className="table-base rtable min-w-[1600px]">
           <thead><tr>
             <th>區域</th><th>隸屬督委會名稱</th><th>隸屬團體名稱</th><th>分會編號</th><th>分會名稱</th><th>分會信箱</th>
-            <th>開通狀態</th><th className="text-right">活動</th><th>操作</th><th>更新日期</th><th>停用日期</th>
+            <th>開通狀態</th><th className="text-right">活動</th><th>操作</th><th>更新日期</th><th>核發日期</th><th>停用日期</th>
           </tr></thead>
           <tbody>
             {view.map((b) => (
@@ -123,23 +127,26 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
                 <td className="whitespace-nowrap">{b.region_name}</td>
                 <td className="whitespace-nowrap">{b.temple || '—'}</td>
                 <td className="font-mono font-bold text-forest">{b.code}</td>
-                <td className="whitespace-nowrap font-bold">{b.name}{!b.active && <span className="ml-1.5 badge bg-gray-100 text-ink-mute">已停用</span>}</td>
+                <td className="whitespace-nowrap font-bold">{b.name}</td>
                 <td className="whitespace-nowrap text-[14px]">{b.email ? <a className="text-forest hover:underline" href={`mailto:${b.email}`}>{b.email}</a> : '—'}</td>
-                <td className="whitespace-nowrap"><span className={cn('badge whitespace-nowrap', b.login_enabled ? 'bg-sprout-50 text-sprout-700' : 'bg-gray-100 text-ink-mute')}>{b.login_enabled ? '已開通' : '未開通'}</span></td>
+                <td className="whitespace-nowrap">{!b.active
+                  ? <span className="badge whitespace-nowrap bg-red-50 text-red-700">已停用</span>
+                  : <span className={cn('badge whitespace-nowrap', b.login_enabled ? 'bg-sprout-50 text-sprout-700' : 'bg-gray-100 text-ink-mute')}>{b.login_enabled ? '已開通' : '未開通'}</span>}</td>
                 <td className="text-right">{b.events}</td>
                 <td>
                   <div className="flex flex-nowrap gap-1 whitespace-nowrap">
                     <button className="btn-ghost btn-sm" onClick={() => issuePin(b)} disabled={!b.active}><KeyRound className="h-4 w-4" />{b.login_enabled ? '重設碼' : '核發碼'}</button>
-                    <button className="btn-ghost btn-sm" onClick={async () => { const r = await api(`/api/v1/admin/branches/${b.id}`, 'PATCH', { action: 'toggle', active: !b.active }); if (r.ok) done(`${b.code} 已${b.active ? '停用' : '啟用'}`); else err(r.error.message); }}><Power className="h-4 w-4" />{b.active ? '停用' : '啟用'}</button>
+                    <button className="btn-ghost btn-sm" onClick={async () => { if (b.active && !confirm(`確定要停用 ${b.code} ${b.name}？停用後分會將無法登入（資料與活動保留）。`)) return; const r = await api(`/api/v1/admin/branches/${b.id}`, 'PATCH', { action: 'toggle', active: !b.active }); if (r.ok) { setTouched(new Set(touched).add(b.id)); done(`${b.code} ${b.name} 已${b.active ? '停用' : '啟用'}`); } else err(r.error.message); }}><Power className="h-4 w-4" />{b.active ? '停用' : '啟用'}</button>
                   </div>
                 </td>
                 <td className="whitespace-nowrap text-[14px] tabular-nums text-ink-soft">{b.updated_at ? fmtDateTime(b.updated_at) : '—'}</td>
+                <td className="whitespace-nowrap text-[14px] tabular-nums text-ink-soft">{b.login_enabled && b.pin_issued_at ? fmtDateTime(b.pin_issued_at) : '—'}</td>
                 <td className="whitespace-nowrap text-[14px] tabular-nums">{b.deactivated_at
                   ? <span className="text-red-700">{fmtDateTime(b.deactivated_at)}<span className="block text-[12px] text-ink-mute">{b.deactivated_reason === 'manual' ? '手動停用' : '總表未列'}</span></span>
                   : <span className="text-ink-mute">—</span>}</td>
               </tr>
             ))}
-            {view.length === 0 && <tr><td colSpan={11} className="py-10 text-center text-ink-mute">沒有符合條件的分會</td></tr>}
+            {view.length === 0 && <tr><td colSpan={12} className="py-10 text-center text-ink-mute">沒有符合條件的分會</td></tr>}
           </tbody>
         </table>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[15px]">

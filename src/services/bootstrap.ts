@@ -2,7 +2,7 @@ import { DEFAULT_LIFECYCLE } from '@/lib/lifecycle';
 import { all, batch, one, getDb } from '@/adapters/db';
 import { DDL, TABLES, SCHEMA_VERSION } from '@/lib/schema';
 import { ORG_ROWS, orgRegions } from '@/lib/org';
-import { upgradeSchema, upgradeToV8, upgradeToV10, upgradeToV12, upgradeToV13, upgradeToV14 } from './migrations';
+import { upgradeSchema, upgradeToV8, upgradeToV10, upgradeToV12, upgradeToV13, upgradeToV14, upgradeToV15 } from './migrations';
 import { DEFAULT_TEMPLATE_SCHEMA, DEFAULT_SROI_PARAMS, DIMENSIONS } from '@/lib/default-template';
 import { hashPhone, hashPin } from '@/lib/security';
 import { computeDimScores, questionsFor } from '@/lib/scoring';
@@ -18,7 +18,7 @@ export function ensureDb(): Promise<void> {
     ready = (async () => {
       await createSchema();
       const has = await one<{ c: number }>('SELECT COUNT(*) AS c FROM sia_regions');
-      if (!has || Number(has.c) === 0) { await seed(); await upgradeToV8(); await upgradeToV10(); await upgradeToV12(); await upgradeToV13(); await upgradeToV14(); } // 新代碼格式＋24 份模板
+      if (!has || Number(has.c) === 0) { await seed(); await upgradeToV8(); await upgradeToV10(); await upgradeToV12(); await upgradeToV13(); await upgradeToV14(); await upgradeToV15(); } // 新代碼格式＋24 份模板
       else await upgradeSchema(); // 非破壞性升級：只新增欄位與資料，不刪除任何既有紀錄
     })().catch((e) => { ready = null; throw e; });
   }

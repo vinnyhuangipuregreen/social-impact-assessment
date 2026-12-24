@@ -45,6 +45,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 12) await upgradeToV12();
   if (ver < 13) await upgradeToV13();
   if (ver < 14) await upgradeToV14();
+  if (ver < 15) await upgradeToV15();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -349,4 +350,13 @@ export async function upgradeToV14(): Promise<void> {
   if (!cols.has('deactivated_at')) await db.execute('ALTER TABLE sia_branches ADD COLUMN deactivated_at TEXT');
   if (!cols.has('deactivated_reason')) await db.execute("ALTER TABLE sia_branches ADD COLUMN deactivated_reason TEXT NOT NULL DEFAULT ''");
   await run(`UPDATE sia_branches SET deactivated_at = updated_at, deactivated_reason = 'import' WHERE active = 0 AND deactivated_at IS NULL`);
+}
+
+/** v15：分會新增「核發日期」（最近一次核發／重設登入驗證碼的時間），由稽核紀錄回填既有資料 */
+export async function upgradeToV15(): Promise<void> {
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_branches)')).map((c) => c.name));
+  if (!cols.has('pin_issued_at')) await getDb().execute('ALTER TABLE sia_branches ADD COLUMN pin_issued_at TEXT');
+  await run(`UPDATE sia_branches SET pin_issued_at = (
+               SELECT MAX(a.created_at) FROM sia_audit_logs a WHERE a.action = 'branch.reset_pin' AND a.target = sia_branches.id)
+             WHERE pin_hash <> '' AND pin_issued_at IS NULL`);
 }
