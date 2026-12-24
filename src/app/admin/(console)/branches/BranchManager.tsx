@@ -100,7 +100,7 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
           <div>
             <label className="label" htmlFor="b-login">開通狀態</label>
             <select id="b-login" className="input min-h-[44px]" value={login} onChange={(e) => { setLogin(e.target.value as '' | 'on' | 'off'); setPage(0); }}>
-              <option value="">全部開通狀態</option><option value="on">已開通</option><option value="off">未開通</option>
+              <option value="">全部</option><option value="on">已開通</option><option value="off">未開通</option>
             </select>
           </div>
           <label className="flex min-h-[44px] items-center gap-1.5 whitespace-nowrap text-[15px] font-bold"><input type="checkbox" className="h-5 w-5 accent-forest" checked={showInactive} onChange={(e) => { setShowInactive(e.target.checked); setPage(0); }} />含停用</label>
