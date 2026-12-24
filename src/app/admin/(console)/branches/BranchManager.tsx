@@ -114,7 +114,7 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
         <table className="table-base rtable min-w-[1560px]">
           <thead><tr>
             <th>區域</th><th>督導區代號</th><th>隸屬督委會名稱</th><th>隸屬團體名稱</th><th>分會編號</th><th>分會名稱</th><th>分會信箱</th>
-            <th>開通狀態</th><th className="text-right">活動</th><th>更新日期</th><th>停用日期</th><th>操作</th>
+            <th>開通狀態</th><th className="text-right">活動</th><th>操作</th><th>更新日期</th><th>停用日期</th>
           </tr></thead>
           <tbody>
             {view.map((b) => (
@@ -128,16 +128,16 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
                 <td className="whitespace-nowrap text-[14px]">{b.email ? <a className="text-forest hover:underline" href={`mailto:${b.email}`}>{b.email}</a> : '—'}</td>
                 <td className="whitespace-nowrap"><span className={cn('badge whitespace-nowrap', b.login_enabled ? 'bg-sprout-50 text-sprout-700' : 'bg-gray-100 text-ink-mute')}>{b.login_enabled ? '已開通' : '未開通'}</span></td>
                 <td className="text-right">{b.events}</td>
-                <td className="whitespace-nowrap text-[14px] tabular-nums text-ink-soft">{b.updated_at ? fmtDateTime(b.updated_at) : '—'}</td>
-                <td className="whitespace-nowrap text-[14px] tabular-nums">{b.deactivated_at
-                  ? <span className="text-red-700">{fmtDateTime(b.deactivated_at)}<span className="block text-[12px] text-ink-mute">{b.deactivated_reason === 'manual' ? '手動停用' : '總表未列'}</span></span>
-                  : <span className="text-ink-mute">—</span>}</td>
                 <td>
                   <div className="flex flex-nowrap gap-1 whitespace-nowrap">
                     <button className="btn-ghost btn-sm" onClick={() => issuePin(b)} disabled={!b.active}><KeyRound className="h-4 w-4" />{b.login_enabled ? '重設碼' : '核發碼'}</button>
                     <button className="btn-ghost btn-sm" onClick={async () => { const r = await api(`/api/v1/admin/branches/${b.id}`, 'PATCH', { action: 'toggle', active: !b.active }); if (r.ok) done(`${b.code} 已${b.active ? '停用' : '啟用'}`); else err(r.error.message); }}><Power className="h-4 w-4" />{b.active ? '停用' : '啟用'}</button>
                   </div>
                 </td>
+                <td className="whitespace-nowrap text-[14px] tabular-nums text-ink-soft">{b.updated_at ? fmtDateTime(b.updated_at) : '—'}</td>
+                <td className="whitespace-nowrap text-[14px] tabular-nums">{b.deactivated_at
+                  ? <span className="text-red-700">{fmtDateTime(b.deactivated_at)}<span className="block text-[12px] text-ink-mute">{b.deactivated_reason === 'manual' ? '手動停用' : '總表未列'}</span></span>
+                  : <span className="text-ink-mute">—</span>}</td>
               </tr>
             ))}
             {view.length === 0 && <tr><td colSpan={12} className="py-10 text-center text-ink-mute">沒有符合條件的分會</td></tr>}
