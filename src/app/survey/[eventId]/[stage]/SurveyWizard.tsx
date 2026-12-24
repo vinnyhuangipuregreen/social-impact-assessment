@@ -49,6 +49,9 @@ export function SurveyWizard({ eventId, stage, form, directory }: { eventId: str
   }, [form.schema.stage, role]);
 
   // 輸入完整手機號碼後立即查詢：T1 之後依此號碼前一個已填階段的身分預先選好
+  // 嵌入模式：換頁時通知外層網站捲回 iframe 頂端
+  useEffect(() => { window.dispatchEvent(new Event('sia-step')); }, [step, done]);
+
   useEffect(() => {
     if (isT0 || step !== 0) return;
     const p = normalizePhone(phone);

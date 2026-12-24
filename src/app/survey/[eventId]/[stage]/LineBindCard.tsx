@@ -15,6 +15,8 @@ export function LineBindCard({ bind }: { bind: LineBind }) {
   const message = bind.message ?? `綁定 ${bind.code}`;
   const [mobile, setMobile] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [inFrame, setInFrame] = useState(false); // 嵌入在其他網站（iframe）時，LINE 連結改開新視窗才能喚起 LINE
+  useEffect(() => { setInFrame(window.self !== window.top); }, []);
 
   useEffect(() => {
     setMobile(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
@@ -52,7 +54,7 @@ export function LineBindCard({ bind }: { bind: LineBind }) {
             <li>聊天室會自動帶入「{message}」，直接按「傳送」</li>
             <li>收到「✅ 綁定成功」回覆即完成</li>
           </ol>
-          <a href={bind.url} onClick={copy} className="btn w-full bg-[#06C755] text-white hover:bg-[#05b14c]">
+          <a href={bind.url} onClick={copy} target={inFrame ? '_blank' : undefined} rel="noreferrer" className="btn w-full bg-[#06C755] text-white hover:bg-[#05b14c]">
             <MessageCircle className="h-5 w-5" />開啟 LINE 傳送
           </a>
           <p className="hint mt-2">若聊天室沒有自動帶入訊息：訊息已複製，在輸入框長按「貼上」後傳送即可。</p>

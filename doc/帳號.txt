@@ -1,0 +1,14 @@
+[SIA編輯團隊籌備會議紀錄_20261223]
+https://docs.google.com/spreadsheets/d/1eupD-9Pr_oE8pVOnSrDoEMDywg-OEkJ5/edit?usp=sharing&ouid=110912133613637851019&rtpof=true&sd=true
+
+[SIA LINE OA(測試)]
+SIA 社會影響力評估 (測試)：@570jblgr
+
+[前台]
+https://social-impact-assessment.vercel.app/branch
+帳號：O116
+密碼：113378
+
+[後台]
+https://social-impact-assessment.vercel.app/admin
+密碼：sia@0988065845

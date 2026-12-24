@@ -11,14 +11,15 @@ export async function listRegions(): Promise<(Region & { branches: number })[]> 
   return rows.map((r) => ({ ...r, branches: Number(r.branches) }));
 }
 
-type BranchRow = Omit<Branch, 'active'> & { active: number; events: number; has_pin: number };
+type BranchRow = Omit<Branch, 'active'> & { active: number; events: number; has_pin: number; area: string; temple: string; email: string; region_code: string };
 
-export type BranchAccount = Branch & { events: number; login_enabled: boolean };
+export type BranchAccount = Branch & { events: number; login_enabled: boolean; area: string; temple: string; email: string; region_code: string };
 
 export async function listBranches(): Promise<BranchAccount[]> {
   await ensureDb();
   const rows = await all<BranchRow>(
-    `SELECT b.id, b.code, b.name, b.region_id, r.name AS region_name, b.contact_name, b.contact_phone_masked, b.active, b.created_at,
+    `SELECT b.id, b.code, b.name, b.region_id, r.name AS region_name, r.code AS region_code, b.area, b.temple, b.email,
+            b.contact_name, b.contact_phone_masked, b.active, b.created_at,
             CASE WHEN b.pin_hash <> '' THEN 1 ELSE 0 END AS has_pin,
             (SELECT COUNT(*) FROM sia_events e WHERE e.branch_id = b.id) AS events
      FROM sia_branches b JOIN sia_regions r ON r.id = b.region_id ORDER BY b.code`);

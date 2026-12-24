@@ -43,6 +43,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 10) await upgradeToV10();
   if (ver < 11) await upgradeToV11();
   if (ver < 12) await upgradeToV12();
+  if (ver < 13) await upgradeToV13();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -278,4 +279,61 @@ export async function upgradeToV12(): Promise<void> {
   stmts.push({ sql: 'INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
     args: ['system', 'migrate.v12', 'sia_templates', `刪除舊版問卷模板 ${ids.length} 份；${events.length} 場活動改掛活動類型模板`] });
   await batch(stmts);
+}
+
+/**
+ * v13：以「分會總表_20261224.xlsx」為分會主檔（src/data/branch-master.json）。
+ * - 分會新增欄位：區域、隸屬團體名稱、分會信箱；分會代碼去掉前綴 ACH0（主檔已處理）。
+ * - 以分會代碼為鍵更新名稱與督導區；保留原分會 id、登入驗證碼、活動與停用狀態。
+ * - 督導區以「隸屬督委會名稱」為準，代號改為主檔的 SZ 代號；已無分會的舊督導區刪除。
+ * - 主檔沒有的分會改為停用（資料保留，歷史活動不受影響）。
+ */
+export async function upgradeToV13(): Promise<void> {
+  const master = (await import('@/data/branch-master.json')).default as {
+    regions: { code: string; name: string }[];
+    branches: { area: string; region: string; temple: string; code: string; name: string; email: string }[];
+  };
+  const db = getDb();
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_branches)')).map((c) => c.name));
+  for (const c of ['area', 'temple', 'email']) {
+    if (!cols.has(c)) await db.execute(`ALTER TABLE sia_branches ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`);
+  }
+
+  // 督導區：先把現有代號換成暫時值，避免與新的 SZ 代號衝突
+  const oldRegions = await all<{ id: string; name: string }>('SELECT id, name FROM sia_regions');
+  const byName = new Map(oldRegions.map((r) => [r.name, r.id]));
+  const ids = new Set(oldRegions.map((r) => r.id));
+  const stmts: { sql: string; args: (string | number)[] }[] = oldRegions.map((r) => ({ sql: 'UPDATE sia_regions SET code = ? WHERE id = ?', args: [`TMP-${r.id}`, r.id] }));
+  let regionsCreated = 0;
+  for (const r of master.regions) {
+    const id = byName.get(r.name);
+    if (id) { stmts.push({ sql: 'UPDATE sia_regions SET code = ? WHERE id = ?', args: [r.code, id] }); continue; }
+    let nid = `RG-${r.code}`; let k = 1;
+    while (ids.has(nid)) nid = `RG-${r.code}-${++k}`;
+    ids.add(nid); byName.set(r.name, nid); regionsCreated++;
+    stmts.push({ sql: 'INSERT INTO sia_regions (id, code, name) VALUES (?,?,?)', args: [nid, r.code, r.name] });
+  }
+
+  // 分會：以代碼為鍵新增或更新
+  const existing = new Set((await all<{ code: string }>('SELECT code FROM sia_branches')).map((b) => b.code));
+  let created = 0, updated = 0;
+  for (const b of master.branches) {
+    if (existing.has(b.code)) updated++; else created++;
+    stmts.push({
+      sql: `INSERT INTO sia_branches (id, code, name, region_id, area, temple, email, updated_at) VALUES (?,?,?,?,?,?,?,datetime('now'))
+            ON CONFLICT(code) DO UPDATE SET name = excluded.name, region_id = excluded.region_id, area = excluded.area,
+              temple = excluded.temple, email = excluded.email, updated_at = excluded.updated_at`,
+      args: [`BR-${b.code}`, b.code, b.name, byName.get(b.region)!, b.area, b.temple, b.email],
+    });
+  }
+  const keep = master.branches.map((b) => b.code);
+  const ph = keep.map(() => '?').join(',');
+  stmts.push({ sql: `UPDATE sia_branches SET active = 0, updated_at = datetime('now') WHERE active = 1 AND code NOT IN (${ph})`, args: keep });
+  // 已沒有任何分會的舊督導區刪除；仍掛著停用分會的舊督導區保留並給一個舊代號
+  stmts.push({ sql: `DELETE FROM sia_regions WHERE code LIKE 'TMP-%' AND id NOT IN (SELECT region_id FROM sia_branches)`, args: [] });
+  stmts.push({ sql: `UPDATE sia_regions SET code = 'OLD-' || substr(id, 4) WHERE code LIKE 'TMP-%'`, args: [] });
+  await batch(stmts);
+  const off = Number((await one<{ c: number }>(`SELECT COUNT(*) AS c FROM sia_branches WHERE active = 0 AND code NOT IN (${ph})`, keep))?.c ?? 0);
+  await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
+    ['system', 'migrate.v13', 'organization', `分會總表_20261224：督導區 ${master.regions.length} 個（新增 ${regionsCreated}）、分會新增 ${created}／更新 ${updated}；主檔外停用 ${off} 個`]);
 }

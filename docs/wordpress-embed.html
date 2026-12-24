@@ -1,0 +1,37 @@
+<!--
+  SIA 社會影響力評估 × WordPress 嵌入碼
+  使用方式：WordPress 後台 → 頁面 → 新增區塊「自訂 HTML」→ 貼上下方其中一段 → 發布
+  · 可嵌入的頁面只有：影響力儀表板（/impact）、問卷（/survey/活動代碼/階段）
+  · 允許嵌入的網站：https://sia.ipuregreen.org（其他網站嵌入會被瀏覽器擋下）
+  · 網址結尾的 ?embed=1 會隱藏 SIA 自己的頁首頁尾，請保留
+-->
+
+<!-- ① 影響力公開儀表板 -->
+<iframe src="https://social-impact-assessment.vercel.app/impact?embed=1"
+        title="SIA 社會影響力公開儀表板" loading="lazy" allow="clipboard-write"
+        style="width:100%;height:1800px;border:0;display:block"></iframe>
+
+<!-- ② 某一場活動的問卷（把 20261223-0003 換成活動代碼，T0 可換成 T1／T2／T3） -->
+<iframe src="https://social-impact-assessment.vercel.app/survey/20261223-0003/T0?embed=1"
+        title="SIA 活動問卷" loading="lazy" allow="clipboard-write"
+        style="width:100%;height:900px;border:0;display:block"></iframe>
+
+<!-- ③ 自動調整高度（同一個頁面只要貼一次，放在最後面；沒有這段也能用，只是高度固定） -->
+<script>
+(function () {
+  var SIA = 'https://social-impact-assessment.vercel.app';
+  window.addEventListener('message', function (e) {
+    if (e.origin !== SIA || !e.data || typeof e.data !== 'object') return;
+    var frames = document.querySelectorAll('iframe[src^="' + SIA + '"]');
+    for (var i = 0; i < frames.length; i++) {
+      var f = frames[i];
+      if (f.contentWindow !== e.source) continue;
+      if (e.data.type === 'sia-embed-height' && e.data.height > 0) f.style.height = e.data.height + 'px';
+      if (e.data.type === 'sia-embed-scroll-top') {
+        var top = f.getBoundingClientRect().top;
+        if (top < 0) window.scrollBy({ top: top - 80, behavior: 'smooth' });
+      }
+    }
+  });
+})();
+</script>

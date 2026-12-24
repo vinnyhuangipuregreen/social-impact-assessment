@@ -1,0 +1,5251 @@
+{
+"source": "分會總表_20261224.xlsx",
+"regions": [
+{
+"code": "SZ001",
+"name": "基隆第一區"
+},
+{
+"code": "SZ002",
+"name": "基隆第二區"
+},
+{
+"code": "SZ003",
+"name": "北市南第一區"
+},
+{
+"code": "SZ004",
+"name": "北市南第二區"
+},
+{
+"code": "SZ005",
+"name": "北市南第三區"
+},
+{
+"code": "SZ006",
+"name": "北市南第四區"
+},
+{
+"code": "SZ007",
+"name": "北市北第一區"
+},
+{
+"code": "SZ008",
+"name": "北市北第二區"
+},
+{
+"code": "SZ009",
+"name": "北市北第三區"
+},
+{
+"code": "SZ010",
+"name": "北市北第四區"
+},
+{
+"code": "SZ011",
+"name": "北市北第五區"
+},
+{
+"code": "SZ012",
+"name": "新北市三重區"
+},
+{
+"code": "SZ013",
+"name": "新北市雙和區"
+},
+{
+"code": "SZ014",
+"name": "新北市板橋區"
+},
+{
+"code": "SZ015",
+"name": "新北市泰山區"
+},
+{
+"code": "SZ016",
+"name": "新北市新莊區"
+},
+{
+"code": "SZ017",
+"name": "新北市金光明"
+},
+{
+"code": "SZ018",
+"name": "桃園第一區"
+},
+{
+"code": "SZ019",
+"name": "桃園第二區"
+},
+{
+"code": "SZ020",
+"name": "桃園第三區"
+},
+{
+"code": "SZ021",
+"name": "桃園第四區"
+},
+{
+"code": "SZ022",
+"name": "新竹區"
+},
+{
+"code": "SZ023",
+"name": "苗栗區"
+},
+{
+"code": "SZ024",
+"name": "頭份區"
+},
+{
+"code": "SZ025",
+"name": "台中第一區"
+},
+{
+"code": "SZ026",
+"name": "台中第二區"
+},
+{
+"code": "SZ027",
+"name": "台中第三區"
+},
+{
+"code": "SZ029",
+"name": "海線區"
+},
+{
+"code": "SZ030",
+"name": "豐原區"
+},
+{
+"code": "SZ031",
+"name": "南投區"
+},
+{
+"code": "SZ032",
+"name": "彰化第一區"
+},
+{
+"code": "SZ033",
+"name": "彰化第二區"
+},
+{
+"code": "SZ034",
+"name": "員林第一區"
+},
+{
+"code": "SZ036",
+"name": "嘉義第一區"
+},
+{
+"code": "SZ037",
+"name": "台南第一區"
+},
+{
+"code": "SZ038",
+"name": "台南第二區"
+},
+{
+"code": "SZ039",
+"name": "台南第三區"
+},
+{
+"code": "SZ040",
+"name": "台南第四區"
+},
+{
+"code": "SZ041",
+"name": "高雄市第一區"
+},
+{
+"code": "SZ042",
+"name": "高雄市第二區"
+},
+{
+"code": "SZ043",
+"name": "高雄市第三區"
+},
+{
+"code": "SZ044",
+"name": "高雄市第四區"
+},
+{
+"code": "SZ045",
+"name": "高雄新第一區"
+},
+{
+"code": "SZ046",
+"name": "高雄新第二區"
+},
+{
+"code": "SZ047",
+"name": "高雄新第三區"
+},
+{
+"code": "SZ048",
+"name": "屏東第一區"
+},
+{
+"code": "SZ049",
+"name": "潮州第一區"
+},
+{
+"code": "SZ050",
+"name": "潮州第二區"
+},
+{
+"code": "SZ051",
+"name": "花蓮第一區"
+},
+{
+"code": "SZ052",
+"name": "台東區"
+},
+{
+"code": "SZ053",
+"name": "宜蘭第一區"
+},
+{
+"code": "SZ054",
+"name": "澎湖"
+},
+{
+"code": "SZ055",
+"name": "金門"
+},
+{
+"code": "SZ056",
+"name": "馬祖"
+},
+{
+"code": "SZ057",
+"name": "草屯區"
+},
+{
+"code": "SZ058",
+"name": "台南第五區"
+},
+{
+"code": "SZ059",
+"name": "嘉義第二區"
+},
+{
+"code": "SZ060",
+"name": "竹東區"
+},
+{
+"code": "SZ061",
+"name": "高雄市第五區"
+},
+{
+"code": "SZ063",
+"name": "北市北第六區"
+},
+{
+"code": "SZ064",
+"name": "員林第二區"
+},
+{
+"code": "SZ065",
+"name": "宜蘭第二區"
+},
+{
+"code": "SZ066",
+"name": "北海區"
+},
+{
+"code": "SZ067",
+"name": "雲林第一區"
+},
+{
+"code": "SZ070",
+"name": "大林區"
+},
+{
+"code": "SZ071",
+"name": "屏東第二區"
+},
+{
+"code": "SZ072",
+"name": "新店區"
+},
+{
+"code": "SZ073",
+"name": "文山區"
+},
+{
+"code": "SZ074",
+"name": "雲林第二區"
+},
+{
+"code": "SZ075",
+"name": "花蓮第二區"
+},
+{
+"code": "SZ076",
+"name": "台南第六區"
+}
+],
+"branches": [
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "A137",
+"name": "新北市瑞芳分會",
+"email": "A137@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B103",
+"name": "基隆教師分會",
+"email": "B103@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B104",
+"name": "基隆市中山分會",
+"email": "B104@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B105",
+"name": "基隆市中正第一分會",
+"email": "B105@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B107",
+"name": "基隆市信義第一分會",
+"email": "B107@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B111",
+"name": "基隆市中正第二分會",
+"email": "B111@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B113",
+"name": "基隆市勝鬘分會",
+"email": "B113@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B114",
+"name": "基隆佛光青年分團",
+"email": "B114@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B118",
+"name": "基隆市信義第二分會",
+"email": "B118@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B120",
+"name": "基隆勝鬘第二分會",
+"email": "B120@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第一區",
+"temple": "佛光山極樂寺",
+"code": "B123",
+"name": "基隆市中正第三分會",
+"email": "B123@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B101",
+"name": "基隆市暖暖分會",
+"email": "B101@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B106",
+"name": "基隆市仁愛第一分會",
+"email": "B106@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B108",
+"name": "基隆市安樂第一分會",
+"email": "B108@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B109",
+"name": "基隆市七堵分會",
+"email": "B109@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B110",
+"name": "基隆市安樂第二分會",
+"email": "B110@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B112",
+"name": "金剛第七分會",
+"email": "B112@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B115",
+"name": "基隆市長庚分會",
+"email": "B115@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B116",
+"name": "基隆市仁愛第二分會",
+"email": "B116@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B117",
+"name": "基隆市仁愛第三分會",
+"email": "B117@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B119",
+"name": "基隆仁愛第四分會",
+"email": "B119@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B121",
+"name": "基隆七堵第二分會",
+"email": "B121@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "基隆第二區",
+"temple": "佛光山極樂寺",
+"code": "B122",
+"name": "基隆安樂第三分會",
+"email": "B122@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第一區",
+"temple": "佛光山普門寺",
+"code": "A106",
+"name": "台北市中山第一分會",
+"email": "A106@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第一區",
+"temple": "佛光山普門寺",
+"code": "A131",
+"name": "台北市中山第二分會",
+"email": "A131@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第一區",
+"temple": "佛光山普門寺",
+"code": "A132",
+"name": "台北市中山第三分會",
+"email": "A132@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第一區",
+"temple": "佛光山普門寺",
+"code": "A200",
+"name": "台北市民權第一分會",
+"email": "A200@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第一區",
+"temple": "佛光山普門寺",
+"code": "A224",
+"name": "台北普門教師分會",
+"email": "A224@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第一區",
+"temple": "佛光山普門寺",
+"code": "A254",
+"name": "台北市民權第二分會",
+"email": "A254@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第二區",
+"temple": "佛光山普門寺",
+"code": "A107",
+"name": "台北市大同第一分會",
+"email": "A107@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第二區",
+"temple": "佛光山普門寺",
+"code": "A110",
+"name": "台北市中正分會",
+"email": "A110@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第二區",
+"temple": "佛光山普門寺",
+"code": "A111",
+"name": "台北市萬華第一分會",
+"email": "A111@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第二區",
+"temple": "佛光山普門寺",
+"code": "A180",
+"name": "台北市大同第二分會",
+"email": "A180@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第三區",
+"temple": "佛光山普門寺",
+"code": "A109",
+"name": "台北市大安第一分會",
+"email": "A109@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第三區",
+"temple": "佛光山普門寺",
+"code": "A116",
+"name": "台北市觀音第一分會",
+"email": "A116@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第三區",
+"temple": "佛光山普門寺",
+"code": "A146",
+"name": "普門佛光青年分團",
+"email": "A146@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第三區",
+"temple": "佛光山普門寺",
+"code": "A154",
+"name": "金剛第一分會",
+"email": "A154@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第三區",
+"temple": "佛光山普門寺",
+"code": "A170",
+"name": "台北市大安第二分會",
+"email": "A170@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第三區",
+"temple": "佛光山普門寺",
+"code": "A171",
+"name": "台北市大安第三分會",
+"email": "A171@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第三區",
+"temple": "佛光山普門寺",
+"code": "A172",
+"name": "台北市大安第四分會",
+"email": "A172@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第四區",
+"temple": "佛光山普門寺",
+"code": "A133",
+"name": "台北市中山第四分會",
+"email": "A133@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第四區",
+"temple": "佛光山普門寺",
+"code": "A134",
+"name": "台北市中山第五分會",
+"email": "A134@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第四區",
+"temple": "佛光山普門寺",
+"code": "A222",
+"name": "台北市中山第六分會",
+"email": "A222@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第四區",
+"temple": "佛光山普門寺",
+"code": "A226",
+"name": "台北市中山第七分會",
+"email": "A226@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第四區",
+"temple": "佛光山普門寺",
+"code": "A235",
+"name": "台北市普門第一分會",
+"email": "A235@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市南第四區",
+"temple": "佛光山普門寺",
+"code": "A236",
+"name": "台北市普門第二分會",
+"email": "A236@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第一區",
+"temple": "佛光山台北道場",
+"code": "A138",
+"name": "台北市松山第二分會",
+"email": "A138@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第一區",
+"temple": "佛光山台北道場",
+"code": "A139",
+"name": "台北市松山第三分會",
+"email": "A139@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第一區",
+"temple": "佛光山台北道場",
+"code": "A179",
+"name": "台北市松山第六分會",
+"email": "A179@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第一區",
+"temple": "佛光山台北道場",
+"code": "A209",
+"name": "台北市松德分會",
+"email": "A209@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第一區",
+"temple": "佛光山台北道場",
+"code": "A210",
+"name": "台北市松隆分會",
+"email": "A210@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第一區",
+"temple": "佛光山台北道場",
+"code": "A218",
+"name": "台北佛光青年第二分團",
+"email": "A218@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第一區",
+"temple": "佛光山台北道場",
+"code": "A248",
+"name": "松林分會",
+"email": "A248@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第一區",
+"temple": "佛光山台北道場",
+"code": "A249",
+"name": "台北市松信分會",
+"email": "A249@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第一區",
+"temple": "佛光山台北道場",
+"code": "A251",
+"name": "台北市松智分會",
+"email": "A251@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第二區",
+"temple": "佛光山台北道場",
+"code": "A151",
+"name": "台北佛光青年分團",
+"email": "A151@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第二區",
+"temple": "佛光山台北道場",
+"code": "A120",
+"name": "台北市永吉第一分會",
+"email": "A120@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第二區",
+"temple": "佛光山台北道場",
+"code": "A122",
+"name": "台北市菩提分會",
+"email": "A122@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第二區",
+"temple": "佛光山台北道場",
+"code": "A130",
+"name": "台北市寶光分會",
+"email": "A130@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第二區",
+"temple": "佛光山台北道場",
+"code": "A150",
+"name": "台北教師第一分會",
+"email": "A150@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第二區",
+"temple": "佛光山台北道場",
+"code": "A152",
+"name": "金剛第二分會",
+"email": "A152@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第二區",
+"temple": "佛光山普門寺",
+"code": "A164",
+"name": "台北市萬華第二分會",
+"email": "A164@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第二區",
+"temple": "佛光山台北道場",
+"code": "A212",
+"name": "台北市永吉第二分會",
+"email": "A212@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A108",
+"name": "台北市信義第一分會",
+"email": "A108@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A119",
+"name": "台北市忠孝第一分會",
+"email": "A119@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A143",
+"name": "台北市勝鬘分會",
+"email": "A143@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A159",
+"name": "台北市忠孝第二分會",
+"email": "A159@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A165",
+"name": "台北市信義第二分會",
+"email": "A165@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A173",
+"name": "台北市仁愛第一分會",
+"email": "A173@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A205",
+"name": "台北市祥和分會",
+"email": "A205@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A234",
+"name": "台北傳燈分會",
+"email": "A234@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A246",
+"name": "台北市信義第三分會",
+"email": "A246@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第三區",
+"temple": "佛光山台北道場",
+"code": "A247",
+"name": "台北市仁愛第二分會",
+"email": "A247@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第四區",
+"temple": "佛光山台北道場",
+"code": "A103",
+"name": "新北市汐止第一分會",
+"email": "A103@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第四區",
+"temple": "佛光山內湖襌淨中心",
+"code": "A104",
+"name": "台北市內湖第一分會",
+"email": "A104@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第四區",
+"temple": "佛光山台北道場",
+"code": "A140",
+"name": "台北市南港分會",
+"email": "A140@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第四區",
+"temple": "佛光山台北道場",
+"code": "A199",
+"name": "新北市汐止第二分會",
+"email": "A199@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第四區",
+"temple": "佛光山內湖襌淨中心",
+"code": "A223",
+"name": "台北市內湖第二分會",
+"email": "A223@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第四區",
+"temple": "財團法人劍潭古寺",
+"code": "A225",
+"name": "台北市北安分會",
+"email": "A225@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第四區",
+"temple": "佛光山內湖襌淨中心",
+"code": "A233",
+"name": "內湖佛光青年分團",
+"email": "A233@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第五區",
+"temple": "佛光山安國寺",
+"code": "A101",
+"name": "台北市士林第一分會",
+"email": "A101@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第五區",
+"temple": "佛光山安國寺",
+"code": "A102",
+"name": "台北市北投第一分會",
+"email": "A102@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第五區",
+"temple": "佛光山安國寺",
+"code": "A181",
+"name": "台北市士林第二分會",
+"email": "A181@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第五區",
+"temple": "佛光山安國寺",
+"code": "A182",
+"name": "台北市士林第三分會",
+"email": "A182@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第五區",
+"temple": "佛光山安國寺",
+"code": "A211",
+"name": "台北市北投第二分會",
+"email": "A211@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第五區",
+"temple": "佛光山安國寺",
+"code": "A242",
+"name": "台北市北投第三分會",
+"email": "A242@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A115",
+"name": "新北市三重第一分會",
+"email": "A115@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A129",
+"name": "新北市蘆洲第一分會",
+"email": "A129@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A136",
+"name": "新北市三重第二分會",
+"email": "A136@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A149",
+"name": "新北市三重第三分會",
+"email": "A149@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A153",
+"name": "金剛第三分會",
+"email": "A153@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A155",
+"name": "新北市三重第四分會",
+"email": "A155@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A156",
+"name": "新北市三重第五分會",
+"email": "A156@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A157",
+"name": "新北市三重第六分會",
+"email": "A157@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A158",
+"name": "新北市三重第七分會",
+"email": "A158@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A160",
+"name": "新北市蘆洲第二分會",
+"email": "A160@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A207",
+"name": "三重佛光青年分團",
+"email": "A207@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A243",
+"name": "新北市三和第一分會",
+"email": "A243@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A244",
+"name": "新北市三和第二分會",
+"email": "A244@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市三重區",
+"temple": "佛光山三重襌淨中心",
+"code": "A245",
+"name": "新北市蘆洲第三分會",
+"email": "A245@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市雙和區",
+"temple": "佛光山永和學舍",
+"code": "A113",
+"name": "新北市雙和第一分會",
+"email": "A113@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市雙和區",
+"temple": "佛光山永和學舍",
+"code": "A135",
+"name": "新北市雙和第二分會",
+"email": "A135@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市雙和區",
+"temple": "佛光山永和學舍",
+"code": "A168",
+"name": "新北市雙和第三分會",
+"email": "A168@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市雙和區",
+"temple": "佛光山永和學舍",
+"code": "A169",
+"name": "新北市雙和第四分會",
+"email": "A169@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市雙和區",
+"temple": "佛光山永和學舍",
+"code": "A183",
+"name": "新北市雙和第五分會",
+"email": "A183@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市雙和區",
+"temple": "佛光山永和學舍",
+"code": "A195",
+"name": "永和佛光青年分團",
+"email": "A195@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市雙和區",
+"temple": "佛光山永和學舍",
+"code": "A206",
+"name": "新北市雙和第六分會",
+"email": "A206@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市雙和區",
+"temple": "佛光山永和學舍",
+"code": "A216",
+"name": "新北市雙和第七分會",
+"email": "A216@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市雙和區",
+"temple": "佛光山永和學舍",
+"code": "A217",
+"name": "新北市雙和第八分會",
+"email": "A217@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市板橋區",
+"temple": "佛光山板橋講堂",
+"code": "A114",
+"name": "新北市板橋分會",
+"email": "A114@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市板橋區",
+"temple": "佛光山板橋講堂",
+"code": "A147",
+"name": "新北市埔墘分會",
+"email": "A147@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市板橋區",
+"temple": "佛光山板橋講堂",
+"code": "A148",
+"name": "新北市土城分會",
+"email": "A148@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市板橋區",
+"temple": "佛光山板橋講堂",
+"code": "A167",
+"name": "板橋佛光青年分團",
+"email": "A167@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市板橋區",
+"temple": "佛光山板橋講堂",
+"code": "A191",
+"name": "新北市南雅分會",
+"email": "A191@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市板橋區",
+"temple": "佛光山板橋講堂",
+"code": "A192",
+"name": "新北市海山第一分會",
+"email": "A192@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市板橋區",
+"temple": "佛光山板橋講堂",
+"code": "A193",
+"name": "新北市學府分會",
+"email": "A193@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市板橋區",
+"temple": "佛光山板橋講堂",
+"code": "A230",
+"name": "新北市海山第二分會",
+"email": "A230@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市板橋區",
+"temple": "佛光山板橋講堂",
+"code": "A231",
+"name": "新北市華江分會",
+"email": "A231@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市泰山區",
+"temple": "佛光山泰山襌淨中心",
+"code": "A117",
+"name": "新北市泰山第一分會",
+"email": "A117@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市泰山區",
+"temple": "佛光山泰山襌淨中心",
+"code": "A127",
+"name": "新北市林口分會",
+"email": "A127@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市泰山區",
+"temple": "佛光山泰山襌淨中心",
+"code": "A162",
+"name": "新北市五股第一分會",
+"email": "A162@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市泰山區",
+"temple": "佛光山泰山襌淨中心",
+"code": "A174",
+"name": "新北市泰山第二分會",
+"email": "A174@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市泰山區",
+"temple": "佛光山泰山襌淨中心",
+"code": "A175",
+"name": "新北市泰山第三分會",
+"email": "A175@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市泰山區",
+"temple": "佛光山泰山襌淨中心",
+"code": "A176",
+"name": "新北市五股第二分會",
+"email": "A176@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市泰山區",
+"temple": "佛光山泰山襌淨中心",
+"code": "A197",
+"name": "泰山佛光青年分團",
+"email": "A197@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市新莊區",
+"temple": "佛光山新莊擇善寺",
+"code": "A126",
+"name": "新北市新莊第一分會",
+"email": "A126@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市新莊區",
+"temple": "佛光山新莊擇善寺",
+"code": "A187",
+"name": "新北市新莊第三分會",
+"email": "A187@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市新莊區",
+"temple": "佛光山新莊擇善寺",
+"code": "A188",
+"name": "新北市新莊第二分會",
+"email": "A188@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市新莊區",
+"temple": "佛光山新莊擇善寺",
+"code": "A189",
+"name": "新北市新莊第四分會",
+"email": "A189@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市新莊區",
+"temple": "佛光山新莊擇善寺",
+"code": "A203",
+"name": "新莊佛光青年分團",
+"email": "A203@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市新莊區",
+"temple": "佛光山新莊擇善寺",
+"code": "A232",
+"name": "新北市新莊第五分會",
+"email": "A232@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市新莊區",
+"temple": "佛光山新莊擇善寺",
+"code": "A256",
+"name": "新莊第六分會",
+"email": "A256@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A142",
+"name": "新北市樹林第一分會",
+"email": "A142@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A166",
+"name": "新北市鶯歌第一分會",
+"email": "A166@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A196",
+"name": "新北市三峽第一分會",
+"email": "A196@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A215",
+"name": "新北市鶯歌第二分會",
+"email": "A215@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A221",
+"name": "金光明佛光青年分團",
+"email": "A221@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A227",
+"name": "新北市三峽第二分會",
+"email": "A227@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A228",
+"name": "新北市樹林第二分會",
+"email": "A228@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A239",
+"name": "新北市樹林第三分會",
+"email": "A239@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A240",
+"name": "新北市三峽第三分會",
+"email": "A240@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A241",
+"name": "新北市鶯歌第三分會",
+"email": "A241@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "H101",
+"name": "台北市金光明分會",
+"email": "H101@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A257",
+"name": "新北市三峽第四分會",
+"email": "A257@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A258",
+"name": "新北市三峽第五分會",
+"email": "A258@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A259",
+"name": "新北市樹林第四分會",
+"email": "A259@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新北市金光明",
+"temple": "佛光山金光明寺",
+"code": "A260",
+"name": "新北市鶯歌第四分會",
+"email": "A260@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C101",
+"name": "桃園第一分會",
+"email": "C101@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C103",
+"name": "桃園第五分會",
+"email": "C103@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C114",
+"name": "桃園第二分會",
+"email": "C114@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C115",
+"name": "桃園第三分會",
+"email": "C115@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C116",
+"name": "桃園第四分會",
+"email": "C116@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C119",
+"name": "金剛第四分會",
+"email": "C119@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C129",
+"name": "桃園市桃欣分會",
+"email": "C129@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C131",
+"name": "桃園市桃德分會",
+"email": "C131@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C132",
+"name": "桃園市桃蓮分會",
+"email": "C132@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第一區",
+"temple": "佛光山桃園講堂",
+"code": "C134",
+"name": "桃園市桃雲分會",
+"email": "C134@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第二區",
+"temple": "佛光山桃園講堂",
+"code": "C105",
+"name": "桃園縣八德第一分會",
+"email": "C105@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第二區",
+"temple": "佛光山桃園講堂",
+"code": "C109",
+"name": "桃園縣蘆竹分會",
+"email": "C109@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第二區",
+"temple": "佛光山桃園講堂",
+"code": "C110",
+"name": "桃園縣龜山分會",
+"email": "C110@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第二區",
+"temple": "佛光山桃園講堂",
+"code": "C121",
+"name": "桃園佛光青年分團",
+"email": "C121@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第二區",
+"temple": "佛光山桃園講堂",
+"code": "C122",
+"name": "桃園縣大園分會",
+"email": "C122@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第二區",
+"temple": "佛光山桃園講堂",
+"code": "C124",
+"name": "桃園縣八德第二分會",
+"email": "C124@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第二區",
+"temple": "佛光山桃園講堂",
+"code": "C126",
+"name": "桃園縣八德第三分會",
+"email": "C126@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第三區",
+"temple": "佛光山寶塔寺",
+"code": "C106",
+"name": "桃園縣大溪第一分會",
+"email": "C106@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第三區",
+"temple": "佛光山寶塔寺",
+"code": "C107",
+"name": "桃園縣大溪第二分會",
+"email": "C107@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第三區",
+"temple": "佛光山寶塔寺",
+"code": "C108",
+"name": "桃園縣龍潭第一分會",
+"email": "C108@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第三區",
+"temple": "佛光山寶塔寺",
+"code": "C111",
+"name": "桃園縣大溪第三分會",
+"email": "C111@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第三區",
+"temple": "佛光山寶塔寺",
+"code": "C120",
+"name": "桃園縣復興分會",
+"email": "C120@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第三區",
+"temple": "佛光山寶塔寺",
+"code": "C128",
+"name": "寶塔佛光青年分團",
+"email": "C128@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第三區",
+"temple": "佛光山寶塔寺",
+"code": "C130",
+"name": "桃園縣龍潭第二分會",
+"email": "C130@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第三區",
+"temple": "佛光山寶塔寺",
+"code": "C135",
+"name": "桃園縣寶塔分會",
+"email": "C135@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第四區",
+"temple": "佛光山桃園講堂",
+"code": "C102",
+"name": "桃園縣新屋分會",
+"email": "C102@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第四區",
+"temple": "佛光山桃園講堂",
+"code": "C104",
+"name": "桃園縣中壢第一分會",
+"email": "C104@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第四區",
+"temple": "佛光山桃園講堂",
+"code": "C112",
+"name": "桃園縣楊梅分會",
+"email": "C112@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第四區",
+"temple": "佛光山桃園講堂",
+"code": "C113",
+"name": "桃園縣觀音第二分會",
+"email": "C113@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第四區",
+"temple": "佛光山桃園講堂",
+"code": "C117",
+"name": "桃園縣平鎮分會",
+"email": "C117@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第四區",
+"temple": "佛光山桃園講堂",
+"code": "C123",
+"name": "桃園縣中壢第二分會",
+"email": "C123@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第四區",
+"temple": "佛光山桃園講堂",
+"code": "C125",
+"name": "桃園縣中壢第三分會",
+"email": "C125@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第四區",
+"temple": "佛光山桃園講堂",
+"code": "C127",
+"name": "桃園縣埔心分會",
+"email": "C127@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "桃園第四區",
+"temple": "佛光山桃園講堂",
+"code": "C133",
+"name": "中壢佛光青年分團",
+"email": "C133@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D101",
+"name": "新竹第一分會",
+"email": "D101@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D102",
+"name": "新竹市竹塹分會",
+"email": "D102@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D103",
+"name": "竹北第一分會",
+"email": "D103@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D104",
+"name": "新竹第二分會",
+"email": "D104@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D105",
+"name": "新竹第三分會",
+"email": "D105@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D106",
+"name": "新竹第四分會",
+"email": "D106@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D108",
+"name": "新竹佛光青年分團",
+"email": "D108@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D111",
+"name": "新竹教師分會",
+"email": "D111@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D113",
+"name": "新竹市新湖分會",
+"email": "D113@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D114",
+"name": "新竹第五分會",
+"email": "D114@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D117",
+"name": "新竹市法寶分會",
+"email": "D117@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D118",
+"name": "新竹第六分會",
+"email": "D118@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D119",
+"name": "新竹第七分會",
+"email": "D119@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D120",
+"name": "竹北第二分會",
+"email": "D120@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "新竹區",
+"temple": "佛光山法寶寺",
+"code": "D121",
+"name": "竹北第三分會",
+"email": "D121@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "苗栗區",
+"temple": "佛光山大明寺",
+"code": "E101",
+"name": "苗栗第一分會",
+"email": "E101@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "苗栗區",
+"temple": "佛光山大明寺",
+"code": "E107",
+"name": "苗栗縣公館分會",
+"email": "E107@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "苗栗區",
+"temple": "佛光山大明寺",
+"code": "E110",
+"name": "苗栗教師分會",
+"email": "E110@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "苗栗區",
+"temple": "佛光山大明寺",
+"code": "E111",
+"name": "苗栗第二分會",
+"email": "E111@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "苗栗區",
+"temple": "佛光山大明寺",
+"code": "E112",
+"name": "苗栗第三分會",
+"email": "E112@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "苗栗區",
+"temple": "佛光山大明寺",
+"code": "E113",
+"name": "苗栗第四分會",
+"email": "E113@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "苗栗區",
+"temple": "佛光山大明寺",
+"code": "E116",
+"name": "苗栗縣銅鑼分會",
+"email": "E116@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "頭份區",
+"temple": "佛光山宏法社",
+"code": "E102",
+"name": "苗栗縣頭份第一分會",
+"email": "E102@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "頭份區",
+"temple": "佛光山宏法社",
+"code": "E103",
+"name": "苗栗縣竹南第一分會",
+"email": "E103@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "頭份區",
+"temple": "佛光山宏法社",
+"code": "E104",
+"name": "苗栗縣頭份第二分會",
+"email": "E104@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "頭份區",
+"temple": "佛光山宏法社",
+"code": "E108",
+"name": "苗栗縣南庄分會",
+"email": "E108@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "頭份區",
+"temple": "佛光山宏法社",
+"code": "E109",
+"name": "苗栗縣造橋分會",
+"email": "E109@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "頭份區",
+"temple": "佛光山宏法社",
+"code": "E115",
+"name": "頭份佛光青年分團",
+"email": "E115@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "頭份區",
+"temple": "佛光山宏法社",
+"code": "E117",
+"name": "苗栗縣頭份第三分會",
+"email": "E117@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "頭份區",
+"temple": "佛光山宏法社",
+"code": "E118",
+"name": "苗栗縣竹南第二分會",
+"email": "E118@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F109",
+"name": "台中市中區分會",
+"email": "F109@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F114",
+"name": "台中教師分會",
+"email": "F114@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F117",
+"name": "台中市水湳分會",
+"email": "F117@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F125",
+"name": "台中市東山分會",
+"email": "F125@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F131",
+"name": "台中市福平分會",
+"email": "F131@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F132",
+"name": "台中市南屯第一分會",
+"email": "F132@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F133",
+"name": "台中市烏日分會",
+"email": "F133@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F141",
+"name": "惠中佛光青年分團",
+"email": "F141@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F143",
+"name": "台中市惠中分會",
+"email": "F143@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F144",
+"name": "台中市南屯第二分會",
+"email": "F144@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第一區",
+"temple": "佛光山惠中寺",
+"code": "F152",
+"name": "台中傳燈分會",
+"email": "F152@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F101",
+"name": "台中市南區分會",
+"email": "F101@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F102",
+"name": "台中市北區分會",
+"email": "F102@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F104",
+"name": "台中市太平第一分會",
+"email": "F104@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F112",
+"name": "台中市東區分會",
+"email": "F112@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F128",
+"name": "台中市大里第一分會",
+"email": "F128@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F137",
+"name": "台中市大里第二分會",
+"email": "F137@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F142",
+"name": "台中市光明分會",
+"email": "F142@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F150",
+"name": "台中市太平第二分會",
+"email": "F150@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F153",
+"name": "台中北區第二分會",
+"email": "F153@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第二區",
+"temple": "佛光山惠中寺",
+"code": "F154",
+"name": "台中大里第三分會",
+"email": "F154@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第三區",
+"temple": "佛光山惠中寺",
+"code": "F103",
+"name": "台中市大雅分會",
+"email": "F103@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第三區",
+"temple": "佛光山惠中寺",
+"code": "F106",
+"name": "台中市西區分會",
+"email": "F106@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第三區",
+"temple": "佛光山惠中寺",
+"code": "F110",
+"name": "台中市西屯分會",
+"email": "F110@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第三區",
+"temple": "佛光山惠中寺",
+"code": "F111",
+"name": "台中市北屯分會",
+"email": "F111@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第三區",
+"temple": "佛光山惠中寺",
+"code": "F113",
+"name": "台中市東海分會",
+"email": "F113@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第三區",
+"temple": "佛光山惠中寺",
+"code": "F118",
+"name": "台中市中度分會",
+"email": "F118@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "台中第三區",
+"temple": "佛光山惠中寺",
+"code": "F135",
+"name": "金剛第五分會",
+"email": "F135@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F105",
+"name": "台中市台中港第一分會",
+"email": "F105@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F115",
+"name": "台中市清水第一分會",
+"email": "F115@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F119",
+"name": "台中市大甲分會",
+"email": "F119@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F120",
+"name": "台中市梧棲第一分會",
+"email": "F120@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F126",
+"name": "台中市龍井分會",
+"email": "F126@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F130",
+"name": "台中市沙鹿分會",
+"email": "F130@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F140",
+"name": "妙法佛光青年分團",
+"email": "F140@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F145",
+"name": "台中市妙法分會",
+"email": "F145@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F146",
+"name": "台中市梧棲第二分會",
+"email": "F146@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F147",
+"name": "台中市清水第二分會",
+"email": "F147@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "海線區",
+"temple": "佛光山妙法寺",
+"code": "F149",
+"name": "台中市台中港第二分會",
+"email": "F149@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F107",
+"name": "台中市潭子分會",
+"email": "F107@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F108",
+"name": "台中市潭興分會",
+"email": "F108@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F116",
+"name": "台中市豐原第一分會",
+"email": "F116@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F122",
+"name": "台中市神岡第一分會",
+"email": "F122@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F123",
+"name": "台中市東勢分會",
+"email": "F123@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F136",
+"name": "台中市梨山分會",
+"email": "F136@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F138",
+"name": "豐原佛光青年分團",
+"email": "F138@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F139",
+"name": "金剛第八分會",
+"email": "F139@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F148",
+"name": "台中市神岡第二分會",
+"email": "F148@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "豐原區",
+"temple": "佛光山豐原襌淨中心",
+"code": "F151",
+"name": "台中市豐原第二分會",
+"email": "F151@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "南投區",
+"temple": "佛光山清德寺",
+"code": "S101",
+"name": "南投第一分會",
+"email": "S101@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "南投區",
+"temple": "佛光山清德寺",
+"code": "S103",
+"name": "南投縣埔里分會",
+"email": "S103@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "南投區",
+"temple": "佛光山草屯襌淨中心",
+"code": "S104",
+"name": "南投縣集集分會",
+"email": "S104@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "南投區",
+"temple": "佛光山清德寺",
+"code": "S108",
+"name": "南投縣水里分會",
+"email": "S108@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "南投區",
+"temple": "佛光山清德寺",
+"code": "S111",
+"name": "南投縣清德分會",
+"email": "S111@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "南投區",
+"temple": "佛光山清德寺",
+"code": "S114",
+"name": "南投第二分會",
+"email": "S114@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G105",
+"name": "彰化市北方分會",
+"email": "G105@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G106",
+"name": "彰化市中央分會",
+"email": "G106@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G110",
+"name": "彰化縣和美分會",
+"email": "G110@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G114",
+"name": "彰化縣台化第一分會",
+"email": "G114@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G119",
+"name": "彰化縣福山第一分會",
+"email": "G119@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G129",
+"name": "福山佛光青年分團",
+"email": "G129@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G131",
+"name": "彰化市福大分會",
+"email": "G131@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G132",
+"name": "彰化縣福山第二分會",
+"email": "G132@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G134",
+"name": "彰化縣台化第二分會",
+"email": "G134@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第一區",
+"temple": "佛光山彰化福山寺",
+"code": "G138",
+"name": "彰化北方第二分會",
+"email": "G138@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G101",
+"name": "彰化市南方分會",
+"email": "G101@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G104",
+"name": "彰化市西方第一分會",
+"email": "G104@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G107",
+"name": "彰化市東方分會",
+"email": "G107@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G108",
+"name": "彰化教師分會",
+"email": "G108@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G111",
+"name": "彰化縣鹿港分會",
+"email": "G111@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G118",
+"name": "彰化縣秀水分會",
+"email": "G118@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G120",
+"name": "彰化縣花壇分會",
+"email": "G120@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G122",
+"name": "彰化縣伸港分會",
+"email": "G122@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G133",
+"name": "彰化縣西方第二分會",
+"email": "G133@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G136",
+"name": "彰化縣福興分會",
+"email": "G136@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "彰化第二區",
+"temple": "佛光山彰化福山寺",
+"code": "G137",
+"name": "彰化縣線西分會",
+"email": "G137@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第一區",
+"temple": "佛光山員林講堂",
+"code": "G102",
+"name": "彰化縣員林第一分會",
+"email": "G102@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第一區",
+"temple": "佛光山員林講堂",
+"code": "G117",
+"name": "彰化縣社頭分會",
+"email": "G117@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第一區",
+"temple": "佛光山員林講堂",
+"code": "G123",
+"name": "彰化縣田中分會",
+"email": "G123@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第一區",
+"temple": "佛光山員林講堂",
+"code": "G124",
+"name": "彰化縣員林第二分會",
+"email": "G124@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第一區",
+"temple": "佛光山員林講堂",
+"code": "G125",
+"name": "員林佛光青年分團",
+"email": "G125@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第一區",
+"temple": "佛光山員林講堂",
+"code": "G126",
+"name": "員林教師分會",
+"email": "G126@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第一區",
+"temple": "佛光山員林講堂",
+"code": "G127",
+"name": "彰化縣員林第三分會",
+"email": "G127@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第一區",
+"temple": "佛光山員林講堂",
+"code": "G135",
+"name": "彰化縣員林第四分會",
+"email": "G135@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J101",
+"name": "嘉義市嘉太分會",
+"email": "J101@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J102",
+"name": "嘉義市東區第一分會",
+"email": "J102@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J104",
+"name": "嘉義市朴子分會",
+"email": "J104@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J105",
+"name": "嘉義市北區分會",
+"email": "J105@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J107",
+"name": "嘉義市民生分會",
+"email": "J107@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J108",
+"name": "嘉義市六腳分會",
+"email": "J108@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J110",
+"name": "嘉義水上分會",
+"email": "J110@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J115",
+"name": "嘉義市圓福第一分會",
+"email": "J115@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J120",
+"name": "嘉義市蓮華分會",
+"email": "J120@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J123",
+"name": "嘉義市圓福第二分會",
+"email": "J123@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J124",
+"name": "嘉義市東區第三分會",
+"email": "J124@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J128",
+"name": "嘉義市香湖分會",
+"email": "J128@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J129",
+"name": "嘉義市太保分會",
+"email": "J129@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第一區",
+"temple": "佛光山慧慈寺",
+"code": "K105",
+"name": "台南市善化第一分會",
+"email": "K105@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第一區",
+"temple": "佛光山慧慈寺",
+"code": "K107",
+"name": "台南市麻豆分會",
+"email": "K107@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第一區",
+"temple": "佛光山慧慈寺",
+"code": "K111",
+"name": "台南市新市第一分會",
+"email": "K111@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第一區",
+"temple": "佛光山慧慈寺",
+"code": "K119",
+"name": "台南市新化分會",
+"email": "K119@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第一區",
+"temple": "佛光山慧慈寺",
+"code": "K123",
+"name": "台南市善化第二分會",
+"email": "K123@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第一區",
+"temple": "佛光山慧慈寺",
+"code": "K136",
+"name": "慧慈佛光青年分團",
+"email": "K136@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第一區",
+"temple": "佛光山慧慈寺",
+"code": "K148",
+"name": "台南市新市第二分會",
+"email": "K148@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K101",
+"name": "台南市東區第一分會",
+"email": "K101@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K103",
+"name": "台南市北區分會",
+"email": "K103@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K104",
+"name": "台南市安南第一分會",
+"email": "K104@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K112",
+"name": "台南市西區分會",
+"email": "K112@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K116",
+"name": "台南市淨蓮分會",
+"email": "K116@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K118",
+"name": "台南市安南第二分會",
+"email": "K118@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K126",
+"name": "台南市安南第三分會",
+"email": "K126@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K137",
+"name": "福國佛光青年分團",
+"email": "K137@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K149",
+"name": "台南市安定第一分會",
+"email": "K149@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第二區",
+"temple": "佛光山福國寺",
+"code": "K158",
+"name": "台南市安定第二分會",
+"email": "K158@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K106",
+"name": "台南市永康第一分會",
+"email": "K106@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K108",
+"name": "台南市仁德分會",
+"email": "K108@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K110",
+"name": "台南教師分會",
+"email": "K110@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K114",
+"name": "台南市琉璃光分會",
+"email": "K114@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K117",
+"name": "台南市玉耶分會",
+"email": "K117@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K125",
+"name": "台南佛光青年分團",
+"email": "K125@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K129",
+"name": "台南市東區第二分會",
+"email": "K129@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K135",
+"name": "台南市南區第五分會",
+"email": "K135@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K144",
+"name": "台南市府都分會",
+"email": "K144@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K145",
+"name": "金剛第十二分會",
+"email": "K145@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第三區",
+"temple": "佛光山台南講堂",
+"code": "K147",
+"name": "台南市永康第二分會",
+"email": "K147@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第四區",
+"temple": "佛光山新營講堂",
+"code": "K109",
+"name": "台南市新營第一分會",
+"email": "K109@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第四區",
+"temple": "佛光山新營講堂",
+"code": "K122",
+"name": "台南市後壁分會",
+"email": "K122@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第四區",
+"temple": "佛光山新營講堂",
+"code": "K133",
+"name": "台南市白河分會",
+"email": "K133@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第四區",
+"temple": "佛光山新營講堂",
+"code": "K138",
+"name": "新營佛光青年分團",
+"email": "K138@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第四區",
+"temple": "佛光山新營講堂",
+"code": "K150",
+"name": "台南市新營第二分會",
+"email": "K150@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第四區",
+"temple": "佛光山新營講堂",
+"code": "K160",
+"name": "台南市新營第三分會",
+"email": "K160@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第四區",
+"temple": "佛光山新營講堂",
+"code": "K161",
+"name": "台南市新營第四分會",
+"email": "K161@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L107",
+"name": "高雄市鳥松第一分會",
+"email": "L107@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L123",
+"name": "高雄市林園分會",
+"email": "L123@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L129",
+"name": "高雄市三民第二分會",
+"email": "L129@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L146",
+"name": "高雄市三民第三分會",
+"email": "L146@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L152",
+"name": "高雄市博愛分會",
+"email": "L152@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L154",
+"name": "高雄市南屏第一分會",
+"email": "L154@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L155",
+"name": "金剛第十分會",
+"email": "L155@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L156",
+"name": "高雄市全誠分會",
+"email": "L156@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L159",
+"name": "高雄市苓雅第二分會",
+"email": "L159@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L170",
+"name": "南屏佛光青年分團",
+"email": "L170@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L184",
+"name": "高雄市龍德分會",
+"email": "L184@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第一區",
+"temple": "佛光山南屏別院",
+"code": "L196",
+"name": "高雄市南屏第二分會",
+"email": "L196@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L102",
+"name": "高雄市三民第一分會",
+"email": "L102@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L114",
+"name": "高雄市高醫分會",
+"email": "L114@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L117",
+"name": "高雄市仁武分會",
+"email": "L117@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L121",
+"name": "高雄市前鎮第一分會",
+"email": "L121@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L132",
+"name": "高雄教師分會",
+"email": "L132@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L157",
+"name": "高雄市前鎮第二分會",
+"email": "L157@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L162",
+"name": "高雄市維鬘分會",
+"email": "L162@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L172",
+"name": "高雄市龍華第一分會",
+"email": "L172@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L173",
+"name": "高雄市龍華第二分會",
+"email": "L173@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L183",
+"name": "高雄市龍華第三分會",
+"email": "L183@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第二區",
+"temple": "佛光山南屏別院",
+"code": "L195",
+"name": "高雄市忠言分會",
+"email": "L195@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第三區",
+"temple": "佛光山小港講堂",
+"code": "L104",
+"name": "高雄市中鋼分會",
+"email": "L104@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第三區",
+"temple": "佛光山小港講堂",
+"code": "L106",
+"name": "高雄市小港第一分會",
+"email": "L106@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第三區",
+"temple": "佛光山小港講堂",
+"code": "L137",
+"name": "高雄市中船分會",
+"email": "L137@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第三區",
+"temple": "佛光山小港講堂",
+"code": "L143",
+"name": "高雄市小港第二分會",
+"email": "L143@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第三區",
+"temple": "佛光山小港講堂",
+"code": "L144",
+"name": "高雄市小港第三分會",
+"email": "L144@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第三區",
+"temple": "佛光山小港講堂",
+"code": "L150",
+"name": "小港佛光青年分團",
+"email": "L150@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第三區",
+"temple": "佛光山小港講堂",
+"code": "L163",
+"name": "高雄市港都分會",
+"email": "L163@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第三區",
+"temple": "佛光山小港講堂",
+"code": "L166",
+"name": "高雄市港慧分會",
+"email": "L166@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第三區",
+"temple": "佛光山小港講堂",
+"code": "L167",
+"name": "高雄市港鑫分會",
+"email": "L167@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L109",
+"name": "高雄市右昌第一分會",
+"email": "L109@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L120",
+"name": "高雄市左營第一分會",
+"email": "L120@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L128",
+"name": "高雄市橋頭分會",
+"email": "L128@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L148",
+"name": "高雄市右昌第二分會",
+"email": "L148@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L149",
+"name": "高雄市楠梓分會",
+"email": "L149@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L151",
+"name": "寶華佛光青年分團",
+"email": "L151@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L175",
+"name": "高雄市右昌第三分會",
+"email": "L175@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L177",
+"name": "高雄市右昌第四分會",
+"email": "L177@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L189",
+"name": "高雄市左營第二分會",
+"email": "L189@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第四區",
+"temple": "佛光山寶華寺",
+"code": "L193",
+"name": "高雄市梓官分會",
+"email": "L193@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L108",
+"name": "高雄市鳳山第一分會",
+"email": "L108@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L112",
+"name": "高雄市五甲分會",
+"email": "L112@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L122",
+"name": "高雄市大寮第一分會",
+"email": "L122@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L142",
+"name": "高雄市鳳山第二分會",
+"email": "L142@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L147",
+"name": "高雄市鳳山第三分會",
+"email": "L147@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L160",
+"name": "高雄市鳥松第二分會",
+"email": "L160@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L168",
+"name": "鳳山佛光青年分團",
+"email": "L168@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L174",
+"name": "高雄市鳳祥分會",
+"email": "L174@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L179",
+"name": "高雄市鳳山第四分會",
+"email": "L179@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L180",
+"name": "高雄市鳳山第五分會",
+"email": "L180@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L188",
+"name": "高雄市文雅分會",
+"email": "L188@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L190",
+"name": "高雄市大寮第二分會",
+"email": "L190@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L191",
+"name": "高雄市鳳山第六分會",
+"email": "L191@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第一區",
+"temple": "佛光山鳳山講堂",
+"code": "L192",
+"name": "高雄市鳳山教師分會",
+"email": "L192@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第二區",
+"temple": "佛光山岡山講堂",
+"code": "L105",
+"name": "高雄市岡山第一分會",
+"email": "L105@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第二區",
+"temple": "佛光山岡山講堂",
+"code": "L111",
+"name": "高雄市路竹分會",
+"email": "L111@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第二區",
+"temple": "佛光山岡山講堂",
+"code": "L118",
+"name": "高雄市阿蓮分會",
+"email": "L118@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第二區",
+"temple": "佛光山岡山講堂",
+"code": "L127",
+"name": "高雄市彌陀分會",
+"email": "L127@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第二區",
+"temple": "佛光山岡山講堂",
+"code": "L136",
+"name": "高雄市燕巢分會",
+"email": "L136@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第二區",
+"temple": "佛光山岡山講堂",
+"code": "L182",
+"name": "高雄市岡山第二分會",
+"email": "L182@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第二區",
+"temple": "佛光山岡山講堂",
+"code": "L197",
+"name": "高雄市大岡山分會",
+"email": "L197@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山旗山襌淨中心",
+"code": "L110",
+"name": "高雄市旗山第一分會",
+"email": "L110@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L113",
+"name": "高雄市麻竹園第一分會",
+"email": "L113@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L115",
+"name": "高雄市大樹第一分會",
+"email": "L115@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L126",
+"name": "高雄市雲水分會",
+"email": "L126@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L131",
+"name": "高雄市大社第一分會",
+"email": "L131@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L139",
+"name": "高雄市興田分會",
+"email": "L139@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山大慈育幼院",
+"code": "L158",
+"name": "慈悲佛光青年分團",
+"email": "L158@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L161",
+"name": "佛光緣第二分會",
+"email": "L161@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L164",
+"name": "義工佛光青年分團",
+"email": "L164@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L181",
+"name": "高雄市大樹第二分會",
+"email": "L181@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山旗山襌淨中心",
+"code": "L194",
+"name": "高雄市旗山第二分會",
+"email": "L194@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L199",
+"name": "高雄市大社第二分會",
+"email": "L199@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L201",
+"name": "高雄市麻竹園第二分會",
+"email": "L201@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L200",
+"name": "大樹第三分會",
+"email": "L200@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L202",
+"name": "大樹第四分會",
+"email": "L202@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第三區",
+"temple": "佛光山寺",
+"code": "L203",
+"name": "旗山第三分會",
+"email": "L203@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M101",
+"name": "屏東第一分會",
+"email": "M101@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M134",
+"name": "屏東第九分會",
+"email": "M134@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M104",
+"name": "屏東縣龍泉分會",
+"email": "M104@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M107",
+"name": "屏東縣里港分會",
+"email": "M107@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M113",
+"name": "屏東第二分會",
+"email": "M113@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M114",
+"name": "屏東第三分會",
+"email": "M114@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M118",
+"name": "屏東佛光青年分團",
+"email": "M118@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M121",
+"name": "屏東第四分會",
+"email": "M121@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M123",
+"name": "屏東教師分會",
+"email": "M123@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第一區",
+"temple": "佛光山屏東講堂",
+"code": "M131",
+"name": "屏東縣長治分會",
+"email": "M131@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第一區",
+"temple": "佛光山潮州講堂",
+"code": "M102",
+"name": "屏東縣潮州第一分會",
+"email": "M102@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第一區",
+"temple": "佛光山潮州講堂",
+"code": "M105",
+"name": "屏東縣南州分會",
+"email": "M105@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第一區",
+"temple": "佛光山潮州講堂",
+"code": "M106",
+"name": "屏東縣新埤分會",
+"email": "M106@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第一區",
+"temple": "佛光山潮州講堂",
+"code": "M115",
+"name": "屏東縣潮州第二分會",
+"email": "M115@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第一區",
+"temple": "佛光山潮州講堂",
+"code": "M116",
+"name": "屏東縣佳冬分會",
+"email": "M116@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第一區",
+"temple": "佛光山潮州講堂",
+"code": "M120",
+"name": "屏東縣內埔分會",
+"email": "M120@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第一區",
+"temple": "佛光山潮州講堂",
+"code": "M122",
+"name": "潮州佛光青年分團",
+"email": "M122@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第一區",
+"temple": "佛光山潮州講堂",
+"code": "M128",
+"name": "屏東縣潮新分會",
+"email": "M128@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第二區",
+"temple": "佛光山潮州講堂",
+"code": "M103",
+"name": "屏東縣東港分會",
+"email": "M103@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第二區",
+"temple": "佛光山潮州講堂",
+"code": "M109",
+"name": "屏東縣枋寮分會",
+"email": "M109@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第二區",
+"temple": "佛光山潮州講堂",
+"code": "M110",
+"name": "屏東縣恆春分會",
+"email": "M110@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第二區",
+"temple": "佛光山潮州講堂",
+"code": "M111",
+"name": "屏東縣小琉球分會",
+"email": "M111@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "潮州第二區",
+"temple": "佛光山潮州講堂",
+"code": "M112",
+"name": "屏東縣新園分會",
+"email": "M112@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第一區",
+"temple": "佛光山月光寺",
+"code": "O101",
+"name": "花蓮第一分會",
+"email": "O101@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第一區",
+"temple": "佛光山月光寺",
+"code": "O102",
+"name": "花蓮縣玉里分會",
+"email": "O102@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第一區",
+"temple": "佛光山月光寺",
+"code": "O107",
+"name": "花蓮縣瑞穗第一分會",
+"email": "O107@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第一區",
+"temple": "佛光山月光寺",
+"code": "O110",
+"name": "花蓮第二分會",
+"email": "O110@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第一區",
+"temple": "佛光山月光寺",
+"code": "O111",
+"name": "花蓮教師分會",
+"email": "O111@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第一區",
+"temple": "佛光山月光寺",
+"code": "O115",
+"name": "花蓮佛光青年分團",
+"email": "O115@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第一區",
+"temple": "佛光山月光寺",
+"code": "O117",
+"name": "花蓮縣洄瀾分會",
+"email": "O117@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第一區",
+"temple": "佛光山月光寺",
+"code": "O118",
+"name": "花蓮縣奇萊分會",
+"email": "O118@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第一區",
+"temple": "佛光山月光寺",
+"code": "O119",
+"name": "花蓮縣瑞穗第二分會",
+"email": "O119@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N101",
+"name": "台東市光明第一分會",
+"email": "N101@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N102",
+"name": "台東市菩提第一分會",
+"email": "N102@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N103",
+"name": "台東縣池上分會",
+"email": "N103@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N104",
+"name": "台東縣成功分會",
+"email": "N104@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N105",
+"name": "台東市光明第二分會",
+"email": "N105@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N106",
+"name": "台東市菩提第二分會",
+"email": "N106@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N107",
+"name": "關山分會",
+"email": "N107@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N108",
+"name": "台東第一佛光青年分團",
+"email": "N108@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N109",
+"name": "台東市日光第一分會",
+"email": "N109@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N110",
+"name": "台東市日光第二分會",
+"email": "N110@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N111",
+"name": "台東市立德分會",
+"email": "N111@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N112",
+"name": "立功分會",
+"email": "N112@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N113",
+"name": "台東分會",
+"email": "N113@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "N114",
+"name": "台東第二佛光青年分團",
+"email": "N114@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台東區",
+"temple": "佛光山台東日光寺",
+"code": "O104",
+"name": "富里分會",
+"email": "O104@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P103",
+"name": "宜蘭縣礁溪分會",
+"email": "P103@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P104",
+"name": "宜蘭第二分會",
+"email": "P104@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P105",
+"name": "宜蘭第三分會",
+"email": "P105@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P106",
+"name": "宜蘭第四分會",
+"email": "P106@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P108",
+"name": "宜蘭縣頭城分會",
+"email": "P108@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P112",
+"name": "金剛第六分會",
+"email": "P112@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P113",
+"name": "宜蘭佛光青年分團",
+"email": "P113@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P114",
+"name": "宜蘭縣員山分會",
+"email": "P114@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P117",
+"name": "宜蘭第五分會",
+"email": "P117@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P121",
+"name": "蘭陽第一分會",
+"email": "P121@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P122",
+"name": "蘭陽第二分會",
+"email": "P122@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第一區",
+"temple": "佛光山蘭陽別院",
+"code": "P123",
+"name": "圓明分會 ",
+"email": "P123@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "澎湖",
+"temple": "佛光山海天佛剎",
+"code": "Q101",
+"name": "澎湖馬公第一分會",
+"email": "Q101@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "澎湖",
+"temple": "佛光山海天佛剎",
+"code": "Q102",
+"name": "澎湖馬公第二分會",
+"email": "Q102@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "澎湖",
+"temple": "佛光山海天佛剎",
+"code": "Q103",
+"name": "澎湖西嶼分會",
+"email": "Q103@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "澎湖",
+"temple": "佛光山海天佛剎",
+"code": "Q104",
+"name": "澎湖湖西分會",
+"email": "Q104@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "澎湖",
+"temple": "佛光山海天佛剎",
+"code": "Q105",
+"name": "澎湖耕雲分會",
+"email": "Q105@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "金門",
+"temple": "金蓮淨苑",
+"code": "T101",
+"name": "金城分會",
+"email": "T101@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "金門",
+"temple": "金蓮淨苑",
+"code": "T102",
+"name": "金門佛光青年分團",
+"email": "T102@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "金門",
+"temple": "金蓮淨苑",
+"code": "T103",
+"name": "金寧分會",
+"email": "T103@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "金門",
+"temple": "金蓮淨苑",
+"code": "T104",
+"name": "烈嶼分會",
+"email": "T104@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "金門",
+"temple": "金蓮淨苑",
+"code": "T105",
+"name": "金沙分會",
+"email": "T105@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "金門",
+"temple": "金蓮淨苑",
+"code": "T106",
+"name": "金湖分會",
+"email": "T106@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "馬祖",
+"temple": "馬祖佛光緣",
+"code": "R101",
+"name": "馬祖分會",
+"email": "R101@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "草屯區",
+"temple": "佛光山草屯襌淨中心",
+"code": "F127",
+"name": "台中市霧峰分會",
+"email": "F127@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "草屯區",
+"temple": "佛光山草屯襌淨中心",
+"code": "S102",
+"name": "南投縣草屯第一分會",
+"email": "S102@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "草屯區",
+"temple": "佛光山草屯襌淨中心",
+"code": "S105",
+"name": "南投縣竹山分會",
+"email": "S105@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "草屯區",
+"temple": "佛光山草屯襌淨中心",
+"code": "S106",
+"name": "南投縣中寮分會",
+"email": "S106@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "草屯區",
+"temple": "佛光山草屯襌淨中心",
+"code": "S107",
+"name": "南投縣草屯第二分會",
+"email": "S107@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "草屯區",
+"temple": "佛光山草屯襌淨中心",
+"code": "S109",
+"name": "南投縣中興分會",
+"email": "S109@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "草屯區",
+"temple": "佛光山草屯襌淨中心",
+"code": "S115",
+"name": "南投縣草屯第三分會",
+"email": "S115@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K113",
+"name": "台南市中區第一分會",
+"email": "K113@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K124",
+"name": "台南市成功分會",
+"email": "K124@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K131",
+"name": "台南市中區第二分會",
+"email": "K131@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K141",
+"name": "南台佛光青年分團",
+"email": "K141@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K143",
+"name": "台南市府城分會",
+"email": "K143@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K146",
+"name": "南台教師分會",
+"email": "K146@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K152",
+"name": "台南市安平第一分會",
+"email": "K152@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K153",
+"name": "台南市安平第二分會",
+"email": "K153@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K156",
+"name": "台南市安平第三分會",
+"email": "K156@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K157",
+"name": "台南市安平第四分會",
+"email": "K157@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第五區",
+"temple": "南台別院",
+"code": "K159",
+"name": "台南市安平第五分會",
+"email": "K159@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第二區",
+"temple": "佛光山圓福寺",
+"code": "J103",
+"name": "嘉義市西區分會",
+"email": "J103@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第二區",
+"temple": "佛光山圓福寺",
+"code": "J111",
+"name": "嘉義教師第一分會",
+"email": "J111@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第二區",
+"temple": "佛光山圓福寺",
+"code": "J112",
+"name": "嘉義市東區第二分會",
+"email": "J112@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第二區",
+"temple": "佛光山圓福寺",
+"code": "J116",
+"name": "嘉義縣民雄分會",
+"email": "J116@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第二區",
+"temple": "佛光山圓福寺",
+"code": "J119",
+"name": "金剛第九分會",
+"email": "J119@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第二區",
+"temple": "佛光山圓福寺",
+"code": "J122",
+"name": "嘉義市博愛社大分會",
+"email": "J122@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第二區",
+"temple": "佛光山圓福寺",
+"code": "J125",
+"name": "嘉義教師第二分會",
+"email": "J125@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第二區",
+"temple": "佛光山圓福寺",
+"code": "J126",
+"name": "嘉義縣新港分會",
+"email": "J126@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第二區",
+"temple": "佛光山圓福寺",
+"code": "J131",
+"name": "嘉義中埔分會",
+"email": "J131@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "竹東區",
+"temple": "佛光山大覺寺",
+"code": "D107",
+"name": "新竹縣竹東第一分會",
+"email": "D107@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "竹東區",
+"temple": "佛光山大覺寺",
+"code": "D110",
+"name": "新竹縣竹東第二分會",
+"email": "D110@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "竹東區",
+"temple": "佛光山大覺寺",
+"code": "D112",
+"name": "樹杞林分會",
+"email": "D112@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "竹東區",
+"temple": "佛光山大覺寺",
+"code": "D115",
+"name": "新竹縣竹東第三分會",
+"email": "D115@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"region": "竹東區",
+"temple": "佛光山大覺寺",
+"code": "D116",
+"name": "新竹縣關西分會",
+"email": "D116@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L101",
+"name": "高雄市鹽埕第一分會",
+"email": "L101@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L103",
+"name": "高雄市鼓山分會",
+"email": "L103@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L116",
+"name": "高雄市旗津分會",
+"email": "L116@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L119",
+"name": "高雄市苓雅第一分會",
+"email": "L119@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L125",
+"name": "高雄市前金第一分會",
+"email": "L125@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L130",
+"name": "普賢佛光青年分團",
+"email": "L130@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L134",
+"name": "高雄市新興分會",
+"email": "L134@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L153",
+"name": "高雄市壽山分會",
+"email": "L153@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "財團法人高雄佛教堂",
+"code": "L171",
+"name": "高雄市五福分會",
+"email": "L171@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "財團法人高雄佛教堂",
+"code": "L176",
+"name": "高雄市六度分會",
+"email": "L176@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L178",
+"name": "高雄市前金第二分會",
+"email": "L178@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L185",
+"name": "高雄市鹽埕第二分會",
+"email": "L185@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L205",
+"name": "高雄市鹽埕第三分會",
+"email": "L205@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L186",
+"name": "高雄市普賢分會",
+"email": "L186@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "佛光山普賢寺",
+"code": "L187",
+"name": "高雄市苓雅第三分會",
+"email": "L187@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "財團法人高雄佛教堂",
+"code": "L204",
+"name": "五福第二分會",
+"email": "L204@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第六區",
+"temple": "佛光山台北道場",
+"code": "A105",
+"name": "台北市松山第一分會",
+"email": "A105@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第六區",
+"temple": "佛光山台北道場",
+"code": "A177",
+"name": "台北市松山第四分會",
+"email": "A177@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第六區",
+"temple": "佛光山台北道場",
+"code": "A178",
+"name": "台北市松山第五分會",
+"email": "A178@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第六區",
+"temple": "佛光山台北道場",
+"code": "A214",
+"name": "佛光緣第一分會",
+"email": "A214@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第六區",
+"temple": "佛光山台北道場",
+"code": "A229",
+"name": "台北市般若分會",
+"email": "A229@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第六區",
+"temple": "佛光山台北道場",
+"code": "A238",
+"name": "台北市松瑞分會",
+"email": "A238@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第六區",
+"temple": "佛光山台北道場",
+"code": "A250",
+"name": "台北市松誠分會",
+"email": "A250@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第六區",
+"temple": "佛光山台北道場",
+"code": "A252",
+"name": "台北市松仁分會",
+"email": "A252@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北市北第六區",
+"temple": "佛光山台北道場",
+"code": "A255",
+"name": "台北市松吉分會",
+"email": "A255@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第二區",
+"temple": "佛光山員林講堂",
+"code": "G103",
+"name": "彰化縣二林分會",
+"email": "G103@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第二區",
+"temple": "佛光山員林講堂",
+"code": "G109",
+"name": "彰化縣竹塘分會",
+"email": "G109@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第二區",
+"temple": "佛光山員林講堂",
+"code": "G112",
+"name": "彰化縣永靖分會",
+"email": "G112@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第二區",
+"temple": "佛光山員林講堂",
+"code": "G113",
+"name": "彰化縣北斗分會",
+"email": "G113@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第二區",
+"temple": "佛光山員林講堂",
+"code": "G116",
+"name": "彰化縣溪州分會",
+"email": "G116@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "員林第二區",
+"temple": "佛光山員林講堂",
+"code": "G121",
+"name": "彰化縣溪湖分會",
+"email": "G121@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P101",
+"name": "宜蘭第一分會",
+"email": "P101@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P102",
+"name": "宜蘭縣羅東第一分會",
+"email": "P102@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P107",
+"name": "宜蘭縣羅東第二分會",
+"email": "P107@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P109",
+"name": "宜蘭縣冬山分會",
+"email": "P109@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P110",
+"name": "宜蘭縣五結分會",
+"email": "P110@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P111",
+"name": "宜蘭縣蘇澳分會",
+"email": "P111@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P116",
+"name": "蘭陽教師分會",
+"email": "P116@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P118",
+"name": "宜蘭縣壯圍第一分會",
+"email": "P118@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P119",
+"name": "宜蘭第六分會",
+"email": "P119@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "宜蘭第二區",
+"temple": "佛光山蘭陽別院",
+"code": "P120",
+"name": "宜蘭縣壯圍第二分會",
+"email": "P120@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北海區",
+"temple": "佛光山北海道場",
+"code": "A144",
+"name": "新北市三芝分會",
+"email": "A144@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北海區",
+"temple": "佛光山北海道場",
+"code": "A145",
+"name": "新北市八里分會",
+"email": "A145@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "北海區",
+"temple": "佛光山北海道場",
+"code": "A184",
+"name": "新北市淡水分會",
+"email": "A184@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "雲林第一區",
+"temple": "雲林講堂",
+"code": "I101",
+"name": "雲林縣虎尾分會",
+"email": "I101@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "雲林第一區",
+"temple": "雲林講堂",
+"code": "I103",
+"name": "雲林縣斗六分會",
+"email": "I103@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "雲林第一區",
+"temple": "雲林講堂",
+"code": "I106",
+"name": "雲林縣西螺分會",
+"email": "I106@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "雲林第一區",
+"temple": "雲林講堂",
+"code": "I110",
+"name": "雲林縣斗南分會",
+"email": "I110@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "大林區",
+"temple": "佛光山大林講堂",
+"code": "J106",
+"name": "大林第一分會",
+"email": "J106@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "大林區",
+"temple": "佛光山大林講堂",
+"code": "J118",
+"name": "嘉義縣梅山分會",
+"email": "J118@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "大林區",
+"temple": "佛光山大林講堂",
+"code": "J121",
+"name": "大林佛光青年分團",
+"email": "J121@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "大林區",
+"temple": "佛光山大林講堂",
+"code": "J127",
+"name": "大林教師分會",
+"email": "J127@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "大林區",
+"temple": "佛光山大林講堂",
+"code": "J130",
+"name": "大林第二分會",
+"email": "J130@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第二區",
+"temple": "佛光山屏東講堂",
+"code": "M108",
+"name": "屏東縣萬丹第一分會",
+"email": "M108@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第二區",
+"temple": "佛光山屏東講堂",
+"code": "M124",
+"name": "金剛第十一分會",
+"email": "M124@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第二區",
+"temple": "佛光山屏東講堂",
+"code": "M125",
+"name": "屏東第五分會",
+"email": "M125@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第二區",
+"temple": "佛光山屏東講堂",
+"code": "M126",
+"name": "屏東第六分會",
+"email": "M126@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第二區",
+"temple": "佛光山屏東講堂",
+"code": "M127",
+"name": "屏東縣鹽埔分會",
+"email": "M127@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第二區",
+"temple": "佛光山屏東講堂",
+"code": "M129",
+"name": "屏東縣萬丹第二分會",
+"email": "M129@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第二區",
+"temple": "佛光山屏東講堂",
+"code": "M130",
+"name": "屏東第七分會",
+"email": "M130@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第二區",
+"temple": "佛光山屏東講堂",
+"code": "M132",
+"name": "屏東第八分會",
+"email": "M132@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "屏東第二區",
+"temple": "佛光山屏東講堂",
+"code": "M133",
+"name": "屏東縣社皮分會",
+"email": "M133@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新店區",
+"temple": "佛光山新店禪淨中心",
+"code": "A124",
+"name": "新北市新店第二分會",
+"email": "A124@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新店區",
+"temple": "佛光山新店禪淨中心",
+"code": "A141",
+"name": "新北市新店第一分會",
+"email": "A141@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "新店區",
+"temple": "佛光山新店禪淨中心",
+"code": "A213",
+"name": "新北市新店第三分會",
+"email": "A213@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "文山區",
+"temple": "佛光山大慈佛社",
+"code": "A112",
+"name": "台北市文山第一分會",
+"email": "A112@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "文山區",
+"temple": "佛光山大慈佛社",
+"code": "A204",
+"name": "台北市文山第二分會",
+"email": "A204@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "文山區",
+"temple": "佛光山大慈佛社",
+"code": "A208",
+"name": "台北市文山第三分會",
+"email": "A208@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "文山區",
+"temple": "佛光山大慈佛社",
+"code": "A220",
+"name": "大慈佛社佛光青年分團",
+"email": "A220@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "文山區",
+"temple": "佛光山大慈佛社",
+"code": "A237",
+"name": "台北市文山第四分會",
+"email": "A237@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "文山區",
+"temple": "佛光山大慈佛社",
+"code": "A253",
+"name": "台北市文山第五分會",
+"email": "A253@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "雲林第二區",
+"temple": "雲林講堂",
+"code": "I102",
+"name": "雲林縣北港第一分會",
+"email": "I102@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "雲林第二區",
+"temple": "雲林講堂",
+"code": "I107",
+"name": "雲林縣土庫分會",
+"email": "I107@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "雲林第二區",
+"temple": "雲林講堂",
+"code": "I108",
+"name": "雲林縣北港第二分會",
+"email": "I108@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "雲林第二區",
+"temple": "雲林講堂",
+"code": "I111",
+"name": "雲林縣口湖分會",
+"email": "I111@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "雲林第二區",
+"temple": "雲林講堂",
+"code": "I112",
+"name": "雲林縣元長分會",
+"email": "I112@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第二區",
+"temple": "佛光山月光寺",
+"code": "O103",
+"name": "花蓮縣壽豐分會",
+"email": "O103@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第二區",
+"temple": "佛光山月光寺",
+"code": "O105",
+"name": "花蓮縣鳳林分會",
+"email": "O105@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第二區",
+"temple": "佛光山月光寺",
+"code": "O108",
+"name": "花蓮縣光復分會",
+"email": "O108@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第二區",
+"temple": "佛光山月光寺",
+"code": "O109",
+"name": "花蓮縣吉安第一分會",
+"email": "O109@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第二區",
+"temple": "佛光山月光寺",
+"code": "O112",
+"name": "花蓮縣吉安第二分會",
+"email": "O112@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第二區",
+"temple": "佛光山月光寺",
+"code": "O113",
+"name": "花蓮縣新城分會",
+"email": "O113@blia.org.tw"
+},
+{
+"area": "北區",
+"region": "花蓮第二區",
+"temple": "佛光山月光寺",
+"code": "O116",
+"name": "花蓮縣吉安第三分會",
+"email": "O116@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第六區",
+"temple": "南台別院",
+"code": "K102",
+"name": "台南市南區第一分會",
+"email": "K102@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第六區",
+"temple": "南台別院",
+"code": "K127",
+"name": "台南市南區第二分會",
+"email": "K127@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第六區",
+"temple": "南台別院",
+"code": "K128",
+"name": "台南市南區第四分會",
+"email": "K128@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第六區",
+"temple": "南台別院",
+"code": "K130",
+"name": "台南市南區第三分會",
+"email": "K130@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第六區",
+"temple": "南台別院",
+"code": "K140",
+"name": "台南市南台第一分會",
+"email": "K140@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第六區",
+"temple": "南台別院",
+"code": "K142",
+"name": "台南市南台第二分會",
+"email": "K142@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第六區",
+"temple": "南台別院",
+"code": "K151",
+"name": "台南市南台第三分會",
+"email": "K151@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第六區",
+"temple": "南台別院",
+"code": "K154",
+"name": "台南市南台第四分會",
+"email": "K154@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "台南第六區",
+"temple": "南台別院",
+"code": "K155",
+"name": "台南市南台第五分會",
+"email": "K155@blia.org.tw"
+},
+{
+"area": "中區",
+"region": "嘉義第一區",
+"temple": "佛光山圓福寺",
+"code": "J113",
+"name": "圓福佛光青年分團",
+"email": "J113@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄新第二區",
+"temple": "佛光山岡山講堂",
+"code": "L165",
+"name": "岡山佛光青年分團",
+"email": "L165@blia.org.tw"
+},
+{
+"area": "南區",
+"region": "高雄市第五區",
+"temple": "財團法人高雄佛教堂",
+"code": "L198",
+"name": "高雄佛光青年分團",
+"email": "L198@blia.org.tw"
+}
+]
+}
