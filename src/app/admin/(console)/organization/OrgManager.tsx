@@ -81,7 +81,7 @@ export function OrgManager({ regions, branches }: { regions: OrgRegion[]; branch
     setBusy(false);
     if (!r.ok) { setErrors(r.error.fields ?? {}); return fail(r.error.message); }
     setDraft(null);
-    done(draft.isNew ? `已新增 ${draft.code.toUpperCase()} ${draft.name}。如需讓分會登入，請到「分會帳號與聯絡人」核發驗證碼。` : `已更新 ${draft.code} ${draft.name}`);
+    done(draft.isNew ? `已新增 ${draft.code.toUpperCase()} ${draft.name}。如需讓分會登入，請到「分會帳號管理」核發驗證碼。` : `已更新 ${draft.code} ${draft.name}`);
   }
 
   async function pickFile(f: File | undefined) {

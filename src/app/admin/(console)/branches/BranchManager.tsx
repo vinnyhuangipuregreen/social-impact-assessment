@@ -111,16 +111,15 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
       </div>
 
       <div className="rtable-wrap card overflow-x-auto">
-        <table className="table-base rtable min-w-[1560px]">
+        <table className="table-base rtable min-w-[1460px]">
           <thead><tr>
-            <th>區域</th><th>督導區代號</th><th>隸屬督委會名稱</th><th>隸屬團體名稱</th><th>分會編號</th><th>分會名稱</th><th>分會信箱</th>
+            <th>區域</th><th>隸屬督委會名稱</th><th>隸屬團體名稱</th><th>分會編號</th><th>分會名稱</th><th>分會信箱</th>
             <th>開通狀態</th><th className="text-right">活動</th><th>操作</th><th>更新日期</th><th>停用日期</th>
           </tr></thead>
           <tbody>
             {view.map((b) => (
               <tr key={b.id} className={cn(!b.active && 'opacity-60')}>
                 <td className="whitespace-nowrap">{b.area || '—'}</td>
-                <td className="font-mono text-[14px] text-ink-soft">{/^SZ/.test(b.region_code) ? b.region_code : '—'}</td>
                 <td className="whitespace-nowrap">{b.region_name}</td>
                 <td className="whitespace-nowrap">{b.temple || '—'}</td>
                 <td className="font-mono font-bold text-forest">{b.code}</td>
@@ -140,7 +139,7 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
                   : <span className="text-ink-mute">—</span>}</td>
               </tr>
             ))}
-            {view.length === 0 && <tr><td colSpan={12} className="py-10 text-center text-ink-mute">沒有符合條件的分會</td></tr>}
+            {view.length === 0 && <tr><td colSpan={11} className="py-10 text-center text-ink-mute">沒有符合條件的分會</td></tr>}
           </tbody>
         </table>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[15px]">

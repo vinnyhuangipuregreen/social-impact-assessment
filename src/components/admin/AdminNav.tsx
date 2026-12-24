@@ -12,7 +12,7 @@ const NAV = [
   { href: '/admin/events', label: '活動總覽', icon: CalendarDays },
   { href: '/admin/templates', label: '問卷模板庫', icon: ClipboardList },
   { href: '/admin/organization', label: '組織架構管理', icon: Network },
-  { href: '/admin/branches', label: '分會帳號與聯絡人', icon: Building2 },
+  { href: '/admin/branches', label: '分會帳號管理', icon: Building2 },
   { href: '/admin/lifecycle', label: '問卷週期設定', icon: CalendarClock },
   { href: '/admin/parameters', label: 'SROI 參數中心', icon: SlidersHorizontal },
   { href: '/admin/notifications', label: '推播發送排程', icon: Send },
