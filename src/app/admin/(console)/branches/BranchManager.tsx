@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, RotateCcw, KeyRound, Power, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import type { BranchAccount } from '@/services/branches';
-import { cn, fmtNum } from '@/lib/util';
+import { cn, fmtDateTime, fmtNum } from '@/lib/util';
+import { ImportPanel } from './ImportPanel';
 
 const PAGE_SIZES = [20, 50, 100] as const;
+const AREA_ORDER = ['北區', '桃竹苗區', '中區', '南區'];
 const ZH_NUM: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 /** 督導區排序鍵：「第一區」→「第001區」，讓第十區排在第九區之後 */
 const regionKey = (n: string) => n.replace(/第([一二三四五六七八九十]+)區/g, (_, t: string) => {
@@ -16,10 +18,10 @@ const regionKey = (n: string) => n.replace(/第([一二三四五六七八九十]
 
 export function BranchManager({ branches, initialQ }: { branches: BranchAccount[]; initialQ: string }) {
   const router = useRouter();
-  // 搜尋條件：督導區、分會代碼、分會名稱、登入狀態、含停用
+  // 搜尋條件：區域、督導區、分會代碼、分會名稱、開通狀態、含停用
   const q0 = initialQ.trim();
   const isCode = /^[A-Za-z]\d{0,3}$/.test(q0);
-  const [f, setF] = useState({ region: '', code: isCode ? q0 : '', name: isCode ? '' : q0 });
+  const [f, setF] = useState({ area: '', region: '', code: isCode ? q0 : '', name: isCode ? '' : q0 });
   const [login, setLogin] = useState<'' | 'on' | 'off'>('');
   const [showInactive, setShowInactive] = useState(false);
   const [size, setSize] = useState<(typeof PAGE_SIZES)[number]>(20);
@@ -29,13 +31,20 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
   const done = (text: string) => { setMsg({ tone: 'ok', text }); router.refresh(); };
   const err = (text: string) => setMsg({ tone: 'err', text });
 
-  const regions = useMemo(() => [...new Set(branches.map((b) => b.region_name ?? '').filter(Boolean))]
-    .sort((a, b) => regionKey(a).localeCompare(regionKey(b), 'zh-Hant-TW')), [branches]);
-  const setField = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setF({ ...f, [k]: e.target.value }); setPage(0); };
+  const areas = useMemo(() => [...new Set(branches.map((b) => b.area).filter(Boolean))]
+    .sort((a, b) => (AREA_ORDER.indexOf(a) + 1 || 99) - (AREA_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b, 'zh-Hant-TW')), [branches]);
+  // 督導區選單跟著區域連動
+  const regions = useMemo(() => [...new Set(branches.filter((b) => !f.area || b.area === f.area).map((b) => b.region_name ?? '').filter(Boolean))]
+    .sort((a, b) => regionKey(a).localeCompare(regionKey(b), 'zh-Hant-TW')), [branches, f.area]);
+  const setField = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const v = e.target.value;
+    setF(k === 'area' ? { ...f, area: v, region: '' } : { ...f, [k]: v }); setPage(0);
+  };
 
   const filtered = useMemo(() => {
     const code = f.code.trim().toUpperCase().replace(/^ACH0/, ''), name = f.name.trim();
     return branches.filter((b) => (showInactive || b.active) && (!login || (login === 'on') === b.login_enabled) &&
+      (!f.area || b.area === f.area) &&
       (!f.region || b.region_name === f.region) &&
       (!code || b.code.toUpperCase().includes(code)) &&
       (!name || b.name.includes(name)));
@@ -58,8 +67,21 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
       {msg && <div className={cn('flex items-center justify-between rounded-xl px-4 py-3 font-bold', msg.tone === 'ok' ? 'bg-sprout-50 text-[#2F5203]' : 'bg-red-50 text-red-700')}>
         <span>{msg.text}</span><button onClick={() => setMsg(null)} aria-label="關閉"><X className="h-5 w-5" /></button></div>}
 
-      <div className="card space-y-3 p-4">
-        <div className="grid gap-3 sm:grid-cols-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[15px] text-ink-mute">已開通 {fmtNum(enabled)} 個分會・啟用中 {fmtNum(branches.filter((b) => b.active).length)} 個</span>
+        <ImportPanel />
+      </div>
+
+      {/* 搜尋條件：全部放在同一列（螢幕較窄時自動換行） */}
+      <div className="card p-4">
+        <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_auto_auto]">
+          <div>
+            <label className="label" htmlFor="b-area">區域</label>
+            <select id="b-area" className="input min-h-[44px]" value={f.area} onChange={setField('area')}>
+              <option value="">全部區域</option>
+              {areas.map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </div>
           <div>
             <label className="label" htmlFor="b-region">督導區</label>
             <select id="b-region" className="input min-h-[44px]" value={f.region} onChange={setField('region')}>
@@ -75,24 +97,24 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
             <label className="label" htmlFor="b-name">分會名稱</label>
             <input id="b-name" className="input min-h-[44px]" placeholder="輸入部分名稱，如 士林" value={f.name} onChange={setField('name')} />
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select className="input min-h-[44px] w-auto" value={login} onChange={(e) => { setLogin(e.target.value as '' | 'on' | 'off'); setPage(0); }} aria-label="登入狀態">
-            <option value="">全部登入狀態</option><option value="on">已開通</option><option value="off">未開通</option>
-          </select>
-          <label className="flex items-center gap-1.5 text-[15px] font-bold"><input type="checkbox" className="h-5 w-5 accent-forest" checked={showInactive} onChange={(e) => { setShowInactive(e.target.checked); setPage(0); }} />含停用</label>
-          <span className="text-[15px] text-ink-mute">已開通 {fmtNum(enabled)} 個分會</span>
-          <button type="button" className="btn-ghost btn-sm ml-auto" disabled={!anyFilter}
-            onClick={() => { setF({ region: '', code: '', name: '' }); setLogin(''); setShowInactive(false); setPage(0); }}>
+          <div>
+            <label className="label" htmlFor="b-login">開通狀態</label>
+            <select id="b-login" className="input min-h-[44px]" value={login} onChange={(e) => { setLogin(e.target.value as '' | 'on' | 'off'); setPage(0); }}>
+              <option value="">全部開通狀態</option><option value="on">已開通</option><option value="off">未開通</option>
+            </select>
+          </div>
+          <label className="flex min-h-[44px] items-center gap-1.5 whitespace-nowrap text-[15px] font-bold"><input type="checkbox" className="h-5 w-5 accent-forest" checked={showInactive} onChange={(e) => { setShowInactive(e.target.checked); setPage(0); }} />含停用</label>
+          <button type="button" className="btn-ghost btn-sm min-h-[44px] whitespace-nowrap" disabled={!anyFilter}
+            onClick={() => { setF({ area: '', region: '', code: '', name: '' }); setLogin(''); setShowInactive(false); setPage(0); }}>
             <RotateCcw className="h-4 w-4" />清除條件</button>
         </div>
       </div>
 
       <div className="rtable-wrap card overflow-x-auto">
-        <table className="table-base rtable min-w-[1320px]">
+        <table className="table-base rtable min-w-[1560px]">
           <thead><tr>
             <th>區域</th><th>督導區代號</th><th>隸屬督委會名稱</th><th>隸屬團體名稱</th><th>分會編號</th><th>分會名稱</th><th>分會信箱</th>
-            <th>登入狀態</th><th className="text-right">活動</th><th>操作</th>
+            <th>開通狀態</th><th className="text-right">活動</th><th>更新日期</th><th>停用日期</th><th>操作</th>
           </tr></thead>
           <tbody>
             {view.map((b) => (
@@ -106,6 +128,10 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
                 <td className="whitespace-nowrap text-[14px]">{b.email ? <a className="text-forest hover:underline" href={`mailto:${b.email}`}>{b.email}</a> : '—'}</td>
                 <td className="whitespace-nowrap"><span className={cn('badge whitespace-nowrap', b.login_enabled ? 'bg-sprout-50 text-sprout-700' : 'bg-gray-100 text-ink-mute')}>{b.login_enabled ? '已開通' : '未開通'}</span></td>
                 <td className="text-right">{b.events}</td>
+                <td className="whitespace-nowrap text-[14px] tabular-nums text-ink-soft">{b.updated_at ? fmtDateTime(b.updated_at) : '—'}</td>
+                <td className="whitespace-nowrap text-[14px] tabular-nums">{b.deactivated_at
+                  ? <span className="text-red-700">{fmtDateTime(b.deactivated_at)}<span className="block text-[12px] text-ink-mute">{b.deactivated_reason === 'manual' ? '手動停用' : '總表未列'}</span></span>
+                  : <span className="text-ink-mute">—</span>}</td>
                 <td>
                   <div className="flex flex-nowrap gap-1 whitespace-nowrap">
                     <button className="btn-ghost btn-sm" onClick={() => issuePin(b)} disabled={!b.active}><KeyRound className="h-4 w-4" />{b.login_enabled ? '重設碼' : '核發碼'}</button>
@@ -114,7 +140,7 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
                 </td>
               </tr>
             ))}
-            {view.length === 0 && <tr><td colSpan={10} className="py-10 text-center text-ink-mute">沒有符合條件的分會</td></tr>}
+            {view.length === 0 && <tr><td colSpan={12} className="py-10 text-center text-ink-mute">沒有符合條件的分會</td></tr>}
           </tbody>
         </table>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[15px]">

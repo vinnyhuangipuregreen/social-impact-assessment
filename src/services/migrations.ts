@@ -44,6 +44,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 11) await upgradeToV11();
   if (ver < 12) await upgradeToV12();
   if (ver < 13) await upgradeToV13();
+  if (ver < 14) await upgradeToV14();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -336,4 +337,16 @@ export async function upgradeToV13(): Promise<void> {
   const off = Number((await one<{ c: number }>(`SELECT COUNT(*) AS c FROM sia_branches WHERE active = 0 AND code NOT IN (${ph})`, keep))?.c ?? 0);
   await run('INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)',
     ['system', 'migrate.v13', 'organization', `分會總表_20261224：督導區 ${master.regions.length} 個（新增 ${regionsCreated}）、分會新增 ${created}／更新 ${updated}；主檔外停用 ${off} 個`]);
+}
+
+/**
+ * v14：分會新增「停用日期」與停用原因（import＝批次上傳時主檔沒有、manual＝後台手動停用）。
+ * 目前已停用的分會，停用日期以最後更新時間補上。
+ */
+export async function upgradeToV14(): Promise<void> {
+  const db = getDb();
+  const cols = new Set((await all<{ name: string }>('PRAGMA table_info(sia_branches)')).map((c) => c.name));
+  if (!cols.has('deactivated_at')) await db.execute('ALTER TABLE sia_branches ADD COLUMN deactivated_at TEXT');
+  if (!cols.has('deactivated_reason')) await db.execute("ALTER TABLE sia_branches ADD COLUMN deactivated_reason TEXT NOT NULL DEFAULT ''");
+  await run(`UPDATE sia_branches SET deactivated_at = updated_at, deactivated_reason = 'import' WHERE active = 0 AND deactivated_at IS NULL`);
 }

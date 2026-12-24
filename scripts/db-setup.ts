@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getDb, dbMode } from '../src/adapters/db';
 import { createSchema, dropSiaTables, seed, tableCounts } from '../src/services/bootstrap';
-import { upgradeToV8, upgradeToV10, upgradeToV12, upgradeToV13 } from '../src/services/migrations';
+import { upgradeToV8, upgradeToV10, upgradeToV12, upgradeToV13, upgradeToV14 } from '../src/services/migrations';
 
 const mode = process.argv.includes('--replace') ? 'replace' : process.argv.includes('--reset') ? 'reset' : 'setup';
 
@@ -57,6 +57,7 @@ async function main() {
     await upgradeToV10(); // 24 份問卷模板
     await upgradeToV12(); // 移除舊版問卷模板
     await upgradeToV13(); // 分會總表_20261224 主檔
+    await upgradeToV14(); // 停用日期
     console.log(`✔ 已寫入示範資料：${r.participants} 位參加者、${r.responses} 份問卷`);
   } else {
     console.log('• 已有資料，略過示範資料寫入');
