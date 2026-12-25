@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, Bus, Download, FileSpreadsheet, Image as ImageIcon, Info, Plus, Save, Shirt, Trash2, Upload, Users, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Bus, Download, ClipboardList, FileSpreadsheet, Image as ImageIcon, Info, Plus, Save, Shirt, Trash2, Upload, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { cn, fmtDateTime } from '@/lib/util';
@@ -144,8 +144,8 @@ export function GroupRegForm(p: GroupFormProps) {
         <h2 className="text-[19px] lg:col-span-2">活動資訊</h2>
         <div className="space-y-4">
           <div><div className="label flex items-center gap-1.5"><Info className="h-4 w-4 text-forest" />活動內容</div><p className="whitespace-pre-wrap text-[16px] leading-relaxed">{p.description?.trim() || '—'}</p></div>
-          <div><div className="label flex items-center gap-1.5"><Bus className="h-4 w-4 text-forest" />接駁地點</div><p className="whitespace-pre-wrap text-[16px]">{p.info.shuttle || '—'}</p></div>
-          <div><div className="label">團報須知</div><div className="whitespace-pre-wrap rounded-xl bg-paper p-4 text-[16px] leading-relaxed">{p.info.notes || '—'}</div></div>
+          <div><div className="label flex items-center gap-1.5"><Bus className="h-4 w-4 text-forest" />接駁地點</div><p className="whitespace-pre-wrap text-[16px] leading-relaxed">{p.info.shuttle.trim() || '—'}</p></div>
+          <div><div className="label flex items-center gap-1.5"><ClipboardList className="h-4 w-4 text-forest" />團報須知</div><p className="whitespace-pre-wrap text-[16px] leading-relaxed">{p.info.notes.replace(/^\s*\n/, '').trimEnd().replace(/^[ \t\u3000]+/gm, '') || '—'}</p></div>
         </div>
         <div>
           <div className="label flex items-center gap-1.5"><Shirt className="h-4 w-4 text-forest" />活動服尺寸</div>
