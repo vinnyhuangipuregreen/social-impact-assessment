@@ -10,6 +10,9 @@ export async function GET() {
 }
 
 /** 寄送測試信到測試收件者 */
-export async function POST() {
-  try { return ok(await sendTestMail()); } catch (e) { return handleError(e); }
+export async function POST(req: Request) {
+  try {
+    const body = await req.json().catch(() => ({}));
+    return ok(await sendTestMail(body?.audience === 'region' ? 'region' : 'branch'));
+  } catch (e) { return handleError(e); }
 }

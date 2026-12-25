@@ -14,12 +14,19 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const twTime = (d = new Date()) => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
 
 /** 收件者：測試模式一律寄到測試信箱，正式模式寄到分會信箱 */
-async function resolveRecipient(branchEmail: string): Promise<{ to: string; test: boolean; fromName: string }> {
+/** 寄送設定：分會與督導區各自一組（督導區的設定鍵加上 region_ 前綴） */
+export type MailAudience = 'branch' | 'region';
+export async function mailSettingsFor(audience: MailAudience): Promise<{ test: boolean; testTo: string; fromName: string }> {
   const s = await getSettings();
-  const test = (s.mail_test_mode ?? 'true') !== 'false';
-  const to = test ? (s.mail_test_to || DEFAULT_MAIL_TEST_TO) : branchEmail;
-  return { to, test, fromName: s.mail_from_name || 'SIA 社會影響力評估' };
+  const p = audience === 'region' ? 'region_' : '';
+  return { test: (s[`${p}mail_test_mode`] ?? 'true') !== 'false', testTo: s[`${p}mail_test_to`] || DEFAULT_MAIL_TEST_TO, fromName: s[`${p}mail_from_name`] || 'SIA 社會影響力評估' };
 }
+
+async function resolveRecipient(branchEmail: string, audience: MailAudience = 'branch'): Promise<{ to: string; test: boolean; fromName: string }> {
+  const c = await mailSettingsFor(audience);
+  return { to: c.test ? c.testTo : branchEmail, test: c.test, fromName: c.fromName };
+}
+
 
 interface PinMailInput {
   audience: 'branch' | 'region'; targetId: string; code: string; name: string; email: string; pin: string; kind: '核發' | '重設';
@@ -30,7 +37,7 @@ async function sendPinMail(m: PinMailInput): Promise<MailOutcome> {
   const isRegion = m.audience === 'region';
   const who = isRegion ? '督導區' : '分會';
   const codeLabel = isRegion ? '督導區代號' : '分會代碼';
-  const { to, test, fromName } = await resolveRecipient(m.email);
+  const { to, test, fromName } = await resolveRecipient(m.email, m.audience);
   if (!to) return { sent: false, to: '', test, error: `此${who}沒有${who}信箱` };
   if (!mailConfigured()) return { sent: false, to, test, error: '尚未設定寄信帳號' };
 
@@ -92,15 +99,14 @@ export async function sendRegionPinMail(regionId: string, pin: string, kind: '�
   return sendPinMail({ audience: 'region', targetId: regionId, code: r.code, name: r.name, email: r.email, pin, kind });
 }
 
-/** 後台「寄送測試信」 */
-export async function sendTestMail(): Promise<MailOutcome> {
-  const { to, fromName } = await resolveRecipient('');
-  const s = await getSettings();
-  const target = to || s.mail_test_to || DEFAULT_MAIL_TEST_TO;
+/** 後台「寄送測試信」（分會或督導區那一組設定的測試收件者） */
+export async function sendTestMail(audience: MailAudience = 'branch'): Promise<MailOutcome> {
+  const c = await mailSettingsFor(audience);
+  const target = c.testTo, fromName = c.fromName;
   if (!mailConfigured()) return { sent: false, to: target, test: true, error: '尚未設定寄信帳號（MAIL_USER／MAIL_APP_PASSWORD）' };
   const when = twTime();
   const r = await sendMail({
-    to: target, fromName, subject: '【測試】SIA 寄信設定測試',
+    to: target, fromName, subject: `【測試】SIA 寄信設定測試（${audience === 'region' ? '督導區登入核發碼' : '分會登入核發碼'}）`,
     text: `這是 SIA 社會影響力評估平台的寄信測試（${when}）。\n寄件帳號：${mailSender()}\n收到本信代表寄信設定正確。`,
     html: `<p style="font-family:sans-serif;font-size:16px">這是 SIA 社會影響力評估平台的寄信測試（${esc(when)}）。<br>寄件帳號：${esc(mailSender())}<br>收到本信代表寄信設定正確。</p>`,
   });

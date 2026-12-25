@@ -33,10 +33,11 @@ export function SettingsPanel({ settings, flex, origin, lineStats, mail }: {
     setMsg(r.ok ? { ok: r.data.ok, text: r.data.message } : { ok: false, text: r.error.message });
   }
 
-  async function mailTest() {
-    setBusy('mail');
-    await api('/api/v1/admin/settings', 'PUT', s);
-    const r = await api<{ sent: boolean; to: string; error?: string }>('/api/v1/admin/mail-test', 'POST');
+  async function mailTest(audience: 'branch' | 'region') {
+    setBusy(`mail-${audience}`);
+    const sv = await api('/api/v1/admin/settings', 'PUT', s);
+    if (!sv.ok) { setBusy(''); setMsg({ ok: false, text: sv.error.message }); return; }
+    const r = await api<{ sent: boolean; to: string; error?: string }>('/api/v1/admin/mail-test', 'POST', { audience });
     setBusy('');
     setMsg(r.ok ? { ok: r.data.sent, text: r.data.sent ? `測試信已寄出至 ${r.data.to}，請到信箱確認（也請看看垃圾郵件匣）` : `寄信失敗：${r.data.error}` } : { ok: false, text: r.error.message });
   }
@@ -108,32 +109,50 @@ export function SettingsPanel({ settings, flex, origin, lineStats, mail }: {
         </section>
       </div>
 
-      <section className="card p-5 sm:p-6">
-        <h2 className="mb-1 flex items-center gap-2 text-[19px]"><Mail className="h-5 w-5 text-forest" />Email 通知（分會登入驗證碼）</h2>
-        <p className="mb-4 text-[15px] text-ink-mute">核發或重設分會驗證碼時，系統會自動寄出通知信。寄件帳號與應用程式密碼放在 deploy\sia-mail.env，部署時同步到 Vercel 加密環境變數。</p>
-        <div className="mb-4 flex flex-wrap items-center gap-2 text-[15px]">
-          <span className="text-ink-soft">寄件帳號：</span>
-          {mail.configured
-            ? <span className="badge bg-sprout-50 text-sprout-700">已設定 {mail.sender}</span>
-            : <span className="badge bg-red-50 text-red-700">尚未設定（請在 deploy\sia-mail.env 填入並重新部署）</span>}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div><label className="label" htmlFor="mail-mode">寄送模式</label>
-            <select id="mail-mode" className="input" value={s.mail_test_mode} onChange={set('mail_test_mode')}>
-              <option value="true">測試模式（一律寄到測試收件者，主旨加【測試】）</option>
-              <option value="false">正式模式（寄到各分會信箱）</option>
-            </select></div>
-          <div><label className="label" htmlFor="mail-to">測試收件者</label>
-            <input id="mail-to" type="email" className="input" value={s.mail_test_to ?? ''} onChange={set('mail_test_to')} placeholder="name@example.com" /></div>
-          <div><label className="label" htmlFor="mail-from">寄件者名稱</label>
-            <input id="mail-from" className="input" value={s.mail_from_name ?? ''} onChange={set('mail_from_name')} maxLength={40} /></div>
-        </div>
-        {s.mail_test_mode === 'false' && <p className="mt-3 rounded-xl bg-gold-50 px-4 py-2.5 text-[15px] font-bold text-[#6B5314]">正式模式：驗證碼會直接寄到分會信箱（例如 A101@blia.org.tw），請確認分會信箱資料正確。</p>}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button className="btn-primary" onClick={save} disabled={!!busy}><Save className="h-5 w-5" />儲存設定</button>
-          <button className="btn-outline" onClick={mailTest} disabled={!!busy || !mail.configured}><Mail className="h-5 w-5" />{busy === 'mail' ? '寄送中…' : '寄送測試信'}</button>
-        </div>
-      </section>
+      <MailSection title="Email 通知（分會登入核發碼）" prefix="" who="分會" example="A101@blia.org.tw"
+        desc="在「分會帳號管理」核發或重設分會核發碼（含批次發送）時，系統會自動寄出通知信。寄件帳號與應用程式密碼放在 deploy\sia-mail.env，部署時同步到 Vercel 加密環境變數。"
+        s={s} set={set} mail={mail} busy={busy} onSave={save} onTest={() => mailTest('branch')} />
+      <MailSection title="Email 通知（督導區登入核發碼）" prefix="region_" who="督導區" example="SZ001@blia.org.tw"
+        desc="在「督導區帳號管理」核發或重設督導區核發碼（含批次發送）時，系統會自動寄出通知信。寄件帳號與分會共用。"
+        s={s} set={set} mail={mail} busy={busy} onSave={save} onTest={() => mailTest('region')} />
     </div>
+  );
+}
+
+/** Email 通知設定區塊（分會、督導區各一組；設定鍵以 prefix 區分） */
+function MailSection({ title, desc, prefix, who, example, s, set, mail, busy, onSave, onTest }: {
+  title: string; desc: string; prefix: '' | 'region_'; who: string; example: string;
+  s: Record<string, string>; set: (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+  mail: { configured: boolean; sender: string }; busy: string; onSave: () => void; onTest: () => void;
+}) {
+  const k = (name: string) => `${prefix}${name}`;
+  const id = (name: string) => `${prefix || 'branch_'}${name}`;
+  return (
+    <section className="card p-5 sm:p-6">
+      <h2 className="mb-1 flex items-center gap-2 text-[19px]"><Mail className="h-5 w-5 text-forest" />{title}</h2>
+      <p className="mb-4 text-[15px] text-ink-mute">{desc}</p>
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-[15px]">
+        <span className="text-ink-soft">寄件帳號：</span>
+        {mail.configured
+          ? <span className="badge bg-sprout-50 text-sprout-700">已設定 {mail.sender}</span>
+          : <span className="badge bg-red-50 text-red-700">尚未設定（請在 deploy\sia-mail.env 填入並重新部署）</span>}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div><label className="label" htmlFor={id('mail-mode')}>寄送模式</label>
+          <select id={id('mail-mode')} className="input" value={s[k('mail_test_mode')] ?? 'true'} onChange={set(k('mail_test_mode'))}>
+            <option value="true">測試模式（一律寄到測試收件者，主旨加【測試】）</option>
+            <option value="false">正式模式（寄到各{who}信箱）</option>
+          </select></div>
+        <div><label className="label" htmlFor={id('mail-to')}>測試收件者</label>
+          <input id={id('mail-to')} type="email" className="input" value={s[k('mail_test_to')] ?? ''} onChange={set(k('mail_test_to'))} placeholder="name@example.com" /></div>
+        <div><label className="label" htmlFor={id('mail-from')}>寄件者名稱</label>
+          <input id={id('mail-from')} className="input" value={s[k('mail_from_name')] ?? ''} onChange={set(k('mail_from_name'))} maxLength={40} /></div>
+      </div>
+      {s[k('mail_test_mode')] === 'false' && <p className="mt-3 rounded-xl bg-gold-50 px-4 py-2.5 text-[15px] font-bold text-[#6B5314]">正式模式：核發碼會直接寄到{who}信箱（例如 {example}），請確認{who}信箱資料正確。</p>}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button className="btn-primary" onClick={onSave} disabled={!!busy}><Save className="h-5 w-5" />儲存設定</button>
+        <button className="btn-outline" onClick={onTest} disabled={!!busy || !mail.configured}><Mail className="h-5 w-5" />{busy === `mail-${prefix ? 'region' : 'branch'}` ? '寄送中…' : '寄送測試信'}</button>
+      </div>
+    </section>
   );
 }

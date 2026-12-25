@@ -19,7 +19,8 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="推播系統設定" desc="切換推播通道、設定 LINE 金鑰、Email 通知與系統選項，並查看參加者 LINE 綁定狀態與推播訊息預覽。" />
-      <SettingsPanel settings={{ mail_test_mode: 'true', mail_test_to: DEFAULT_MAIL_TEST_TO, mail_from_name: 'SIA 社會影響力評估', ...settings }} flex={flex} origin={requestOrigin()} lineStats={lineStats}
+      <SettingsPanel settings={{ mail_test_mode: 'true', mail_test_to: DEFAULT_MAIL_TEST_TO, mail_from_name: 'SIA 社會影響力評估',
+        region_mail_test_mode: 'true', region_mail_test_to: DEFAULT_MAIL_TEST_TO, region_mail_from_name: 'SIA 社會影響力評估', ...settings }} flex={flex} origin={requestOrigin()} lineStats={lineStats}
         mail={{ configured: mailConfigured(), sender: mailSender() }} />
     </>
   );

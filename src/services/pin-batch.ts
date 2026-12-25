@@ -1,10 +1,10 @@
 import { all, batch, one, run } from '@/adapters/db';
 import { shortId } from '@/lib/util';
 import { ensureDb } from './bootstrap';
-import { audit, getSettings } from './settings';
+import { audit } from './settings';
 import { resetBranchPin } from './branches';
 import { resetRegionPin } from './region-accounts';
-import { DEFAULT_MAIL_TEST_TO, sendBranchPinMail, sendRegionPinMail } from './mail-notify';
+import { mailSettingsFor, sendBranchPinMail, sendRegionPinMail } from './mail-notify';
 
 /** 批次種類：分會帳號或督導區帳號 */
 export type PinBatchKind = 'branch' | 'region';
@@ -43,9 +43,9 @@ export async function createPinBatch(branchIds: string[], opts: { resetEnabled: 
     : await all<{ id: string; code: string; name: string; area: string; region_name: string; temple: string; email: string; active: number; has_pin: number }>(
       `SELECT b.id, b.code, b.name, b.area, r.name AS region_name, b.temple, b.email, b.active, CASE WHEN b.pin_hash <> '' THEN 1 ELSE 0 END AS has_pin
        FROM sia_branches b JOIN sia_regions r ON r.id = b.region_id WHERE b.id IN (${ph}) ORDER BY b.code`, ids);
-  const s = await getSettings();
-  const test = (s.mail_test_mode ?? 'true') !== 'false';
-  const recipient = test ? (s.mail_test_to || DEFAULT_MAIL_TEST_TO) : '各分會信箱';
+  const mc = await mailSettingsFor(kind);
+  const test = mc.test;
+  const recipient = test ? mc.testTo : `各${who}信箱`;
   const batchId = shortId('PB', 10);
   const stmts: { sql: string; args: (string | number)[] }[] = [];
   let total = 0; const skipped: string[] = [];
