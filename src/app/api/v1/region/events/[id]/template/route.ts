@@ -1,5 +1,5 @@
 import { getRegionSession } from '@/lib/auth';
-import { buildGroupTemplate } from '@/services/group-excel';
+import { buildGroupTemplate, groupTemplateName } from '@/services/group-excel';
 import { groupFail, xlsxResponse } from '@/lib/group-api';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +8,6 @@ export const dynamic = 'force-dynamic';
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   try {
     const s = (await getRegionSession())!;
-    return xlsxResponse(await buildGroupTemplate(params.id, s.sub), '團報名單.xlsx');
+    return xlsxResponse(await buildGroupTemplate(params.id, s.sub), await groupTemplateName(s.sub));
   } catch (e) { return groupFail(e); }
 }

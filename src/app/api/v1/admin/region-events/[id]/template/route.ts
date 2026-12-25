@@ -1,4 +1,4 @@
-import { buildGroupTemplate } from '@/services/group-excel';
+import { buildGroupTemplate, groupTemplateName } from '@/services/group-excel';
 import { groupFail, xlsxResponse } from '@/lib/group-api';
 
 export const dynamic = 'force-dynamic';
@@ -7,6 +7,6 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request, { params }: { params: { id: string } }) {
   try {
     const region = new URL(req.url).searchParams.get('region') ?? undefined;
-    return xlsxResponse(await buildGroupTemplate(params.id, region), '團報名單.xlsx');
+    return xlsxResponse(await buildGroupTemplate(params.id, region), await groupTemplateName(region));
   } catch (e) { return groupFail(e); }
 }

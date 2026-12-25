@@ -1,6 +1,18 @@
 import { clean } from './branch-import';
+import { one } from '@/adapters/db';
+import { taipeiDate } from '@/lib/util';
 import { getRegionEventInfo, regionBranches } from './group-reg';
 import { DEFAULT_ROWS, GROUP_SHUTTLE, GROUP_TITLES, MAX_MEMBERS, NO_SHIRT, emptyMember, isBlankMember, type GroupMember } from '@/lib/group';
+
+/** 範例檔名：區協會_督導區代號_督導區名稱_團報名單_YYYYMMDD.xlsx（沒有督導區時為 團報名單_YYYYMMDD.xlsx） */
+export async function groupTemplateName(regionId?: string): Promise<string> {
+  const day = taipeiDate().replace(/-/g, '');
+  if (!regionId) return `團報名單_${day}.xlsx`;
+  const r = await one<{ area: string; code: string; name: string }>('SELECT area, code, name FROM sia_regions WHERE id = ?', [regionId]);
+  const safe = (v?: string) => String(v ?? '').trim().replace(/[\\/:*?"<>|\s]+/g, '');
+  const parts = [safe(r?.area), safe(r?.code), safe(r?.name)].filter(Boolean);
+  return `${[...parts, '團報名單', day].join('_')}.xlsx`;
+}
 
 /** 欄位同「團報名單.xlsx」 */
 export const GROUP_COLUMNS = ['序號', '分會代號', '分會名稱', '姓名', '年齡', '手機號碼', '佛光會職稱', '活動服尺寸', '是否需要接駁'] as const;
