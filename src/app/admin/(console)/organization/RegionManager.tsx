@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, RotateCcw, KeyRound, Power, X, Send, History } from 'lucide-react';
 import { api } from '@/lib/client';
 import type { RegionAccount as BranchAccount } from '@/services/region-accounts';
-import { cn, fmtDateTime, fmtNum } from '@/lib/util';
+import { cn, compareRegionName, fmtDateTime, fmtNum } from '@/lib/util';
 import { RegionImportPanel } from './RegionImportPanel';
 
 const PAGE_SIZES = [20, 50, 100] as const;
@@ -41,7 +41,9 @@ export function RegionManager({ branches }: { branches: BranchAccount[] }) {
     return branches.filter((b) => (login ? status(b) === login : (showInactive || b.active || touched.has(b.id))) &&
       (!f.area || b.area === f.area) &&
       (!code || b.code.toUpperCase().includes(code)) &&
-      (!name || b.name.includes(name)));
+      (!name || b.name.includes(name)))
+      // 依隸屬督委會名稱排序；國字編號依一、二、三…十
+      .sort((a, b) => compareRegionName(a.name, b.name) || a.code.localeCompare(b.code));
   }, [branches, f, login, showInactive, touched]);
   const anyFilter = Object.values(f).some(Boolean) || !!login || showInactive;
   const pages = Math.max(1, Math.ceil(filtered.length / size));
