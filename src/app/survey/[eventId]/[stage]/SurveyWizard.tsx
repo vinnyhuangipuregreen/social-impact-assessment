@@ -112,7 +112,8 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
       <div className="card p-8 text-center">
         <CheckCircle2 className="mx-auto h-16 w-16 text-sprout" />
         <h1 className="mt-4 text-[28px]">{done.already ? '您已完成這份問卷' : '感謝您的填寫！'}</h1>
-        <p className="mt-2 text-[18px] text-ink-soft">{form.event.name}｜{meta.label}{done.already ? '先前已送出，無須重複填寫' : '已完成'}</p>
+        <p className="mt-2 text-[18px] text-ink-soft">{form.event.name}</p>
+        <p className="text-[18px] text-ink-soft">{meta.label}{done.already ? '先前已送出，無須重複填寫' : '已完成'}</p>
         <p className="mt-1 text-ink-mute">識別手機：{done.masked}</p>
         {stage !== 'T3' && (
           <div className="mx-auto mt-6 max-w-md rounded-2xl bg-forest-50 p-5 text-left">
