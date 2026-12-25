@@ -36,6 +36,8 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
   const [fgsBranch, setFgsBranch] = useState('');
   // LINE 推播連結：自動帶入 T0 報名時的手機（遮罩）與參與身分；按「改用其他手機號碼」可取消
   const [invite, setInvite] = useState<Invite | null>(inviteProp ?? null);
+  // 在 LINE 連結中修改手機號碼／參與身分（送出後連同基線資料一起更新）
+  const [changing, setChanging] = useState(false);
   const [role, setRole] = useState<Role>(inviteProp?.role ?? 'general');
   const [roleLocked, setRoleLocked] = useState(!!(inviteProp?.role && inviteProp.hasBaseline));
   const [roleFrom, setRoleFrom] = useState<Stage | null>(inviteProp?.role ? inviteProp.roleFrom : null);
@@ -61,7 +63,7 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
   useEffect(() => { window.dispatchEvent(new Event('sia-step')); }, [step, done]);
 
   useEffect(() => {
-    if (isT0 || step !== 0 || invite) return;
+    if (isT0 || step !== 0 || invite) return; // LINE 連結帶入或修改中：不依輸入的號碼改身分
     const p = normalizePhone(phone);
     if (!p) {
       if (lookedUp.current) { lookedUp.current = ''; setRoleFrom(null); setRoleLocked(false); }
@@ -148,6 +150,15 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
   }
 
   async function identityNext() {
+    if (invite && changing) {
+      const p = normalizePhone(phone);
+      if (!p) return setErrors({ phone: '請輸入 09 開頭的 10 碼手機號碼' });
+      setErrors({});
+      if (invite.alreadySubmitted) return setDone({ token: invite.bindToken, masked: invite.masked, lineBound: invite.lineBound, already: true });
+      setNotice('');
+      setStep(listMode ? total + 1 : 1);
+      return;
+    }
     if (invite) {
       // 已由 LINE 連結帶入身分：已填寫過就直接顯示完成畫面
       if (invite.alreadySubmitted) return setDone({ token: invite.bindToken, masked: invite.masked, lineBound: invite.lineBound, already: true });
@@ -193,12 +204,13 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
     }
     setBusy(true);
     const r = await api<{ token: string; masked: string; lineBound: boolean }>(`/api/v1/survey/${eventId}/${stage}`, 'POST', {
-      phone: invite ? '' : phone, invite: invite?.token, name, role, is_fgs: isFgs, supervisor_area: area, fgs_branch: fgsBranch, consent, answers,
+      phone: invite && !changing ? '' : phone, invite: invite?.token, change_identity: !!(invite && changing), name, role, is_fgs: isFgs, supervisor_area: area, fgs_branch: fgsBranch, consent, answers,
     });
     setBusy(false);
     if (!r.ok) {
       // 連結過期：改回輸入手機號碼
-      if (r.error.code === 'INVITE_EXPIRED') { setInvite(null); setRoleLocked(false); setRoleFrom(null); setStep(0); }
+      if (r.error.code === 'INVITE_EXPIRED') { setInvite(null); setChanging(false); setRoleLocked(false); setRoleFrom(null); setStep(0); }
+      if (r.error.code === 'PHONE_IN_USE') setStep(0);
       if (r.error.fields) setErrors(r.error.fields);
       setNotice(r.error.message);
       return;
@@ -261,14 +273,14 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
           <h2 className="text-[24px]">{isT0 ? '報名資料' : '請確認您的身分'}</h2>
           <div>
             <label className="label" htmlFor="phone">手機號碼（唯一識別碼）*</label>
-            {invite ? (
+            {invite && !changing ? (
               <>
                 <div id="phone" className="input flex items-center justify-between gap-3 bg-forest-50 text-[20px] tracking-wider">
                   <span className="font-bold text-forest">{invite.masked}</span>
                   <span className="whitespace-nowrap text-[14px] tracking-normal text-forest">✓ 已由 LINE 帶入</span>
                 </div>
                 <p className="hint">這是您報名基線問卷時的手機號碼。
-                  <button type="button" className="ml-1 font-bold text-forest underline" onClick={() => { setInvite(null); setRoleLocked(false); setRoleFrom(null); setRole('general'); }}>不是本人？改用其他手機號碼</button>
+                  <button type="button" className="ml-1 font-bold text-forest underline" onClick={() => { setChanging(true); setRoleLocked(false); setRoleFrom(null); setPhone(''); }}>手機號碼或身分有變更？點此修改</button>
                 </p>
               </>
             ) : (
@@ -277,6 +289,15 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
                   value={phone} onChange={(e) => { setPhone(e.target.value); setErrors((x) => ({ ...x, phone: '' })); }} />
                 {checking && <p className="hint">正在查詢此號碼先前的填寫紀錄…</p>}
                 {normalizePhone(phone) && <p className="hint">將以 {maskPhone(phone)} 顯示</p>}
+                {invite && changing && (
+                  <div className="mt-2 rounded-xl bg-gold-50 px-4 py-3 text-[15px] text-ink-soft">
+                    原本的手機號碼是 <b>{invite.masked}</b>。送出問卷後，基線問卷的手機號碼與參與身分會一起更新，之後的追蹤推播與問卷都依新資料帶入。
+                    <button type="button" className="ml-1 font-bold text-forest underline" onClick={() => {
+                      setChanging(false); setPhone(''); setErrors({});
+                      setRole(invite.role ?? 'general'); setRoleLocked(!!(invite.role && invite.hasBaseline)); setRoleFrom(invite.role ? invite.roleFrom : null);
+                    }}>取消修改</button>
+                  </div>
+                )}
               </>
             )}
             {errors.phone && <p className="err">{errors.phone}</p>}

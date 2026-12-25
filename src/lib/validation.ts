@@ -74,6 +74,8 @@ export const submitZ = z.object({
   phone: z.string().max(20).optional().default(''),
   /** LINE 推播連結帶入的邀請憑證（有它就不必輸入手機號碼） */
   invite: z.string().max(600).optional(),
+  /** 搭配 invite：參加者在 LINE 連結中修改了手機號碼或參與身分，連同基線（T0）資料一起更新 */
+  change_identity: z.boolean().optional(),
   name: z.string().trim().max(30).optional().default(''),
   role: z.enum(['general', 'cadre']),
   is_fgs: z.boolean().default(false),

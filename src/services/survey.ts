@@ -83,7 +83,7 @@ async function lookupKnown(eventId: string, stage: Stage, p: { id: string; is_fg
 }
 
 export interface SubmitInput {
-  phone: string; invite?: string; name: string; role: Role; is_fgs: boolean; supervisor_area: string; fgs_branch: string; answers: Answers;
+  phone: string; invite?: string; changeIdentity?: boolean; name: string; role: Role; is_fgs: boolean; supervisor_area: string; fgs_branch: string; answers: Answers;
 }
 
 export async function submitSurvey(eventId: string, stage: Stage, input: SubmitInput) {
@@ -96,21 +96,32 @@ export async function submitSurvey(eventId: string, stage: Stage, input: SubmitI
   if (st.state === 'closed') throw new SurveyError('CLOSED', '此問卷已截止，感謝您的關心', 410);
 
   // LINE 推播連結帶入的邀請憑證：直接以憑證辨識參加者（T1～T3）
-  const inv = !input.phone && input.invite && stage !== 'T0' ? await verifyInvite(eventId, stage, input.invite) : null;
-  if (!input.phone && input.invite && !inv) throw new SurveyError('INVITE_EXPIRED', '連結已過期，請輸入手機號碼後再送出', 400, { phone: '請輸入 09 開頭的 10 碼手機號碼' });
-  const phone = inv ? '' : normalizePhone(input.phone);
-  if (!inv && !phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確', 400, { phone: '請輸入 09 開頭的 10 碼手機號碼' });
+  const change = !!input.changeIdentity && !!input.invite && stage !== 'T0';
+  const inv = input.invite && stage !== 'T0' && (!input.phone || change) ? await verifyInvite(eventId, stage, input.invite) : null;
+  if (input.invite && !inv && (!input.phone || change)) throw new SurveyError('INVITE_EXPIRED', '連結已過期，請輸入手機號碼後再送出', 400, { phone: '請輸入 09 開頭的 10 碼手機號碼' });
+  const phone = inv && !change ? '' : normalizePhone(input.phone);
+  if ((!inv || change) && !phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確', 400, { phone: '請輸入 09 開頭的 10 碼手機號碼' });
   const schema = (await getEventSchema(eventId))!;
   const hash = phone ? hashPhone(phone) : '';
 
   let p = inv
-    ? await one<{ id: string; line_user_id: string | null; phone_masked: string }>('SELECT id, line_user_id, phone_masked FROM sia_participants WHERE id = ?', [inv.participantId])
-    : await one<{ id: string; line_user_id: string | null; phone_masked: string }>('SELECT id, line_user_id, phone_masked FROM sia_participants WHERE phone_hash = ?', [hash]);
+    ? await one<{ id: string; line_user_id: string | null; phone_masked: string; phone_hash?: string }>('SELECT id, line_user_id, phone_masked, phone_hash FROM sia_participants WHERE id = ?', [inv.participantId])
+    : await one<{ id: string; line_user_id: string | null; phone_masked: string; phone_hash?: string }>('SELECT id, line_user_id, phone_masked FROM sia_participants WHERE phone_hash = ?', [hash]);
   if (inv && !p) throw new SurveyError('INVITE_EXPIRED', '找不到您的報名資料，請輸入手機號碼後再送出', 400, { phone: '請輸入手機號碼' });
+  // 修改手機號碼：新號碼不可已屬於其他參加者
+  const phoneChanged = !!(inv && change && p && p.phone_hash !== hash);
+  if (phoneChanged) {
+    const other = await one<{ id: string }>('SELECT id FROM sia_participants WHERE phone_hash = ? AND id <> ?', [hash, p!.id]);
+    if (other) throw new SurveyError('PHONE_IN_USE', '這支手機號碼已有其他參加者使用，無法變更', 409, { phone: '這支手機號碼已有其他參加者使用，請確認後再輸入' });
+  }
   const masked = phone ? maskPhone(phone) : (p?.phone_masked ?? '');
-  // 後續階段沿用 T0 的身分（一般／幹部），確保題組一致
+  // 後續階段沿用 T0 的身分（一般／幹部），確保題組一致；在 LINE 連結中修改身分時改用新身分
   let role = input.role;
-  if (p && stage !== 'T0') {
+  let roleChangedFrom: Role | null = null;
+  if (p && stage !== 'T0' && inv && change) {
+    const base = await one<{ role: Role }>(`SELECT role FROM sia_responses WHERE event_id=? AND participant_id=? AND stage='T0'`, [eventId, p.id]);
+    if (base && base.role !== role) roleChangedFrom = base.role;
+  } else if (p && stage !== 'T0') {
     const base = await one<{ role: Role }>(`SELECT role FROM sia_responses WHERE event_id=? AND participant_id=? AND stage='T0'`, [eventId, p.id]);
     if (base) role = base.role;
   }
@@ -133,6 +144,14 @@ export async function submitSurvey(eventId: string, stage: Stage, input: SubmitI
 
   const exists = await one<{ id: string }>('SELECT id FROM sia_responses WHERE event_id=? AND participant_id=? AND stage=?', [eventId, p.id, stage]);
   if (exists) throw new SurveyError('DUPLICATE', '您已完成此階段問卷，感謝您！', 409);
+
+  // 參加者修改了手機號碼／參與身分：更新參加者資料與本活動的基線（T0）身分，之後的推播與 T2、T3 都依新資料帶入
+  if (inv && change && (phoneChanged || roleChangedFrom)) {
+    if (phoneChanged) await run('UPDATE sia_participants SET phone_hash = ?, phone_masked = ? WHERE id = ?', [hash, masked, p.id]);
+    if (roleChangedFrom) await run(`UPDATE sia_responses SET role = ? WHERE event_id = ? AND participant_id = ? AND stage = 'T0'`, [role, eventId, p.id]);
+    await audit('participant', 'participant.identity_change', p.id,
+      [phoneChanged ? `手機 ${p.phone_masked} → ${masked}` : '', roleChangedFrom ? `基線身分 ${roleChangedFrom === 'cadre' ? '佛光山幹部' : '一般參加者'} → ${role === 'cadre' ? '佛光山幹部' : '一般參加者'}（${eventId}）` : ''].filter(Boolean).join('；') + `（${stage} 填寫時變更）`);
+  }
 
   const dims = computeDimScores(schema, stage, role, answers);
   await run(`INSERT INTO sia_responses (id, event_id, participant_id, stage, role, answers_json, dim_scores_json) VALUES (?,?,?,?,?,?,?)`,
