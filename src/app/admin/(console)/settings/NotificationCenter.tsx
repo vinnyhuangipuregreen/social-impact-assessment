@@ -7,6 +7,8 @@ import { STAGE_META, type NotificationRow } from '@/lib/types';
 import { cn, fmtDateTime } from '@/lib/util';
 import { ParticipantCell, participantLine } from '@/components/admin/ParticipantCell';
 import { ResetLineButton } from '@/components/admin/ResetLineButton';
+import { CopyButton } from '@/components/ClientBits';
+import { rebindNoticeText } from '@/lib/rebind';
 
 type Tab = 'due' | 'upcoming' | 'log';
 interface Stats { due: number; upcoming: number; sent: number; failed: number; skipped: number }
@@ -22,6 +24,12 @@ const CHANNEL: Record<string, string> = { line: 'LINE', sms: '簡訊', mock: '�
 const SCOPE: Record<Tab, string> = { due: 'due', upcoming: 'upcoming', log: 'all' };
 
 const who = (n: NotificationRow) => participantLine({ name: n.participant_name, is_fgs: n.is_fgs, fgs_branch: n.fgs_branch, supervisor_area: n.supervisor_area });
+
+/** 重新綁定 LINE 的通知文字（含活動名稱、問卷連結、步驟），供分會幹部轉給參加者 */
+function rebindText(n: NotificationRow): string {
+  const origin = typeof window === 'undefined' ? '' : window.location.origin;
+  return rebindNoticeText({ eventName: n.event_name ?? '', url: `${origin}/survey/${n.event_id}/${n.rebind_stage}`, opensOn: n.rebind_opens_on });
+}
 
 /** 日期與時間分兩行，讓表格不需要橫向捲動 */
 function DateTime({ iso }: { iso: string | null | undefined }) {
@@ -178,6 +186,8 @@ export function NotificationCenter({ stats: initialStats, due, upcoming, recent,
                 <td>
                   <span className={cn('badge whitespace-nowrap', STATUS[n.status]?.[1])}>{STATUS[n.status]?.[0] ?? n.status}</span>
                   {n.error && (n.status === 'failed' || n.status === 'skipped') && <div className={cn('max-w-[240px] text-[13px]', n.status === 'failed' ? 'text-red-700' : 'text-ink-mute')}>{n.error}</div>}
+                  {!n.line_bound && !!n.rebind_stage && n.error && n.error.includes('LINE') && n.status !== 'sent' && (
+                    <div className="mt-1"><CopyButton text={rebindText(n)} label="複製通知文字" /></div>)}
                 </td>
                 <td className="text-right">
                   <button className="btn-outline btn-sm whitespace-nowrap" onClick={() => setConfirm(n)} disabled={!!busy || !!n.stage_locked}>

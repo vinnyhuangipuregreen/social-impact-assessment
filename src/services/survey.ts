@@ -1,7 +1,7 @@
 import { one, run } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
 import { canonicalEventId, getEvent, getEventSchema } from './events';
-import { scheduleFollowups, markAnswered } from './notifications';
+import { scheduleFollowups, markAnswered, requeueAfterBind } from './notifications';
 import { audit, getSettings } from './settings';
 import { BIND_PREFIX, isValidLineUserId, lineOaMessageUrl } from '@/lib/line';
 import { hashPhone } from '@/lib/security';
@@ -135,7 +135,7 @@ export async function startLineBinding(token: string): Promise<
   }
   const lineId = `Umock${shortId('', 12).toLowerCase()}`;
   await run('UPDATE sia_participants SET line_user_id = COALESCE(line_user_id, ?) WHERE id = ?', [lineId, s.sub]);
-  await run(`UPDATE sia_notifications SET channel='line' WHERE participant_id=? AND status='pending'`, [s.sub]);
+  await requeueAfterBind(s.sub); // 重排並補發先前因未綁定而略過的推播
   return { mode: 'mock' };
 }
 
@@ -146,12 +146,10 @@ export async function completeLineBinding(code: string, lineUserId: string): Pro
   if (!b || b.used_at) return 'invalid';
   if (Number(b.expired) === 1) return 'expired';
   await run('UPDATE sia_participants SET line_user_id = ? WHERE id = ?', [lineUserId, b.participant_id]);
-  // 因未綁定 LINE 而略過或失敗的推播重新排入待發送；其餘待發送改走 LINE
-  await run(`UPDATE sia_notifications SET status = 'pending', error = NULL, sent_at = NULL
-             WHERE participant_id = ? AND ((status = 'skipped' AND error LIKE '%LINE%') OR (status = 'failed' AND error LIKE '%LINE API 400%'))`, [b.participant_id]);
-  await run(`UPDATE sia_notifications SET channel = 'line' WHERE participant_id = ? AND status = 'pending'`, [b.participant_id]);
   await run(`UPDATE sia_line_bindings SET used_at = datetime('now') WHERE code = ?`, [code.toUpperCase()]);
-  await audit('line', 'line.bind', b.participant_id, '已透過官方帳號完成綁定');
+  // 因未綁定 LINE 而略過或失敗的推播重新排入待發送，並立即補發已到期、開放中的問卷通知
+  const r = await requeueAfterBind(b.participant_id);
+  await audit('line', 'line.bind', b.participant_id, `已透過官方帳號完成綁定${r && r.sent ? `，自動補發 ${r.sent} 則推播` : ''}`);
   return 'ok';
 }
 

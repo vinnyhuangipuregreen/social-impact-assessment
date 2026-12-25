@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, Download, ExternalLink, Lock, Printer } from 'lucide-react';
+import { ArrowLeft, Download, ExternalLink, Lock, MessageCircle, Printer } from 'lucide-react';
 import { getBranchSession, requestOrigin } from '@/lib/auth';
 import { getEvent } from '@/services/events';
 import { Card, LockBadge, Notice, PageHeader, PhaseBadge, Progress } from '@/components/ui';
 import { CopyButton } from '@/components/ClientBits';
 import { STAGES, STAGE_META } from '@/lib/types';
 import { fmtDate, fmtMoney } from '@/lib/util';
+import { listRebindNeeded, rebindTarget } from '@/services/notifications';
+import { rebindNoticeText } from '@/lib/rebind';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +18,9 @@ export default async function BranchEventPage({ params, searchParams }: { params
   if (e && e.id !== params.id) redirect(`/branch/events/${e.id}`);
   if (!e || !s || e.branch_id !== s.sub) notFound();
   const origin = requestOrigin();
+  const rebind = await listRebindNeeded(e.id);
+  const rt = rebindTarget(e.stages);
+  const rebindText = rt.stage ? rebindNoticeText({ eventName: e.name, url: `${origin}/survey/${e.id}/${rt.stage}`, opensOn: rt.opensOn }) : '';
   return (
     <div className="container-page py-10">
       <Link href="/branch" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到籌備專區</Link>
@@ -23,6 +28,29 @@ export default async function BranchEventPage({ params, searchParams }: { params
         desc={<span className="inline-flex flex-wrap items-center gap-2"><PhaseBadge phase={e.phase} />{e.branch_code} {e.branch_name}（{e.region_name}）· {e.type} · {fmtDate(e.event_date)} · {[e.city, e.district].filter(Boolean).join(' ') || e.location || '地點未填'} · 預估 {e.expected_count} 人 · 投入 {fmtMoney(e.budget)}</span>}
         action={<Link href={`/branch/events/${e.id}/poster`} className="btn-gold"><Printer className="h-5 w-5" />列印 T1 現場海報</Link>} />
       {searchParams.created && <div className="mb-6"><Notice tone="ok">🎉 活動申請成功！4 份問卷連結已產生，請將 T0 報名表連結分享給報名者。</Notice></div>}
+      {rebind.length > 0 && rebindText && (
+        <div className="mb-6">
+          <Card title={<span className="flex items-center gap-2"><MessageCircle className="h-5 w-5 text-gold-700" />需要重新綁定 LINE 的參加者（{rebind.length}）</span>}
+            subtitle="這些參加者目前沒有綁定 LINE，系統的問卷提醒送不到。請聯絡本人，把通知文字轉給他；完成綁定後系統會自動補發。"
+            action={<CopyButton text={rebindText} label="複製通知文字" />}>
+            <div className="overflow-x-auto">
+              <table className="table-base">
+                <thead><tr><th>手機</th><th>姓名</th><th>狀態</th><th>待收提醒</th></tr></thead>
+                <tbody>
+                  {rebind.map((r) => (
+                    <tr key={r.participant_id}>
+                      <td className="whitespace-nowrap font-mono font-bold">{r.phone_masked}</td>
+                      <td className="whitespace-nowrap">{r.name || '—'}</td>
+                      <td className="whitespace-nowrap"><span className={r.was_reset ? 'badge bg-gold-50 text-gold-700' : 'badge bg-gray-100 text-ink-mute'}>{r.was_reset ? '已解除綁定' : '尚未綁定'}</span></td>
+                      <td className="whitespace-nowrap">{r.stages}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+      )}
       {e.description && (
         <div className="mb-6"><Card title="活動內容"><p className="whitespace-pre-line leading-relaxed text-ink-soft">{e.description}</p></Card></div>
       )}

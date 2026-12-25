@@ -112,4 +112,6 @@ export interface NotificationRow {
   line_bound?: number;
   /** 此階段問卷是否仍未開放（未開放時不可發送） */
   stage_locked?: number; opens_on?: string | null;
+  /** 重新綁定通知用：此活動目前可開啟的問卷階段（都未開放時為下一個開放的階段與日期） */
+  rebind_stage?: Stage | null; rebind_opens_on?: string | null;
 }

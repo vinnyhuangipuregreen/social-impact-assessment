@@ -35,16 +35,28 @@ export async function markAnswered(eventId: string, participantId: string, stage
 }
 
 /** 查詢各筆推播的問卷是否仍未開放（依活動套用的問卷週期與時間鎖） */
+type LockInfo = { locked: boolean; closed: boolean; opensOn: string | null; rebindStage: Stage | null; rebindOpensOn: string | null };
 async function stageLocks(rows: { event_id: string; stage: Stage }[]) {
-  const map = new Map<string, { locked: boolean; opensOn: string | null }>();
+  const map = new Map<string, LockInfo>();
   for (const id of [...new Set(rows.map((r) => r.event_id))]) {
     const ev = await getEvent(id);
+    const rb = ev ? rebindTarget(ev.stages) : { stage: null, opensOn: null };
     for (const s of ['T0', 'T1', 'T2', 'T3'] as Stage[]) {
       const st = ev?.stages[s];
-      map.set(`${id}|${s}`, { locked: st?.state === 'locked', opensOn: st?.opensOn ?? null });
+      map.set(`${id}|${s}`, { locked: st?.state === 'locked', closed: st?.state === 'closed', opensOn: st?.opensOn ?? null, rebindStage: rb.stage, rebindOpensOn: rb.opensOn });
     }
   }
-  return (r: { event_id: string; stage: Stage }) => map.get(`${r.event_id}|${r.stage}`) ?? { locked: false, opensOn: null };
+  return (r: { event_id: string; stage: Stage }) => map.get(`${r.event_id}|${r.stage}`) ?? { locked: false, closed: false, opensOn: null, rebindStage: null, rebindOpensOn: null };
+}
+
+/** 重新綁定要開啟哪一份問卷：優先目前開放中的 T1～T3（再來 T0）；都未開放時用下一個即將開放的階段 */
+export function rebindTarget(stages: Record<Stage, { state: string; opensOn: string | null }>): { stage: Stage | null; opensOn: string | null } {
+  const order: Stage[] = ['T1', 'T2', 'T3', 'T0'];
+  const open = order.find((s) => stages[s]?.state === 'open');
+  if (open) return { stage: open, opensOn: null };
+  const next = (['T1', 'T2', 'T3'] as Stage[]).find((s) => stages[s]?.state === 'locked');
+  if (next) return { stage: next, opensOn: stages[next].opensOn };
+  return { stage: null, opensOn: null }; // 問卷都已截止，不需要重新綁定
 }
 
 export interface NotifyQuery { status?: string; scope?: 'due' | 'upcoming' | 'all'; limit?: number; eventId?: string; q?: string }
@@ -79,7 +91,7 @@ export async function listNotifications(q: NotifyQuery = {}): Promise<Notificati
       return rows.map((r) => {
         const l = lock(r);
         return { ...r, send_count: Number(r.send_count ?? 0), line_bound: Number(r.line_bound ?? 0), participant_name: r.participant_name ? maskName(r.participant_name) : '',
-          stage_locked: l.locked ? 1 : 0, opens_on: l.opensOn };
+          stage_locked: l.locked ? 1 : 0, opens_on: l.opensOn, rebind_stage: l.rebindStage, rebind_opens_on: l.rebindOpensOn };
       });
     });
 }
@@ -117,7 +129,9 @@ export function buildMessage(n: { event_id: string; event_name?: string; partici
 }
 
 /** 發送到期推播（排程器、Vercel Cron、後台「立即模擬發送」共用） */
-export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?: string } = {}) {
+const CLOSED_MSG = '問卷已截止，未發送';
+
+export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?: string; participantId?: string } = {}) {
   await ensureDb();
   await getLifecycle(); // 推播文案使用後台設定的階段名稱
   const { driver: driverName, cfg } = await notifyConfig();
@@ -126,6 +140,7 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
   const args: InValue[] = [];
   let where = "n.status = 'pending' AND n.scheduled_at <= ?";
   args.push(now);
+  if (opts.participantId) { where += ' AND n.participant_id = ?'; args.push(opts.participantId); }
   if (opts.ids?.length) {
     // 指定發送（單筆或勾選）：任何狀態都可再次發送，發送次數會累加
     where = `n.id IN (${opts.ids.map(() => '?').join(',')})`;
@@ -143,6 +158,11 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
   for (const n of rows) {
     // 問卷尚未開放：不發送、維持「待發送」，等開放當天由排程自動發送
     if (lock(n).locked) { notOpen++; continue; }
+    // 問卷已截止：不再發送「已開放」通知，標記為略過
+    if (lock(n).closed) {
+      await run(`UPDATE sia_notifications SET status = 'skipped', error = ? WHERE id = ?`, [CLOSED_MSG, n.id]);
+      skipped++; reasons.set(CLOSED_MSG, (reasons.get(CLOSED_MSG) ?? 0) + 1); continue;
+    }
     const msg = buildMessage(n, n.line_user_id);
     const res = await driver.send(msg, cfg);
     const status = res.ok ? 'sent' : res.skip ? 'skipped' : 'failed';
@@ -172,4 +192,47 @@ export async function lineBindingStats() {
   const valid = rows.filter((r) => isValidLineUserId(r.line_user_id)).length;
   const invalid = rows.filter((r) => r.line_user_id && !isValidLineUserId(r.line_user_id)).length;
   return { total: rows.length, valid, invalid, none: rows.length - valid - invalid };
+}
+
+/**
+ * 參加者（重新）綁定 LINE 後：因未綁定被略過／失敗的推播重新排入待發送（已填答的階段不重排），
+ * 並立即補發已到期、問卷開放中的推播，管理員不用再手動按「重新發送」。
+ */
+export async function requeueAfterBind(participantId: string) {
+  const answered = `EXISTS (SELECT 1 FROM sia_responses r WHERE r.event_id = sia_notifications.event_id AND r.participant_id = sia_notifications.participant_id AND r.stage = sia_notifications.stage)`;
+  const unbound = `((status = 'skipped' AND error LIKE '%LINE%') OR (status = 'failed' AND error LIKE '%LINE API 400%'))`;
+  await run(`UPDATE sia_notifications SET status = 'skipped', error = '已填答' WHERE participant_id = ? AND ${unbound} AND ${answered}`, [participantId]);
+  await run(`UPDATE sia_notifications SET status = 'pending', error = NULL WHERE participant_id = ? AND ${unbound}`, [participantId]);
+  await run(`UPDATE sia_notifications SET channel = 'line' WHERE participant_id = ? AND status = 'pending'`, [participantId]);
+  try {
+    const r = await dispatchDue({ participantId, actor: 'line' });
+    return r;
+  } catch (e) {
+    await audit('line', 'notify.resend_after_bind', participantId, `補發失敗：${(e as Error).message}`);
+    return null;
+  }
+}
+
+export interface RebindRow { participant_id: string; phone_masked: string; name: string; was_reset: number; stages: string }
+
+/** 分會籌備專區：此活動中尚未綁定（或已被解除綁定）LINE、仍有問卷提醒要收的參加者 */
+export async function listRebindNeeded(eventId: string): Promise<RebindRow[]> {
+  await ensureDb();
+  const s = await getSettings();
+  const rows = await all<{ participant_id: string; phone_masked: string; name: string; line_user_id: string | null; was_reset: number; stages: string }>(
+    `SELECT p.id AS participant_id, p.phone_masked, p.name, p.line_user_id,
+            CASE WHEN EXISTS (SELECT 1 FROM sia_audit_logs a WHERE a.action = 'line.reset' AND a.target = p.id) THEN 1 ELSE 0 END AS was_reset,
+            GROUP_CONCAT(n.stage, '、') AS stages
+     FROM sia_notifications n JOIN sia_participants p ON p.id = n.participant_id
+     WHERE n.event_id = ? AND (n.status = 'pending' OR (n.status = 'skipped' AND n.error LIKE '%LINE%') OR (n.status = 'failed' AND n.error LIKE '%LINE API 400%'))
+     GROUP BY p.id ORDER BY p.phone_masked`, [eventId]);
+  const isLine = (s.notify_driver || 'mock') === 'line';
+  // 只列出還收得到的提醒：已截止的階段不算（聯絡了也填不到）
+  const ev = await getEvent(eventId);
+  const alive = (st: string) => !!ev && ev.stages[st as Stage]?.state !== 'closed';
+  return rows
+    .filter((r) => (isLine ? !isValidLineUserId(r.line_user_id) : !r.line_user_id))
+    .map((r) => ({ participant_id: r.participant_id, phone_masked: r.phone_masked, name: r.name ? maskName(r.name) : '', was_reset: Number(r.was_reset),
+      stages: [...new Set((r.stages ?? '').split('、'))].filter(alive).sort().join('、') }))
+    .filter((r) => r.stages);
 }
