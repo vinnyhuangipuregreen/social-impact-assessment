@@ -49,6 +49,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 16) await upgradeToV16();
   if (ver < 17) await upgradeToV17();
   if (ver < 18) await upgradeToV18();
+  if (ver < 19) await upgradeToV19();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -428,4 +429,34 @@ export async function upgradeToV18(): Promise<void> {
     if (!codes.has(r.code)) await db.execute({ sql: `UPDATE sia_regions SET active = 0, deactivated_at = COALESCE(deactivated_at, datetime('now')), deactivated_reason = 'import' WHERE id = ? AND active = 1`, args: [r.id] });
   }
   await db.execute({ sql: `INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES ('system','migrate.v18','sia_regions',?)`, args: [`督導區帳號_20261224：${list.length} 個督導區帶入區協會名稱與督導區信箱`] });
+}
+
+/**
+ * v19：督導區活動與團報。sia_events 加上活動範圍（branch＝分會活動、region＝督導區活動）；
+ * 督導區活動的團報設定（團報期間、狀態、接駁地點、團報須知、活動服尺寸與參考圖）、各督導區的團報主檔與名單。
+ */
+export async function upgradeToV19(): Promise<void> {
+  const db = getDb();
+  const ecols = new Set((await db.execute('PRAGMA table_info(sia_events)')).rows.map((r) => String((r as unknown as { name: string }).name)));
+  if (!ecols.has('scope')) await db.execute("ALTER TABLE sia_events ADD COLUMN scope TEXT NOT NULL DEFAULT 'branch'");
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_region_event_info (
+    event_id TEXT PRIMARY KEY, group_start TEXT NOT NULL DEFAULT '', group_end TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1,
+    shuttle TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', sizes_json TEXT NOT NULL DEFAULT '[]',
+    size_image TEXT NOT NULL DEFAULT '', size_image_type TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_group_regs (
+    id TEXT PRIMARY KEY, event_id TEXT NOT NULL, region_id TEXT NOT NULL,
+    leader_name TEXT NOT NULL DEFAULT '', leader_email TEXT NOT NULL DEFAULT '', leader_phone TEXT NOT NULL DEFAULT '',
+    temple TEXT NOT NULL DEFAULT '', temple_city TEXT NOT NULL DEFAULT '', temple_district TEXT NOT NULL DEFAULT '', temple_address TEXT NOT NULL DEFAULT '',
+    created_by TEXT NOT NULL DEFAULT 'region', updated_by TEXT NOT NULL DEFAULT 'region',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (event_id, region_id))`);
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_group_members (
+    id TEXT PRIMARY KEY, reg_id TEXT NOT NULL, seq INTEGER NOT NULL DEFAULT 0, branch_id TEXT NOT NULL DEFAULT '',
+    branch_code TEXT NOT NULL DEFAULT '', branch_name TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', age INTEGER,
+    phone TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', shirt_size TEXT NOT NULL DEFAULT '', shuttle TEXT NOT NULL DEFAULT '')`);
+  await db.execute('CREATE INDEX IF NOT EXISTS idx_sia_group_regs_event ON sia_group_regs(event_id)');
+  // 督導區活動的主辦單位占位：永久停用的總會督導區與分會（不會出現在清單、不可登入）
+  await db.execute({ sql: `INSERT OR IGNORE INTO sia_regions (id, code, name, active, deactivated_reason) VALUES (?, ?, '總會（督導區活動）', 0, 'system')`, args: ['RG-HQ-HOST', 'HQ-HOST'] });
+  await db.execute({ sql: `INSERT OR IGNORE INTO sia_branches (id, code, name, region_id, active, deactivated_reason) VALUES (?, ?, '督導區活動（總會主辦）', ?, 0, 'system')`, args: ['BR-HQ-HOST', 'HQ-HOST', 'RG-HQ-HOST'] });
+  await db.execute('CREATE INDEX IF NOT EXISTS idx_sia_group_members_reg ON sia_group_members(reg_id)');
 }

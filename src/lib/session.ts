@@ -3,12 +3,15 @@
 export type SessionPayload =
   | { kind: 'admin'; sub: 'admin'; exp: number }
   | { kind: 'branch'; sub: string; code: string; name: string; exp: number }
+  /** 督導區團報專區：以督導區代號＋核發碼登入 */
+  | { kind: 'region'; sub: string; code: string; name: string; exp: number }
   | { kind: 'participant'; sub: string; exp: number }
   /** LINE 推播連結內的邀請憑證：帶入此參加者的手機（遮罩）與身分 */
   | { kind: 'invite'; sub: string; ev: string; stage: string; exp: number };
 
 export const ADMIN_COOKIE = 'sia_admin';
 export const BRANCH_COOKIE = 'sia_branch';
+export const REGION_COOKIE = 'sia_region';
 
 const enc = new TextEncoder();
 

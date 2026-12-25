@@ -14,6 +14,7 @@ export default async function ViewEvent({ params, searchParams }: { params: { id
   const e = await getEvent(params.id);
   if (!e) notFound();
   if (e.id !== params.id) redirect(`/admin/events/${e.id}`);
+  if (e.scope === 'region') redirect(`/admin/region-events/${e.id}`); // 督導區活動有自己的管理頁
   const responses = STAGES.reduce((a, s) => a + e.counts[s], 0);
   const info: [string, string][] = [
     ['活動代碼', e.legacy_id ? `${e.id}（舊代碼 ${e.legacy_id}，仍可使用）` : e.id], ['督導區', e.region_name ?? ''], ['主辦分會', `${e.branch_code} ${e.branch_name}`], ['活動類型', e.type],

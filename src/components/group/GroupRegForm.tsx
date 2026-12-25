@@ -1,0 +1,200 @@
+'use client';
+import { useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { AlertTriangle, ArrowLeft, Bus, Download, FileSpreadsheet, Image as ImageIcon, Plus, Save, Shirt, Trash2, Upload, Users } from 'lucide-react';
+import { api } from '@/lib/client';
+import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
+import { cn, fmtDateTime } from '@/lib/util';
+import { DEFAULT_ROWS, GROUP_SHUTTLE, GROUP_TITLES, emptyMember, isBlankMember, sizeOptions, type GroupMember, type GroupRegInput } from '@/lib/group';
+
+export interface GroupFormProps {
+  eventId: string; eventName: string;
+  region: { id: string; code: string; name: string; area: string };
+  branches: { id: string; code: string; name: string }[];
+  info: { shuttle: string; notes: string; sizes: string[]; has_image: boolean; group_start: string; group_end: string };
+  initial: (Omit<GroupRegInput, 'members'> & { members: GroupMember[]; updated_at?: string; updated_by?: string }) | null;
+  /** region：督導區團報專區；admin：後台代為新增／修改 */
+  mode: 'region' | 'admin';
+  readOnly?: boolean;
+  saveUrl: string; templateUrl: string; parseUrl: string; backHref: string; doneHref: string;
+}
+
+const pad = (list: GroupMember[], n = DEFAULT_ROWS) => [...list, ...Array.from({ length: Math.max(0, n - list.length) }, emptyMember)];
+
+export function GroupRegForm(p: GroupFormProps) {
+  const router = useRouter();
+  const file = useRef<HTMLInputElement>(null);
+  const [h, setH] = useState({
+    leader_name: p.initial?.leader_name ?? '', leader_email: p.initial?.leader_email ?? '', leader_phone: p.initial?.leader_phone ?? '',
+    temple: p.initial?.temple ?? '', temple_city: p.initial?.temple_city ?? '', temple_district: p.initial?.temple_district ?? '', temple_address: p.initial?.temple_address ?? '',
+  });
+  const [rows, setRows] = useState<GroupMember[]>(() => pad(p.initial?.members ?? []));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [details, setDetails] = useState<string[]>([]);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState('');
+  const ro = !!p.readOnly;
+  const sizes = sizeOptions(p.info.sizes);
+  const filled = rows.filter((m) => !isBlankMember(m)).length;
+  const shuttle = rows.filter((m) => !isBlankMember(m) && m.shuttle === '需要').length;
+  const setHead = (k: keyof typeof h) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setH({ ...h, [k]: e.target.value }); setErrors((x) => ({ ...x, [k]: '' })); };
+  const setRow = (i: number, patch: Partial<GroupMember>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const pickBranch = (i: number, id: string) => { const b = p.branches.find((x) => x.id === id); setRow(i, { branch_id: id, branch_code: b?.code ?? '', branch_name: b?.name ?? '' }); };
+
+  async function upload(f: File) {
+    if (filled > 0 && !confirm(`上傳後會以檔案內容取代目前的 ${filled} 位名單，確定嗎？`)) { if (file.current) file.current.value = ''; return; }
+    setBusy('upload'); setMsg(null); setDetails([]);
+    const fd = new FormData(); fd.append('file', f); fd.append('region', p.region.id);
+    let j: { ok: boolean; data?: { members: GroupMember[]; warnings: string[] }; error?: { message: string; details?: string[] } } | null = null;
+    try { j = await (await fetch(p.parseUrl, { method: 'POST', body: fd, cache: 'no-store' })).json(); } catch { j = null; }
+    setBusy(''); if (file.current) file.current.value = '';
+    if (!j?.ok || !j.data) { setMsg({ ok: false, text: j?.error?.message ?? '上傳失敗，請稍後再試' }); setDetails(j?.error?.details ?? []); return; }
+    setRows(pad(j.data.members));
+    setDetails(j.data.warnings);
+    setMsg({ ok: true, text: `已帶入 ${j.data.members.length} 位名單，請確認後按「${p.initial ? '儲存修改' : '送出團報'}」${j.data.warnings.length ? `（有 ${j.data.warnings.length} 列需要重新選擇分會）` : ''}` });
+  }
+
+  async function submit() {
+    setBusy('save'); setMsg(null); setErrors({}); setDetails([]);
+    const members = rows.filter((m) => !isBlankMember(m));
+    const r = await api<{ id: string; created: boolean; members: number }>(p.saveUrl, 'PUT', { ...h, members });
+    setBusy('');
+    if (!r.ok) {
+      setErrors(r.error.fields ?? {});
+      setDetails((r.error as { details?: string[] }).details ?? []);
+      setMsg({ ok: false, text: r.error.message });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    router.push(`${p.doneHref}${p.doneHref.includes('?') ? '&' : '?'}saved=${r.data.members}`);
+    router.refresh();
+  }
+
+  const E = ({ k }: { k: string }) => (errors[k] ? <p className="err">{errors[k]}</p> : null);
+  const Field = ({ label, value }: { label: string; value: string }) => (
+    <div><div className="label">{label}</div><div className="input flex items-center bg-paper font-bold text-forest">{value || '—'}</div></div>
+  );
+
+  return (
+    <div className="space-y-6">
+      {msg && <div role="alert" className={cn('rounded-xl px-4 py-3 font-bold', msg.ok ? 'bg-sprout-50 text-[#2F5203]' : 'bg-red-50 text-red-700')}>{msg.text}
+        {details.length > 0 && <ul className="mt-2 list-disc space-y-0.5 pl-5 text-[14px] font-normal">{details.map((d, i) => <li key={i}>{d}</li>)}</ul>}</div>}
+
+      <section className="card grid gap-5 p-6 sm:p-8 md:grid-cols-3">
+        <h2 className="text-[19px] md:col-span-3">督導區資料</h2>
+        <Field label="區協會名稱" value={p.region.area} />
+        <Field label="督導區代號" value={p.region.code} />
+        <Field label="督導區名稱" value={p.region.name} />
+      </section>
+
+      <section className="card grid gap-5 p-6 sm:p-8 md:grid-cols-2">
+        <h2 className="text-[19px] md:col-span-2">督導長資料</h2>
+        <div><label className="label" htmlFor="g-name">督導長姓名 *</label>
+          <input id="g-name" className="input" value={h.leader_name} onChange={setHead('leader_name')} maxLength={30} disabled={ro} /><E k="leader_name" /></div>
+        <div><label className="label" htmlFor="g-email">督導長電子郵件 *</label>
+          <input id="g-email" type="email" className="input" value={h.leader_email} onChange={setHead('leader_email')} maxLength={120} disabled={ro} /><E k="leader_email" /></div>
+        <div><label className="label" htmlFor="g-phone">督導長聯絡電話 *</label>
+          <input id="g-phone" type="tel" className="input" value={h.leader_phone} onChange={setHead('leader_phone')} maxLength={30} disabled={ro} /><E k="leader_phone" /></div>
+        <div><label className="label" htmlFor="g-temple">所屬別分院 *</label>
+          <input id="g-temple" className="input" value={h.temple} onChange={setHead('temple')} maxLength={60} placeholder="例如 佛光山台北道場" disabled={ro} /><E k="temple" /></div>
+        <div className="md:col-span-2">
+          <div className="label">道場地址 *</div>
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2.2fr)]">
+            <div><select aria-label="縣市" className="input" value={h.temple_city} disabled={ro}
+              onChange={(e) => { setH({ ...h, temple_city: e.target.value, temple_district: '' }); setErrors((x) => ({ ...x, temple_city: '' })); }}>
+              <option value="">請選擇縣市</option>{TW_CITIES.map((c) => <option key={c}>{c}</option>)}</select><E k="temple_city" /></div>
+            <div><select aria-label="地區" className="input" value={h.temple_district} onChange={setHead('temple_district')} disabled={ro || !h.temple_city}>
+              <option value="">{h.temple_city ? '請選擇地區' : '請先選擇縣市'}</option>{districtsOf(h.temple_city).map((d) => <option key={d}>{d}</option>)}</select><E k="temple_district" /></div>
+            <div><input aria-label="地址" className="input" value={h.temple_address} onChange={setHead('temple_address')} maxLength={120} placeholder="路名、門牌號碼" disabled={ro} /><E k="temple_address" /></div>
+          </div>
+          <p className="mt-1.5 text-[15px] font-bold text-red-600">收據統一寄送至道場</p>
+        </div>
+      </section>
+
+      <section className="card grid gap-5 p-6 sm:p-8 lg:grid-cols-2">
+        <h2 className="text-[19px] lg:col-span-2">活動資訊</h2>
+        <div className="space-y-4">
+          <div><div className="label flex items-center gap-1.5"><Bus className="h-4 w-4 text-forest" />接駁地點</div><p className="whitespace-pre-wrap text-[16px]">{p.info.shuttle || '—'}</p></div>
+          <div><div className="label">團報須知</div><div className="whitespace-pre-wrap rounded-xl bg-paper p-4 text-[16px] leading-relaxed">{p.info.notes || '—'}</div></div>
+        </div>
+        <div>
+          <div className="label flex items-center gap-1.5"><Shirt className="h-4 w-4 text-forest" />活動服尺寸</div>
+          <div className="flex flex-wrap gap-1.5">{p.info.sizes.map((s) => <span key={s} className="badge bg-forest-50 text-forest">{s}</span>)}</div>
+          {p.info.has_image ? (
+            <a href={`/api/v1/region-events/${p.eventId}/size-image`} target="_blank" rel="noreferrer" className="mt-3 block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/v1/region-events/${p.eventId}/size-image`} alt="活動服尺寸參考圖" className="max-h-[320px] rounded-xl border border-line object-contain" />
+              <span className="mt-1 flex items-center gap-1 text-[14px] text-forest"><ImageIcon className="h-4 w-4" />點圖片可放大</span>
+            </a>
+          ) : <p className="mt-2 text-[14px] text-ink-mute">尚未提供尺寸參考圖</p>}
+        </div>
+      </section>
+
+      <section className="card p-4 sm:p-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-[19px]"><Users className="h-5 w-5 text-forest" />團報名單
+            <span className="text-[15px] font-normal text-ink-mute">已填 {filled} 位{shuttle ? `・需要接駁 ${shuttle} 位` : ''}</span></h2>
+          {!ro && <div className="flex flex-wrap gap-2">
+            <a href={p.templateUrl} className="btn-ghost btn-sm min-h-[44px]"><Download className="h-4 w-4" />團報名單範例檔</a>
+            <input ref={file} type="file" accept=".xlsx" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
+            <button type="button" className="btn-outline btn-sm min-h-[44px]" disabled={!!busy} onClick={() => file.current?.click()}>
+              <Upload className="h-4 w-4" />{busy === 'upload' ? '讀取中…' : '上傳 Excel 名單'}</button>
+          </div>}
+        </div>
+        {!ro && <p className="mb-3 flex items-start gap-1.5 text-[14px] text-ink-mute"><FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0" />可直接在下表填寫，或下載範例檔填好後上傳（上傳會取代目前名單）。空白列不會送出。</p>}
+        <div className="rtable-wrap overflow-x-auto">
+          <table className="table-base min-w-[1200px]">
+            <thead><tr><th className="w-12">序號</th><th className="w-[230px]">分會</th><th>姓名</th><th className="w-20">年齡</th><th className="w-[140px]">手機號碼</th>
+              <th className="w-[140px]">佛光會職稱</th><th className="w-[190px]">活動服尺寸</th><th className="w-[140px]">是否需要接駁</th>{!ro && <th className="w-12"></th>}</tr></thead>
+            <tbody>
+              {rows.map((m, i) => (
+                <tr key={i}>
+                  <td className="text-center tabular-nums text-ink-mute">{i + 1}</td>
+                  <td>{ro ? <span>{m.branch_code} {m.branch_name}</span> : (
+                    <select aria-label={`第 ${i + 1} 列分會`} className="input min-h-[40px] py-1 text-[15px]" value={m.branch_id} onChange={(e) => pickBranch(i, e.target.value)}>
+                      <option value="">{m.branch_code && !m.branch_id ? `（${m.branch_code || m.branch_name}）請重新選擇` : '請選擇分會'}</option>
+                      {p.branches.map((b) => <option key={b.id} value={b.id}>{`${b.code} ${b.name}`}</option>)}
+                    </select>)}</td>
+                  <td>{ro ? m.name : <input aria-label={`第 ${i + 1} 列姓名`} className="input min-h-[40px] py-1 text-[15px]" value={m.name} maxLength={30} onChange={(e) => setRow(i, { name: e.target.value })} />}</td>
+                  <td>{ro ? (m.age ?? '') : <input aria-label={`第 ${i + 1} 列年齡`} className="input min-h-[40px] py-1 text-[15px]" inputMode="numeric" value={m.age ?? ''}
+                    onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 3); setRow(i, { age: v ? Number(v) : null }); }} />}</td>
+                  <td>{ro ? m.phone : <input aria-label={`第 ${i + 1} 列手機號碼`} className="input min-h-[40px] py-1 text-[15px]" inputMode="tel" value={m.phone} maxLength={12}
+                    placeholder="0912345678" onChange={(e) => setRow(i, { phone: e.target.value.replace(/[^\d]/g, '') })} />}</td>
+                  {(['title', 'shirt_size', 'shuttle'] as const).map((k) => (
+                    <td key={k}>{ro ? m[k] : (
+                      <select aria-label={`第 ${i + 1} 列${k === 'title' ? '佛光會職稱' : k === 'shirt_size' ? '活動服尺寸' : '是否需要接駁'}`} className="input min-h-[40px] py-1 text-[15px]"
+                        value={m[k]} onChange={(e) => setRow(i, { [k]: e.target.value })}>
+                        <option value="">請選擇</option>
+                        {(k === 'title' ? GROUP_TITLES : k === 'shirt_size' ? sizes : GROUP_SHUTTLE).map((o) => <option key={o}>{o}</option>)}
+                      </select>)}</td>
+                  ))}
+                  {!ro && <td><button type="button" className="rounded-lg p-2 text-ink-mute hover:bg-red-50 hover:text-red-700" aria-label={`刪除第 ${i + 1} 列`}
+                    onClick={() => setRows((rs) => (rs.length > 1 ? rs.filter((_, j) => j !== i) : [emptyMember()]))}><Trash2 className="h-4 w-4" /></button></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {!ro && <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="btn-ghost btn-sm" onClick={() => setRows((rs) => [...rs, emptyMember()])}><Plus className="h-4 w-4" />新增 1 列</button>
+          <button type="button" className="btn-ghost btn-sm" onClick={() => setRows((rs) => [...rs, ...Array.from({ length: 5 }, emptyMember)])}><Plus className="h-4 w-4" />新增 5 列</button>
+          <button type="button" className="btn-ghost btn-sm" onClick={() => setRows((rs) => { const kept = rs.filter((m) => !isBlankMember(m)); return kept.length ? kept : [emptyMember()]; })}>移除空白列</button>
+        </div>}
+      </section>
+
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 p-4 shadow-lg backdrop-blur">
+        <span className="text-[15px] text-ink-mute">
+          {p.initial?.updated_at ? `最後更新 ${fmtDateTime(p.initial.updated_at)}${p.initial.updated_by === 'admin' ? '（後台）' : ''}・` : ''}
+          {p.mode === 'region' ? `團報期間內可回來修改（${p.info.group_start.replace(/-/g, '/')}～${p.info.group_end.replace(/-/g, '/')}）` : '後台修改不受團報期間限制'}
+        </span>
+        <div className="flex gap-2">
+          <Link href={p.backHref} className="btn-outline btn-sm"><ArrowLeft className="h-4 w-4" />{ro ? '返回' : '取消'}</Link>
+          {!ro && <button type="button" className="btn-primary btn-sm" disabled={!!busy || filled === 0} onClick={submit}>
+            <Save className="h-4 w-4" />{busy === 'save' ? '送出中…' : p.initial ? '儲存修改' : '送出團報'}{filled ? `（${filled} 位）` : ''}</button>}
+        </div>
+      </div>
+      {filled === 0 && !ro && <p className="flex items-center gap-1.5 text-[14px] text-gold-700"><AlertTriangle className="h-4 w-4" />請至少填寫 1 位團報名單</p>}
+    </div>
+  );
+}

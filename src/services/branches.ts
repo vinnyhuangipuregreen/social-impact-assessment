@@ -7,7 +7,7 @@ import { maskPhone, shortId } from '@/lib/util';
 export async function listRegions(): Promise<(Region & { branches: number })[]> {
   await ensureDb();
   const rows = await all<Region & { branches: number }>(
-    'SELECT r.*, (SELECT COUNT(*) FROM sia_branches b WHERE b.region_id = r.id) AS branches FROM sia_regions r ORDER BY r.code');
+    "SELECT r.*, (SELECT COUNT(*) FROM sia_branches b WHERE b.region_id = r.id) AS branches FROM sia_regions r WHERE r.code NOT LIKE 'HQ-%' ORDER BY r.code");
   return rows.map((r) => ({ ...r, branches: Number(r.branches) }));
 }
 
@@ -24,7 +24,7 @@ export async function listBranches(): Promise<BranchAccount[]> {
             b.contact_name, b.contact_phone_masked, b.active, b.created_at, b.updated_at, b.deactivated_at, b.deactivated_reason, b.pin_issued_at,
             CASE WHEN b.pin_hash <> '' THEN 1 ELSE 0 END AS has_pin,
             (SELECT COUNT(*) FROM sia_events e WHERE e.branch_id = b.id) AS events
-     FROM sia_branches b JOIN sia_regions r ON r.id = b.region_id ORDER BY b.code`);
+     FROM sia_branches b JOIN sia_regions r ON r.id = b.region_id WHERE b.code NOT LIKE 'HQ-%' ORDER BY b.code`);
   return rows.map(({ has_pin, ...r }) => ({ ...r, active: Number(r.active) === 1, events: Number(r.events), login_enabled: Number(has_pin) === 1 }));
 }
 

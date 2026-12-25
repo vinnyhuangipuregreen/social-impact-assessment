@@ -1,7 +1,7 @@
 import { all, batch, one, run } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
 import { audit } from './settings';
-import { hashPin, newPin } from '@/lib/security';
+import { hashPin, newPin, verifyPin } from '@/lib/security';
 import { clean, ImportError } from './branch-import';
 
 /** 督導區帳號：以督導區代號為帳號、需核發碼（登入功能之後開放） */
@@ -16,7 +16,7 @@ export async function listRegionAccounts(): Promise<RegionAccount[]> {
     `SELECT r.id, r.code, r.name, r.area, r.email, r.active, r.updated_at, r.pin_issued_at, r.deactivated_at, r.deactivated_reason,
             CASE WHEN r.pin_hash <> '' THEN 1 ELSE 0 END AS has_pin,
             (SELECT COUNT(*) FROM sia_branches b WHERE b.region_id = r.id AND b.active = 1) AS branches
-     FROM sia_regions r WHERE r.code NOT LIKE 'OLD-%' AND r.code NOT LIKE 'TMP-%' ORDER BY r.code`);
+     FROM sia_regions r WHERE r.code NOT LIKE 'OLD-%' AND r.code NOT LIKE 'TMP-%' AND r.code NOT LIKE 'HQ-%' ORDER BY r.code`);
   return rows.map(({ has_pin, ...r }) => ({ ...r, active: Number(r.active) === 1, login_enabled: Number(has_pin) === 1, branches: Number(r.branches) }));
 }
 
@@ -29,6 +29,16 @@ export async function resetRegionPin(regionId: string): Promise<string> {
 export async function setRegionActive(regionId: string, active: boolean): Promise<void> {
   if (active) await run(`UPDATE sia_regions SET active = 1, deactivated_at = NULL, deactivated_reason = '', updated_at = datetime('now') WHERE id = ?`, [regionId]);
   else await run(`UPDATE sia_regions SET active = 0, deactivated_at = datetime('now'), deactivated_reason = 'manual', updated_at = datetime('now') WHERE id = ? AND active = 1`, [regionId]);
+}
+
+/** 督導區登入：督導區代號＋6 位數核發碼 */
+export async function verifyRegionLogin(code: string, pin: string): Promise<{ ok: true; region: { id: string; code: string; name: string; area: string } } | { ok: false; reason: 'invalid' | 'not_enabled' }> {
+  await ensureDb();
+  const r = await one<{ id: string; code: string; name: string; area: string; active: number; pin_hash: string }>(
+    'SELECT id, code, name, area, active, pin_hash FROM sia_regions WHERE UPPER(code) = ?', [code.trim().toUpperCase()]);
+  if (!r || Number(r.active) !== 1) return { ok: false, reason: 'invalid' };
+  if (!r.pin_hash) return { ok: false, reason: 'not_enabled' };
+  return verifyPin(pin.trim(), r.pin_hash) ? { ok: true, region: { id: r.id, code: r.code, name: r.name, area: r.area } } : { ok: false, reason: 'invalid' };
 }
 
 export async function getRegion(regionId: string) {
@@ -96,7 +106,7 @@ export async function importRegionMaster(rows: RegionRow[], opts: { dryRun: bool
   const db = await all<{ id: string; code: string; name: string; area: string; email: string; active: number; deactivated_reason: string; has_pin: number; branches: number }>(
     `SELECT r.id, r.code, r.name, r.area, r.email, r.active, r.deactivated_reason, CASE WHEN r.pin_hash <> '' THEN 1 ELSE 0 END AS has_pin,
             (SELECT COUNT(*) FROM sia_branches b WHERE b.region_id = r.id AND b.active = 1) AS branches
-     FROM sia_regions r WHERE r.code NOT LIKE 'OLD-%' AND r.code NOT LIKE 'TMP-%'`);
+     FROM sia_regions r WHERE r.code NOT LIKE 'OLD-%' AND r.code NOT LIKE 'TMP-%' AND r.code NOT LIKE 'HQ-%'`);
   const byCode = new Map(db.map((r) => [r.code, r]));
   const usedIds = new Set((await all<{ id: string }>('SELECT id FROM sia_regions')).map((r) => r.id));
   const p: RegionImportPreview = { total: rows.length, created: [], updated: [], reactivated: [], deactivated: [], unchanged: 0, keptManualOff: [], warnings: [] };

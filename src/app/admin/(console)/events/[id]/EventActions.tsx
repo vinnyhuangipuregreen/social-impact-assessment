@@ -4,14 +4,16 @@ import Link from 'next/link';
 import { BarChart3, Pencil, Trash2 } from 'lucide-react';
 import { DeleteEventDialog } from '@/components/admin/DeleteEventDialog';
 
-export function EventActions({ id, name, responses, report = true }: { id: string; name: string; responses: number; report?: boolean }) {
+export function EventActions({ id, name, responses, report = true, editHref, redirect = '/admin/events' }: {
+  id: string; name: string; responses: number; report?: boolean; editHref?: string; redirect?: string;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-wrap gap-2">
-      <Link href={`/admin/events/${id}/edit`} className="btn-outline btn-sm"><Pencil className="h-4 w-4" />修改</Link>
+      <Link href={editHref ?? `/admin/events/${id}/edit`} className="btn-outline btn-sm"><Pencil className="h-4 w-4" />修改</Link>
       {report && <Link href={`/admin/events/${id}/report`} className="btn-primary btn-sm"><BarChart3 className="h-4 w-4" />報表</Link>}
       <button type="button" onClick={() => setOpen(true)} className="btn-outline btn-sm border-red-300 text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" />刪除</button>
-      {open && <DeleteEventDialog id={id} name={name} responses={responses} onClose={() => setOpen(false)} redirect="/admin/events" />}
+      {open && <DeleteEventDialog id={id} name={name} responses={responses} onClose={() => setOpen(false)} redirect={redirect} />}
     </div>
   );
 }

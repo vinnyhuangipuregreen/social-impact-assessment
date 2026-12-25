@@ -58,6 +58,30 @@ export const eventCreateZ = eventBaseZ.refine(geoOk, { message: '地區不屬於
 export const eventAdminZ = eventBaseZ.extend({ branch_id: z.string().min(1, '請選擇分會') })
   .refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] });
 
+/** 後台新增／修改督導區活動：活動資訊＋團報設定 */
+const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '請選擇日期');
+export const regionEventZ = eventBaseZ.extend({
+  group_start: ymd, group_end: ymd,
+  group_active: z.boolean().default(true),
+  shuttle: z.string().trim().max(200).default(''),
+  notes: z.string().trim().max(4000, '團報須知最多 4000 字').default(''),
+  sizes: z.array(z.string().trim().min(1).max(20)).min(1, '請至少保留一個活動服尺寸').max(30),
+  /** 活動服尺寸參考圖：data URL（JPG／PNG／WebP，2 MB 以內）；'remove' 表示刪除 */
+  size_image: z.string().max(3_000_000).optional(),
+}).refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] })
+  .refine((v) => v.group_start <= v.group_end, { message: '結束日期不可早於開始日期', path: ['group_end'] });
+
+export const groupMemberZ = z.object({
+  branch_id: z.string().max(40).default(''), branch_code: z.string().max(10).default(''), branch_name: z.string().max(40).default(''),
+  name: z.string().max(30).default(''), age: z.preprocess((v) => (v === '' || v === undefined ? null : typeof v === 'string' ? Number(v) : v), z.union([z.number().int().min(0).max(120), z.null()])).default(null), phone: z.string().max(20).default(''),
+  title: z.string().max(20).default(''), shirt_size: z.string().max(30).default(''), shuttle: z.string().max(10).default(''),
+});
+export const groupRegZ = z.object({
+  leader_name: z.string().max(30).default(''), leader_email: z.string().max(120).default(''), leader_phone: z.string().max(30).default(''),
+  temple: z.string().max(60).default(''), temple_city: z.string().max(10).default(''), temple_district: z.string().max(10).default(''),
+  temple_address: z.string().max(120).default(''), members: z.array(groupMemberZ).max(600),
+});
+
 export const sroiParamsZ = z.object({
   dimensions: z.array(z.object({ key: z.string(), label: z.string().min(1), weight: z.number().min(0).max(10), proxy: z.number().min(0).max(10_000_000) })).min(1),
   deadweight: z.number().min(0).max(100),

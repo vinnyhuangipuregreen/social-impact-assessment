@@ -11,6 +11,7 @@ import { STAGES, STAGE_META } from '@/lib/types';
 const NAV = [
   { href: '/', label: '首頁' },
   { href: '/impact', label: '影響力儀表板' },
+  { href: '/region', label: '督導區團報專區' },
   { href: '/branch', label: '分會籌備專區' },
   { href: '/admin', label: '管理後台' },
 ];

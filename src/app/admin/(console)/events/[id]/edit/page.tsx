@@ -12,6 +12,7 @@ export default async function EditEvent({ params }: { params: { id: string } }) 
   const e = await getEvent(params.id);
   if (!e) notFound();
   if (e.id !== params.id) redirect(`/admin/events/${e.id}/edit`);
+  if (e.scope === 'region') redirect(`/admin/region-events/${e.id}/edit`);
   const [branches, templates, responses] = await Promise.all([branchOptions(), listTemplates(false), responseCount(e.id)]);
   return (
     <>

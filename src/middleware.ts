@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { ADMIN_COOKIE, BRANCH_COOKIE, verifySession } from '@/lib/session';
+import { ADMIN_COOKIE, BRANCH_COOKIE, REGION_COOKIE, verifySession } from '@/lib/session';
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -20,6 +20,14 @@ export async function middleware(req: NextRequest) {
     const s = await verifySession(req.cookies.get(BRANCH_COOKIE)?.value, 'branch');
     if (!s) return NextResponse.json({ ok: false, error: { code: 'UNAUTHORIZED', message: '請先以分會代碼登入' } }, { status: 401 });
   }
+  if (pathname.startsWith('/api/v1/region')) {
+    const s = await verifySession(req.cookies.get(REGION_COOKIE)?.value, 'region');
+    if (!s) return NextResponse.json({ ok: false, error: { code: 'UNAUTHORIZED', message: '請先以督導區代號登入' } }, { status: 401 });
+  }
+  if (pathname.startsWith('/region/')) {
+    const s = await verifySession(req.cookies.get(REGION_COOKIE)?.value, 'region');
+    if (!s) return NextResponse.redirect(new URL('/region', req.url));
+  }
   if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
     const s = await verifySession(req.cookies.get(ADMIN_COOKIE)?.value, 'admin');
     if (!s) return NextResponse.redirect(new URL(`/admin/login?next=${encodeURIComponent(pathname)}`, req.url));
@@ -31,4 +39,4 @@ export async function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ['/impact', '/survey/:path*', '/admin/:path*', '/branch/:path+', '/api/v1/admin/:path*', '/api/v1/branch/:path*'] };
+export const config = { matcher: ['/impact', '/survey/:path*', '/admin/:path*', '/branch/:path+', '/region/:path+', '/api/v1/admin/:path*', '/api/v1/branch/:path*', '/api/v1/region/:path*'] };

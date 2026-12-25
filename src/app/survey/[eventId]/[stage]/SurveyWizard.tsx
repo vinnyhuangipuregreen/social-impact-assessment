@@ -10,7 +10,7 @@ import { validateAnswers } from '@/lib/scoring';
 import { LineBindCard, type LineBind } from './LineBindCard';
 
 interface Form {
-  event: { id: string; name: string; type: string; event_date: string; location: string; branch_name: string; branch_code: string; region_name: string };
+  event: { id: string; name: string; type: string; event_date: string; location: string; branch_name: string; branch_code: string; region_name: string; scope?: 'branch' | 'region' };
   status: StageStatus;
   schema: { dimensions: { key: string; label: string }[]; stage: StageQuestions };
 }
@@ -247,7 +247,7 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
         <div className="bg-forest px-6 py-8 text-white sm:px-8">
           <div className="text-[15px] font-bold tracking-[0.25em] text-gold">{meta.label}</div>
           <h1 className="mt-2 text-[28px] text-white">{form.event.name}</h1>
-          <p className="mt-2 text-white/80">主辦：{form.event.branch_name}（{form.event.region_name}）</p>
+          <p className="mt-2 text-white/80">主辦：{form.event.scope === 'region' ? '督導區聯合活動' : `${form.event.branch_name}（${form.event.region_name}）`}</p>
           <p className="text-white/80">{fmtDate(form.event.event_date)} {form.event.location && `· ${form.event.location}`}</p>
         </div>
         <div className="space-y-4 p-6 sm:p-8">
@@ -271,7 +271,7 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
         <div className="text-[13px] font-bold tracking-[0.2em] text-gold sm:text-[14px]">{meta.label}</div>
         <div className="mt-1 text-[19px] font-bold leading-snug sm:text-[22px]">{form.event.name}</div>
         <div className="mt-1 text-[14px] text-white/80 sm:text-[15px]">
-          主辦：{form.event.branch_name}（{form.event.region_name}）
+          主辦：{form.event.scope === 'region' ? '督導區聯合活動' : `${form.event.branch_name}（${form.event.region_name}）`}
           <span className="block sm:inline sm:before:mx-2 sm:before:content-['·']">{fmtDate(form.event.event_date)}{form.event.location && ` · ${form.event.location}`}</span>
         </div>
       </div>

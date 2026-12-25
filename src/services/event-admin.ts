@@ -39,8 +39,8 @@ export async function updateEvent(id: string, input: EventUpdate, actor = 'admin
   await ensureDb();
   id = (await canonicalEventId(id)) ?? id;
   const cur = await one<{ branch_id: string; name: string; type: string; event_date: string; expected_count: number; budget: number;
-    city: string; district: string; description: string; template_id: string }>(
-    'SELECT branch_id, name, type, event_date, expected_count, budget, city, district, description, template_id FROM sia_events WHERE id = ?', [id]);
+    city: string; district: string; description: string; template_id: string; scope: string }>(
+    "SELECT branch_id, name, type, event_date, expected_count, budget, city, district, description, template_id, COALESCE(scope, 'branch') AS scope FROM sia_events WHERE id = ?", [id]);
   if (!cur) throw new EventAdminError('NOT_FOUND', '找不到活動', 404);
   const responses = await responseCount(id);
 
@@ -55,8 +55,12 @@ export async function updateEvent(id: string, input: EventUpdate, actor = 'admin
     input = { ...input, template_id: tpl.id };
     snapshot = JSON.stringify(tpl.schema);
   }
-  const br = await one<{ id: string }>('SELECT id FROM sia_branches WHERE id = ?', [input.branch_id]);
-  if (!br) throw new EventAdminError('BRANCH', '找不到分會', 422, { branch_id: '請選擇分會' });
+  // 督導區活動沒有主辦分會
+  if (cur.scope === 'region') input = { ...input, branch_id: cur.branch_id };
+  else {
+    const br = await one<{ id: string }>('SELECT id FROM sia_branches WHERE id = ?', [input.branch_id]);
+    if (!br) throw new EventAdminError('BRANCH', '找不到分會', 422, { branch_id: '請選擇分會' });
+  }
 
   await run(`UPDATE sia_events SET branch_id=?, name=?, type=?, event_date=?, expected_count=?, budget=?, location=?, city=?, district=?, description=?,
              template_id=?${snapshot ? ', template_snapshot=?' : ''} WHERE id = ?`,
@@ -89,17 +93,24 @@ export async function deleteEvent(id: string, confirmId: string, reason: string,
   await ensureDb();
   id = (await canonicalEventId(id)) ?? id;
   if (confirmId.trim().toUpperCase() !== id.toUpperCase()) throw new EventAdminError('CONFIRM', '請輸入正確的活動代碼以確認刪除', 422, { confirm: '活動代碼不一致' });
-  const ev = await one<Record<string, unknown>>('SELECT e.*, b.code AS branch_code FROM sia_events e JOIN sia_branches b ON b.id = e.branch_id WHERE e.id = ?', [id]);
+  const ev = await one<Record<string, unknown>>('SELECT e.*, b.code AS branch_code FROM sia_events e LEFT JOIN sia_branches b ON b.id = e.branch_id WHERE e.id = ?', [id]);
   if (!ev) throw new EventAdminError('NOT_FOUND', '找不到活動', 404);
   const responses = await all('SELECT * FROM sia_responses WHERE event_id = ?', [id]);
   const notifications = await all('SELECT * FROM sia_notifications WHERE event_id = ?', [id]);
   const cycles = await all('SELECT * FROM sia_lifecycle_events WHERE event_id = ?', [id]);
+  // 督導區活動：團報設定、團報主檔與名單一併封存
+  const groupInfo = await all('SELECT * FROM sia_region_event_info WHERE event_id = ?', [id]);
+  const groupRegs = await all('SELECT * FROM sia_group_regs WHERE event_id = ?', [id]);
+  const groupMembers = await all('SELECT m.* FROM sia_group_members m JOIN sia_group_regs g ON g.id = m.reg_id WHERE g.event_id = ?', [id]);
   await run(`INSERT INTO sia_event_archive (id, event_id, event_name, branch_code, payload_json, responses, reason, deleted_by) VALUES (?,?,?,?,?,?,?,?)`,
-    [shortId('AR', 10), id, String(ev.name), String(ev.branch_code ?? ''), JSON.stringify({ event: ev, responses, notifications, cycles }),
+    [shortId('AR', 10), id, String(ev.name), String(ev.branch_code ?? ''), JSON.stringify({ event: ev, responses, notifications, cycles, groupInfo, groupRegs, groupMembers }),
      responses.length, reason.slice(0, 200), actor]);
   await run('DELETE FROM sia_notifications WHERE event_id = ?', [id]);
   await run('DELETE FROM sia_responses WHERE event_id = ?', [id]);
   await run('DELETE FROM sia_lifecycle_events WHERE event_id = ?', [id]);
+  await run('DELETE FROM sia_group_members WHERE reg_id IN (SELECT id FROM sia_group_regs WHERE event_id = ?)', [id]);
+  await run('DELETE FROM sia_group_regs WHERE event_id = ?', [id]);
+  await run('DELETE FROM sia_region_event_info WHERE event_id = ?', [id]);
   await run('DELETE FROM sia_events WHERE id = ?', [id]);
   await audit(actor, 'event.delete', id, `${ev.name}（已封存 ${responses.length} 份填答、${notifications.length} 筆推播）${reason ? `｜原因：${reason}` : ''}`);
   return { archived: true, responses: responses.length };

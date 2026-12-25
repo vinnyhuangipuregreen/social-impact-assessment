@@ -2,13 +2,14 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { BellRing, Building2, CalendarDays, ClipboardList, Home, LayoutDashboard, LogOut, Menu, Network, SlidersHorizontal, CalendarClock, Send, X } from 'lucide-react';
+import { BellRing, Building2, CalendarDays, CalendarRange, ClipboardList, Home, LayoutDashboard, LogOut, Menu, Network, SlidersHorizontal, CalendarClock, Send, X } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { api } from '@/lib/client';
 import { cn } from '@/lib/util';
 
 const NAV = [
   { href: '/admin', label: '總覽 Dashboard', icon: LayoutDashboard },
+  { href: '/admin/region-events', label: '督導區活動管理', icon: CalendarRange },
   { href: '/admin/events', label: '分會活動管理', icon: CalendarDays },
   { href: '/admin/templates', label: '問卷模板庫', icon: ClipboardList },
   { href: '/admin/organization', label: '督導區帳號管理', icon: Network },

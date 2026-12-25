@@ -7,7 +7,7 @@ import { audit } from '@/services/settings';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  try { return ok(await listEvents()); } catch (e) { return handleError(e); }
+  try { return ok(await listEvents({ scope: 'branch' })); } catch (e) { return handleError(e); }
 }
 
 /** 後台新增活動（可替任一分會建立，日期不限今天以後，方便補登） */

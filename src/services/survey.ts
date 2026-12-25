@@ -22,7 +22,7 @@ export async function getSurveyForm(eventId: string, stage: Stage) {
   const schema = await getEventSchema(eventId);
   if (!schema) return null;
   return {
-    event: { id: ev.id, name: ev.name, type: ev.type, event_date: ev.event_date, location: ev.location, branch_name: ev.branch_name ?? '', branch_code: ev.branch_code ?? '', region_name: ev.region_name ?? '' },
+    event: { id: ev.id, name: ev.name, type: ev.type, event_date: ev.event_date, location: ev.location, branch_name: ev.branch_name ?? '', branch_code: ev.branch_code ?? '', region_name: ev.region_name ?? '', scope: ev.scope ?? 'branch' },
     status: ev.stages[stage],
     schema: { dimensions: schema.dimensions, stage: schema.stages[stage] },
   };

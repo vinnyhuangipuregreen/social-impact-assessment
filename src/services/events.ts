@@ -11,6 +11,7 @@ import { eventPhase, stageStatus, type StageStatus } from '@/lib/timelock';
 import { safeJson, taipeiDate } from '@/lib/util';
 import { isEventId } from '@/lib/event-id';
 import { DEFAULT_TEMPLATE_SCHEMA } from '@/lib/default-template';
+import { HOST_BRANCH_ID } from '@/lib/host';
 
 export interface EventWithStats extends SiaEvent {
   phase: EventPhase;
@@ -19,13 +20,16 @@ export interface EventWithStats extends SiaEvent {
 }
 
 const BASE_SQL = `
-  SELECT e.id, e.branch_id, b.code AS branch_code, b.name AS branch_name, r.name AS region_name,
+  SELECT e.id, e.branch_id, COALESCE(e.scope, 'branch') AS scope,
+         CASE WHEN e.scope = 'region' THEN '' ELSE b.code END AS branch_code,
+         CASE WHEN e.scope = 'region' THEN '督導區活動' ELSE b.name END AS branch_name,
+         CASE WHEN e.scope = 'region' THEN '全部督導區' ELSE r.name END AS region_name,
          e.name, e.type, e.event_date, e.expected_count, e.budget, e.location, e.city, e.district, e.description, e.lifecycle_version, e.legacy_id, e.template_id, t.name AS template_name, e.created_at,
          SUM(CASE WHEN s.stage='T0' THEN 1 ELSE 0 END) AS c0, SUM(CASE WHEN s.stage='T1' THEN 1 ELSE 0 END) AS c1,
          SUM(CASE WHEN s.stage='T2' THEN 1 ELSE 0 END) AS c2, SUM(CASE WHEN s.stage='T3' THEN 1 ELSE 0 END) AS c3
   FROM sia_events e
-  JOIN sia_branches b ON b.id = e.branch_id
-  JOIN sia_regions r ON r.id = b.region_id
+  LEFT JOIN sia_branches b ON b.id = e.branch_id
+  LEFT JOIN sia_regions r ON r.id = b.region_id
   LEFT JOIN sia_templates t ON t.id = e.template_id
   LEFT JOIN sia_responses s ON s.event_id = e.id`;
 
@@ -49,12 +53,15 @@ function decorate(r: Raw, today: string, mode: 'strict' | 'demo', cycles: Map<nu
   };
 }
 
-export async function listEvents(filter: { branchId?: string } = {}): Promise<EventWithStats[]> {
+export async function listEvents(filter: { branchId?: string; scope?: 'branch' | 'region' } = {}): Promise<EventWithStats[]> {
   await ensureDb();
   const today = taipeiDate();
   const mode = await timeLockMode();
-  const where = filter.branchId ? 'WHERE e.branch_id = ?' : '';
-  const rows = await all<Raw>(`${BASE_SQL} ${where} GROUP BY e.id ORDER BY e.event_date DESC`, filter.branchId ? [filter.branchId] : []);
+  const conds: string[] = []; const args: string[] = [];
+  if (filter.branchId) { conds.push('e.branch_id = ?'); args.push(filter.branchId); }
+  if (filter.scope) { conds.push("COALESCE(e.scope, 'branch') = ?"); args.push(filter.scope); }
+  const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
+  const rows = await all<Raw>(`${BASE_SQL} ${where} GROUP BY e.id ORDER BY e.event_date DESC`, args);
   const cycles = await getCycleMap();
   return rows.map((r) => decorate(r, today, mode, cycles));
 }
@@ -94,7 +101,7 @@ export async function canonicalEventId(id: string): Promise<string | null> {
 
 export async function createEvent(branchId: string, input: {
   name: string; type: string; event_date: string; expected_count: number; budget: number; city: string; district: string; description: string; template_id: string;
-}): Promise<string> {
+}, scope: 'branch' | 'region' = 'branch'): Promise<string> {
   // 問卷模板由活動類型決定（VEGRUN／地球日／蔬食評鑑各自的 8 份模板組合）
   const tpl = await getTemplate(templateIdForType(input.type) ?? input.template_id);
   if (!tpl || !tpl.active) throw new Error('TEMPLATE_UNAVAILABLE');
@@ -103,10 +110,10 @@ export async function createEvent(branchId: string, input: {
   for (let attempt = 0; ; attempt++) {
     const id = await nextEventId();
     try {
-      await run(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, city, district, description, lifecycle_version, template_id, template_snapshot)
-                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [id, branchId, input.name, input.type, input.event_date, input.expected_count, input.budget, `${input.city}${input.district}`,
-         input.city, input.district, input.description, version, tpl.id, JSON.stringify(tpl.schema)]);
+      await run(`INSERT INTO sia_events (id, branch_id, name, type, event_date, expected_count, budget, location, city, district, description, lifecycle_version, template_id, template_snapshot, scope)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        [id, scope === 'region' ? HOST_BRANCH_ID : branchId, input.name, input.type, input.event_date, input.expected_count, input.budget, `${input.city}${input.district}`,
+         input.city, input.district, input.description, version, tpl.id, JSON.stringify(tpl.schema), scope]);
       return id;
     } catch (e) {
       if (attempt >= 4 || !/UNIQUE|PRIMARY/i.test(String((e as Error).message))) throw e;

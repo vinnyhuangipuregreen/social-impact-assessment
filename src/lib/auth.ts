@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { ADMIN_COOKIE, BRANCH_COOKIE, verifySession } from './session';
+import { ADMIN_COOKIE, BRANCH_COOKIE, REGION_COOKIE, verifySession } from './session';
 
 export async function getAdminSession() {
   return verifySession(cookies().get(ADMIN_COOKIE)?.value, 'admin');
@@ -7,6 +7,10 @@ export async function getAdminSession() {
 
 export async function getBranchSession() {
   return verifySession(cookies().get(BRANCH_COOKIE)?.value, 'branch');
+}
+
+export async function getRegionSession() {
+  return verifySession(cookies().get(REGION_COOKIE)?.value, 'region');
 }
 
 /** 由請求標頭推得對外網址（產生問卷連結、QR Code 用） */

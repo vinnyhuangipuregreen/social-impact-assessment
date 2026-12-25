@@ -4,7 +4,7 @@ export const TABLES = [
   'sia_participants', 'sia_responses', 'sia_notifications', 'sia_parameters', 'sia_settings', 'sia_audit_logs', 'sia_line_bindings', 'sia_lifecycle_history', 'sia_lifecycle_events', 'sia_event_archive', 'sia_question_sets',
 ] as const;
 
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 
 export const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS sia_regions (

@@ -22,7 +22,7 @@ export async function listOrganization(opts: { includeInactive?: boolean } = {})
             CASE WHEN b.pin_hash <> '' THEN 1 ELSE 0 END AS has_pin,
             (SELECT COUNT(*) FROM sia_events e WHERE e.branch_id = b.id) AS events
      FROM sia_branches b JOIN sia_regions r ON r.id = b.region_id
-     ${opts.includeInactive ? '' : 'WHERE b.active = 1'}
+     WHERE b.code NOT LIKE 'HQ-%' ${opts.includeInactive ? '' : 'AND b.active = 1'}
      ORDER BY b.code`);
   return rows.map(({ ref_urls, active, has_pin, events, ...b }) => ({
     ...b, refs: safeJson<string[]>(ref_urls, []), active: Number(active) === 1, login_enabled: Number(has_pin) === 1, events: Number(events),
@@ -37,7 +37,7 @@ export async function listOrgRegions(): Promise<OrgRegion[]> {
             (SELECT COUNT(*) FROM sia_branches b WHERE b.region_id = r.id AND b.active = 1) AS active,
             (SELECT COUNT(*) FROM sia_events e JOIN sia_branches b ON b.id = e.branch_id WHERE b.region_id = r.id) AS events,
             (SELECT COUNT(*) FROM sia_branches b WHERE b.region_id = r.id AND b.active = 1 AND (b.verify_status <> '原有資料' OR b.discrepancy <> '')) AS toVerify
-     FROM sia_regions r ORDER BY r.code`);
+     FROM sia_regions r WHERE r.code NOT LIKE 'HQ-%' ORDER BY r.code`);
   return rows.map((r) => ({ ...r, branches: Number(r.branches), active: Number(r.active), events: Number(r.events), toVerify: Number(r.toVerify) }));
 }
 
