@@ -20,13 +20,14 @@ export function Card({ children, className, title, action, subtitle }: { childre
   );
 }
 
-export function PageHeader({ title, desc, action, eyebrow }: { title: ReactNode; desc?: ReactNode; action?: ReactNode; eyebrow?: ReactNode }) {
+/** wideDesc：說明文字不限制寬度（畫面夠寬時不斷行，窄螢幕仍會自動換行） */
+export function PageHeader({ title, desc, action, eyebrow, wideDesc }: { title: ReactNode; desc?: ReactNode; action?: ReactNode; eyebrow?: ReactNode; wideDesc?: boolean }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
+      <div className={wideDesc ? 'min-w-0 flex-1' : undefined}>
         {eyebrow && <div className="mb-1 text-[14px] font-bold tracking-[0.2em] text-gold-700">{eyebrow}</div>}
         <h1 className="text-[26px] sm:text-[30px]">{title}</h1>
-        {desc && <p className="mt-1 max-w-3xl text-ink-soft">{desc}</p>}
+        {desc && <p className={wideDesc ? 'mt-1 text-ink-soft' : 'mt-1 max-w-3xl text-ink-soft'}>{desc}</p>}
       </div>
       {action && <div className="flex flex-wrap gap-2">{action}</div>}
     </div>
