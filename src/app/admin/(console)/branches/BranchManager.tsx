@@ -109,7 +109,6 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[15px] text-ink-mute">已開通 {fmtNum(enabled)} 個分會・啟用中 {fmtNum(branches.filter((b) => b.active).length)} 個</span>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/admin/branches/pin-batches" className="btn-ghost btn-sm min-h-[44px]"><History className="h-4 w-4" />批次發送歷程</Link>
           <ImportPanel />
         </div>
       </div>
@@ -160,6 +159,9 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
         <label className="flex items-center gap-1.5 text-[15px]"><input type="checkbox" className="h-5 w-5 accent-forest" checked={includeEnabled} onChange={(e) => setIncludeEnabled(e.target.checked)} />已開通的分會也重設（舊驗證碼會失效）</label>
         <button type="button" className="btn-primary btn-sm ml-auto min-h-[44px]" disabled={!!sending || willSend === 0} onClick={batchSend}>
           <Send className="h-4 w-4" />{sending ? `發送中 ${sending.done}/${sending.total}…` : `批次發送核發碼${willSend ? `（${willSend}）` : ''}`}</button>
+        <Link href="/admin/branches/pin-batches" className="btn-ghost btn-sm min-h-[44px]"><History className="h-4 w-4" />批次發送歷程</Link>
+        {pickedList.length > 0 && willSend === 0 && !sending && (
+          <p className="w-full text-right text-[14px] font-bold text-gold-700">勾選的都是已開通分會，請勾選「已開通的分會也重設」才能發送</p>)}
       </div>
 
       <div className="rtable-wrap card overflow-x-auto">

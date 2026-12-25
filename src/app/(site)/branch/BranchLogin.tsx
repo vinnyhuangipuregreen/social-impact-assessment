@@ -50,14 +50,14 @@ export function BranchLogin({ demo }: { demo: { code: string; name: string; regi
           <div className="mt-2 flex items-start gap-2 rounded-xl bg-forest-50 px-4 py-3 text-forest">
             <Building2 className="mt-0.5 h-5 w-5 shrink-0" />
             <div><b>{found.code} {found.name}</b><div className="text-[15px] text-ink-soft">督導區：{found.region}</div>
-              {!found.loginEnabled && <div className="text-[15px] font-bold text-gold-700">此分會尚未開通登入，請聯繫總會核發驗證碼</div>}</div>
+              {!found.loginEnabled && <div className="text-[15px] font-bold text-gold-700">此分會尚未開通登入，請聯繫總會取得核發碼</div>}</div>
           </div>
         )}
         {found === 'none' && <p className="err">查無此分會代碼，請確認後再輸入</p>}
-        <label className="label mt-4" htmlFor="pin">6 位數驗證碼</label>
+        <label className="label mt-4" htmlFor="pin">6 位數核發碼</label>
         <input id="pin" className="input tracking-[0.4em]" inputMode="numeric" maxLength={6} placeholder="••••••" value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="current-password" />
-        <p className="hint">分會代碼為英文字母加 3 位數字（如 A101）。驗證碼由總會核發，交接時可請管理員重設。</p>
+        <p className="hint">分會代碼為英文字母加 3 位數字（如 A101）。核發碼由總會提供，交接時可請管理員重設。</p>
         {err && <p className="err" role="alert">{err}</p>}
         <button className="btn-primary mt-6 w-full" disabled={busy || !code || pin.length !== 6}><LogIn className="h-5 w-5" />{busy ? '登入中…' : '登入籌備專區'}</button>
       </form>
@@ -70,7 +70,7 @@ export function BranchLogin({ demo }: { demo: { code: string; name: string; regi
               {demo.map((d) => (
                 <li key={d.code}>
                   <button type="button" className="flex w-full items-center justify-between py-2.5 text-left hover:text-forest" onClick={() => { setCode(d.code); setPin(d.pin ?? ''); }}>
-                    <span><b className="font-mono">{d.code}</b> {d.name}<span className="ml-1 text-[14px] text-ink-mute">（{d.region}）</span></span>{d.pin ? <span className="font-mono text-[15px] text-ink-mute">{d.pin}</span> : <span className="text-[14px] text-ink-mute">驗證碼由總會核發</span>}
+                    <span><b className="font-mono">{d.code}</b> {d.name}<span className="ml-1 text-[14px] text-ink-mute">（{d.region}）</span></span>{d.pin ? <span className="font-mono text-[15px] text-ink-mute">{d.pin}</span> : <span className="text-[14px] text-ink-mute">核發碼由總會提供</span>}
                   </button>
                 </li>
               ))}

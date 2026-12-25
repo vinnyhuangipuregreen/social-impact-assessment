@@ -31,17 +31,17 @@ export async function sendBranchPinMail(branchId: string, pin: string, kind: '�
 
   const login = `${siteUrl()}/branch`;
   const when = twTime();
-  const subject = `${test ? '【測試】' : ''}SIA 分會登入驗證碼通知｜${b.code} ${b.name}`;
+  const subject = `${test ? '【測試】' : ''}SIA 分會登入核發碼通知｜${b.code} ${b.name}`;
   const notes = [
-    `本驗證碼由總會於 ${when} ${kind}${kind === '重設' ? '，舊的驗證碼已立即失效' : ''}。`,
+    `本核發碼由總會於 ${when} ${kind}${kind === '重設' ? '，舊的核發碼已立即失效' : ''}。`,
     '請妥善保管，勿轉寄或公開；如需更換，請聯繫總會重設。',
-    '如果您沒有申請這組驗證碼，請忽略本信並通知總會。',
+    '如果您沒有申請這組核發碼，請忽略本信並通知總會。',
   ];
   const testLine = `【測試信件】正式上線後，本信將寄給分會信箱：${b.email || '（未設定）'}`;
   const text = [
     ...(test ? [testLine, ''] : []),
-    `${b.code} ${b.name} 您好：`, '', '您的 SIA 分會籌備專區登入驗證碼如下：', '',
-    `　分會代碼：${b.code}`, `　登入驗證碼：${pin}`, '', `登入網址：${login}`, '',
+    `${b.code} ${b.name} 您好：`, '', '您的 SIA 分會籌備專區登入核發碼如下：', '',
+    `　分會代碼：${b.code}`, `　登入核發碼：${pin}`, '', `登入網址：${login}`, '',
     ...notes.map((n) => `・${n}`), '', '佛光 SIA 社會影響力評估平台', '（本信由系統自動寄出，請勿直接回覆）',
   ].join('\n');
   const html = `<!doctype html><html lang="zh-Hant"><body style="margin:0;background:#F8FAF8;font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;color:#1E2923">
@@ -49,13 +49,13 @@ export async function sendBranchPinMail(branchId: string, pin: string, kind: '�
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #DDE5DD">
 ${test ? `<tr><td style="background:#FFF6DD;color:#6B5314;font-size:14px;font-weight:bold;padding:10px 24px">${esc(testLine)}</td></tr>` : ''}
 <tr><td style="background:#0B5D27;padding:20px 24px"><div style="color:#C9A23F;font-size:13px;font-weight:bold;letter-spacing:2px">SIA 社會影響力評估</div>
-<div style="color:#fff;font-size:20px;font-weight:bold;margin-top:4px">分會登入驗證碼通知</div></td></tr>
+<div style="color:#fff;font-size:20px;font-weight:bold;margin-top:4px">分會登入核發碼通知</div></td></tr>
 <tr><td style="padding:24px;font-size:16px;line-height:1.7">
 <p style="margin:0 0 12px">${esc(b.code)} ${esc(b.name)} 您好：</p>
-<p style="margin:0 0 16px">您的 SIA 分會籌備專區登入驗證碼如下：</p>
+<p style="margin:0 0 16px">您的 SIA 分會籌備專區登入核發碼如下：</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="background:#F1F7EC;border-radius:12px;width:100%"><tr><td style="padding:16px 20px">
 <div style="font-size:14px;color:#55625A">分會代碼</div><div style="font-size:20px;font-weight:bold;font-family:Consolas,monospace">${esc(b.code)}</div>
-<div style="font-size:14px;color:#55625A;margin-top:10px">登入驗證碼</div><div style="font-size:30px;font-weight:bold;letter-spacing:6px;color:#0B5D27;font-family:Consolas,monospace">${esc(pin)}</div>
+<div style="font-size:14px;color:#55625A;margin-top:10px">登入核發碼</div><div style="font-size:30px;font-weight:bold;letter-spacing:6px;color:#0B5D27;font-family:Consolas,monospace">${esc(pin)}</div>
 </td></tr></table>
 <p style="margin:20px 0"><a href="${esc(login)}" style="display:inline-block;background:#65B307;color:#fff;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:10px">前往分會籌備專區登入</a></p>
 <ul style="margin:0;padding-left:20px;font-size:14px;color:#55625A">${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
@@ -65,7 +65,7 @@ ${test ? `<tr><td style="background:#FFF6DD;color:#6B5314;font-size:14px;font-we
 
   const r = await sendMail({ to, subject, text, html, fromName });
   await audit('system', r.ok ? 'mail.branch_pin' : 'mail.branch_pin_failed', branchId,
-    `${kind}驗證碼通知 ${b.code} → ${to}${test ? '（測試）' : ''}${r.ok ? '' : `：${r.error}`}`);
+    `${kind}核發碼通知 ${b.code} → ${to}${test ? '（測試）' : ''}${r.ok ? '' : `：${r.error}`}`);
   return r.ok ? { sent: true, to, test } : { sent: false, to, test, error: r.error };
 }
 
