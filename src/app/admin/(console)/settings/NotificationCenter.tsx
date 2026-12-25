@@ -163,7 +163,7 @@ export function NotificationCenter({ stats: initialStats, due, upcoming, recent,
           <tbody>
             {list.map((n) => (
               <tr key={n.id}>
-                <td><input type="checkbox" className="h-5 w-5 accent-forest" aria-label="選取" checked={selected.includes(n.id)} disabled={!!n.stage_locked}
+                <td><input type="checkbox" className="h-5 w-5 accent-forest" aria-label="選取" checked={selected.includes(n.id)} disabled={!!n.stage_locked || !!n.waiting_for}
                   onChange={(e) => setSelected(e.target.checked ? [...selected, n.id] : selected.filter((x) => x !== n.id))} /></td>
                 <td className="min-w-[160px] font-bold leading-snug">{n.event_name}</td>
                 <td className="min-w-[72px] leading-snug">{STAGE_META[n.stage].label}</td>
@@ -190,9 +190,10 @@ export function NotificationCenter({ stats: initialStats, due, upcoming, recent,
                     <div className="mt-1"><CopyButton text={rebindText(n)} label="複製通知文字" /></div>)}
                 </td>
                 <td className="text-right">
-                  <button className="btn-outline btn-sm whitespace-nowrap" onClick={() => setConfirm(n)} disabled={!!busy || !!n.stage_locked}>
+                  <button className="btn-outline btn-sm whitespace-nowrap" onClick={() => setConfirm(n)} disabled={!!busy || !!n.stage_locked || !!n.waiting_for}>
                     <Send className="h-4 w-4" />{(n.send_count ?? 0) > 0 ? '重新發送' : '發送'}
                   </button>
+                  {!n.stage_locked && n.waiting_for && <div className="mt-1 text-[13px] leading-snug text-gold-700">等 {n.waiting_for} 填寫後才發送</div>}
                   {!!n.stage_locked && <div className="mt-1 text-[13px] leading-snug text-gold-700">{n.stage} 尚未開放{n.opens_on ? `（${n.opens_on.replace(/-/g, '/')} 開放）` : ''}</div>}
                 </td>
               </tr>

@@ -60,6 +60,31 @@ export function rebindTarget(stages: Record<Stage, { state: string; opensOn: str
   return { stage: null, opensOn: null }; // 問卷都已截止，不需要重新綁定
 }
 
+/**
+ * 一次只推播一個階段：同一位參加者、同一個活動，前面的階段（T1～）還在開放中又還沒填寫時，後面的階段先不發送。
+ * 回傳「正在等待哪一個階段」，沒有要等的就回傳 null。
+ */
+async function earlierBlocker(rows: { event_id: string; participant_id: string; stage: Stage }[], lock: (r: { event_id: string; stage: Stage }) => LockInfo) {
+  const pairs = [...new Set(rows.map((r) => `${r.event_id}|${r.participant_id}`))];
+  const answered = new Set<string>();
+  for (let i = 0; i < pairs.length; i += 200) {
+    const chunk = pairs.slice(i, i + 200).map((k) => k.split('|'));
+    if (!chunk.length) continue;
+    const got = await all<{ event_id: string; participant_id: string; stage: string }>(
+      `SELECT event_id, participant_id, stage FROM sia_responses WHERE ${chunk.map(() => '(event_id = ? AND participant_id = ?)').join(' OR ')}`, chunk.flat());
+    for (const g of got) answered.add(`${g.event_id}|${g.participant_id}|${g.stage}`);
+  }
+  return (n: { event_id: string; participant_id: string; stage: Stage }): Stage | null => {
+    for (const s of ['T1', 'T2', 'T3'] as Stage[]) {
+      if (s >= n.stage) break;
+      if (answered.has(`${n.event_id}|${n.participant_id}|${s}`)) continue;
+      if (lock({ event_id: n.event_id, stage: s }).closed) continue;
+      return s;
+    }
+    return null;
+  };
+}
+
 export interface NotifyQuery { status?: string; scope?: 'due' | 'upcoming' | 'all'; limit?: number; eventId?: string; q?: string }
 
 export async function listNotifications(q: NotifyQuery = {}): Promise<NotificationRow[]> {
@@ -89,10 +114,12 @@ export async function listNotifications(q: NotifyQuery = {}): Promise<Notificati
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order} LIMIT ?`, args)
     .then(async (rows) => {
       const lock = await stageLocks(rows);
+      const waitFor = await earlierBlocker(rows, lock);
       return rows.map((r) => {
         const l = lock(r);
         return { ...r, send_count: Number(r.send_count ?? 0), line_bound: Number(r.line_bound ?? 0), participant_name: r.participant_name ? maskName(r.participant_name) : '',
-          stage_locked: l.locked ? 1 : 0, opens_on: l.opensOn, rebind_stage: l.rebindStage, rebind_opens_on: l.rebindOpensOn };
+          stage_locked: l.locked ? 1 : 0, opens_on: l.opensOn, rebind_stage: l.rebindStage, rebind_opens_on: l.rebindOpensOn,
+          waiting_for: r.status === 'pending' ? waitFor(r) : null };
       });
     });
 }
@@ -160,9 +187,10 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
     `SELECT n.*, e.name AS event_name, p.phone_masked, p.line_user_id FROM sia_notifications n
      JOIN sia_events e ON e.id = n.event_id JOIN sia_participants p ON p.id = n.participant_id
      WHERE ${where} ORDER BY n.scheduled_at LIMIT ?`, args);
-  let sent = 0, failed = 0, skipped = 0, notOpen = 0;
+  let sent = 0, failed = 0, skipped = 0, notOpen = 0, waiting = 0;
   const reasons = new Map<string, number>();
   const lock = await stageLocks(rows);
+  const waitFor = await earlierBlocker(rows, lock);
   for (const n of rows) {
     // 問卷尚未開放：不發送、維持「待發送」，等開放當天由排程自動發送
     if (lock(n).locked) { notOpen++; continue; }
@@ -171,6 +199,8 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
       await run(`UPDATE sia_notifications SET status = 'skipped', error = ? WHERE id = ?`, [CLOSED_MSG, n.id]);
       skipped++; reasons.set(CLOSED_MSG, (reasons.get(CLOSED_MSG) ?? 0) + 1); continue;
     }
+    // 一次只推播一個階段：前一階段還沒填寫（且仍開放）時先不發送，維持「待發送」
+    if (waitFor(n)) { waiting++; continue; }
     const msg = buildMessage(n, n.line_user_id, await inviteToken(n.participant_id, n.event_id, n.stage));
     const res = await driver.send(msg, cfg);
     const status = res.ok ? 'sent' : res.skip ? 'skipped' : 'failed';
@@ -181,9 +211,10 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
     if (!res.ok && res.error) reasons.set(res.error, (reasons.get(res.error) ?? 0) + 1);
   }
   if (notOpen) reasons.set(`問卷尚未開放，未發送`, notOpen);
+  if (waiting) reasons.set(`等待前一階段問卷填寫後再發送`, waiting);
   const reasonText = [...reasons.entries()].map(([r, c]) => `${r}（${c}）`).join('；');
-  await audit(opts.actor ?? 'scheduler', 'notify.dispatch', driver.name, `處理 ${rows.length} 筆：成功 ${sent}、略過 ${skipped}、失敗 ${failed}${notOpen ? `、尚未開放 ${notOpen}` : ''}${reasonText ? `｜${reasonText}` : ''}`);
-  return { processed: rows.length, sent, failed, skipped, notOpen, driver: driver.name, reasons: [...reasons.keys()] };
+  await audit(opts.actor ?? 'scheduler', 'notify.dispatch', driver.name, `處理 ${rows.length} 筆：成功 ${sent}、略過 ${skipped}、失敗 ${failed}${notOpen ? `、尚未開放 ${notOpen}` : ''}${waiting ? `、等待前一階段 ${waiting}` : ''}${reasonText ? `｜${reasonText}` : ''}`);
+  return { processed: rows.length, sent, failed, skipped, notOpen, waiting, driver: driver.name, reasons: [...reasons.keys()] };
 }
 
 export async function testDriver(name: string) {
