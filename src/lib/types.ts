@@ -110,4 +110,6 @@ export interface NotificationRow {
   scheduled_at: string; sent_at: string | null; payload: string; error: string | null;
   send_count?: number; participant_name?: string; is_fgs?: number; fgs_branch?: string; supervisor_area?: string;
   line_bound?: number;
+  /** 此階段問卷是否仍未開放（未開放時不可發送） */
+  stage_locked?: number; opens_on?: string | null;
 }

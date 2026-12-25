@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getDb, dbMode } from '../src/adapters/db';
 import { createSchema, dropSiaTables, seed, tableCounts } from '../src/services/bootstrap';
-import { upgradeToV8, upgradeToV10, upgradeToV12, upgradeToV13, upgradeToV14, upgradeToV15, upgradeToV16 } from '../src/services/migrations';
+import { upgradeToV8, upgradeToV10, upgradeToV12, upgradeToV13, upgradeToV14, upgradeToV15, upgradeToV16, upgradeToV17 } from '../src/services/migrations';
 
 const mode = process.argv.includes('--replace') ? 'replace' : process.argv.includes('--reset') ? 'reset' : 'setup';
 
@@ -60,6 +60,7 @@ async function main() {
     await upgradeToV14(); // 停用日期
     await upgradeToV15(); // 核發日期
     await upgradeToV16(); // 批次發送核發碼歷程
+    await upgradeToV17(); // 恢復提早發送的推播
     console.log(`✔ 已寫入示範資料：${r.participants} 位參加者、${r.responses} 份問卷`);
   } else {
     console.log('• 已有資料，略過示範資料寫入');

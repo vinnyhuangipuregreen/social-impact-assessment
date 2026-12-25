@@ -51,6 +51,8 @@ h1, h2, h3, h4 { @apply text-ink font-bold tracking-wide; }
   .table-base th { @apply whitespace-nowrap border-b-2 border-line bg-forest-50 px-3 py-2.5 font-bold text-forest; }
   .table-base td { @apply border-b border-line px-3 py-2.5 align-middle; }
   .table-base tr:hover td { @apply bg-canvas; }
+  /* 推播排程表：欄位較多，縮小間距讓所有欄位不需橫向捲動 */
+  .nc-table th, .nc-table td { @apply px-2; }
 }
 
 /* ───── 響應式基礎 ───── */

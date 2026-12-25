@@ -7,6 +7,7 @@ import type { NotificationRow, Stage } from '@/lib/types';
 import { STAGE_META } from '@/lib/types';
 import { addDays, maskName, taipeiMorningIso, shortId } from '@/lib/util';
 import { cycleForEvent, getLifecycle } from './lifecycle';
+import { getEvent } from './events';
 import type { InValue } from '@libsql/client';
 
 export function publicBaseUrl(): string {
@@ -31,6 +32,19 @@ export async function scheduleFollowups(eventId: string, eventDate: string, part
 export async function markAnswered(eventId: string, participantId: string, stage: Stage): Promise<void> {
   await run(`UPDATE sia_notifications SET status='skipped', error='已填答' WHERE event_id=? AND participant_id=? AND stage=? AND status='pending'`,
     [eventId, participantId, stage]);
+}
+
+/** 查詢各筆推播的問卷是否仍未開放（依活動套用的問卷週期與時間鎖） */
+async function stageLocks(rows: { event_id: string; stage: Stage }[]) {
+  const map = new Map<string, { locked: boolean; opensOn: string | null }>();
+  for (const id of [...new Set(rows.map((r) => r.event_id))]) {
+    const ev = await getEvent(id);
+    for (const s of ['T0', 'T1', 'T2', 'T3'] as Stage[]) {
+      const st = ev?.stages[s];
+      map.set(`${id}|${s}`, { locked: st?.state === 'locked', opensOn: st?.opensOn ?? null });
+    }
+  }
+  return (r: { event_id: string; stage: Stage }) => map.get(`${r.event_id}|${r.stage}`) ?? { locked: false, opensOn: null };
 }
 
 export interface NotifyQuery { status?: string; scope?: 'due' | 'upcoming' | 'all'; limit?: number; eventId?: string; q?: string }
@@ -60,7 +74,14 @@ export async function listNotifications(q: NotifyQuery = {}): Promise<Notificati
      FROM sia_notifications n
      JOIN sia_events e ON e.id = n.event_id JOIN sia_participants p ON p.id = n.participant_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order} LIMIT ?`, args)
-    .then((rows) => rows.map((r) => ({ ...r, send_count: Number(r.send_count ?? 0), line_bound: Number(r.line_bound ?? 0), participant_name: r.participant_name ? maskName(r.participant_name) : '' })));
+    .then(async (rows) => {
+      const lock = await stageLocks(rows);
+      return rows.map((r) => {
+        const l = lock(r);
+        return { ...r, send_count: Number(r.send_count ?? 0), line_bound: Number(r.line_bound ?? 0), participant_name: r.participant_name ? maskName(r.participant_name) : '',
+          stage_locked: l.locked ? 1 : 0, opens_on: l.opensOn };
+      });
+    });
 }
 
 export async function notificationStats() {
@@ -116,9 +137,12 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
     `SELECT n.*, e.name AS event_name, p.phone_masked, p.line_user_id FROM sia_notifications n
      JOIN sia_events e ON e.id = n.event_id JOIN sia_participants p ON p.id = n.participant_id
      WHERE ${where} ORDER BY n.scheduled_at LIMIT ?`, args);
-  let sent = 0, failed = 0, skipped = 0;
+  let sent = 0, failed = 0, skipped = 0, notOpen = 0;
   const reasons = new Map<string, number>();
+  const lock = await stageLocks(rows);
   for (const n of rows) {
+    // 問卷尚未開放：不發送、維持「待發送」，等開放當天由排程自動發送
+    if (lock(n).locked) { notOpen++; continue; }
     const msg = buildMessage(n, n.line_user_id);
     const res = await driver.send(msg, cfg);
     const status = res.ok ? 'sent' : res.skip ? 'skipped' : 'failed';
@@ -128,9 +152,10 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
     if (res.ok) sent++; else if (res.skip) skipped++; else failed++;
     if (!res.ok && res.error) reasons.set(res.error, (reasons.get(res.error) ?? 0) + 1);
   }
+  if (notOpen) reasons.set(`問卷尚未開放，未發送`, notOpen);
   const reasonText = [...reasons.entries()].map(([r, c]) => `${r}（${c}）`).join('；');
-  await audit(opts.actor ?? 'scheduler', 'notify.dispatch', driver.name, `處理 ${rows.length} 筆：成功 ${sent}、略過 ${skipped}、失敗 ${failed}${reasonText ? `｜${reasonText}` : ''}`);
-  return { processed: rows.length, sent, failed, skipped, driver: driver.name, reasons: [...reasons.keys()] };
+  await audit(opts.actor ?? 'scheduler', 'notify.dispatch', driver.name, `處理 ${rows.length} 筆：成功 ${sent}、略過 ${skipped}、失敗 ${failed}${notOpen ? `、尚未開放 ${notOpen}` : ''}${reasonText ? `｜${reasonText}` : ''}`);
+  return { processed: rows.length, sent, failed, skipped, notOpen, driver: driver.name, reasons: [...reasons.keys()] };
 }
 
 export async function testDriver(name: string) {

@@ -23,6 +23,13 @@ const SCOPE: Record<Tab, string> = { due: 'due', upcoming: 'upcoming', log: 'all
 
 const who = (n: NotificationRow) => participantLine({ name: n.participant_name, is_fgs: n.is_fgs, fgs_branch: n.fgs_branch, supervisor_area: n.supervisor_area });
 
+/** 日期與時間分兩行，讓表格不需要橫向捲動 */
+function DateTime({ iso }: { iso: string | null | undefined }) {
+  const s = fmtDateTime(iso);
+  const [d, t] = s.split(' ');
+  return t ? <span className="leading-snug">{d}<span className="block text-ink-mute">{t}</span></span> : <span>{s}</span>;
+}
+
 /** 確認單筆發送的彈跳視窗 */
 function ConfirmSend({ n, busy, onCancel, onConfirm }: { n: NotificationRow; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
   const rows: [string, string][] = [
@@ -138,22 +145,22 @@ export function NotificationCenter({ stats: initialStats, due, upcoming, recent,
       {q.trim() && <p className="mb-2 text-[14px] text-ink-mute">{loading ? '搜尋中…' : `找到 ${list.length} 筆${list.length >= 200 ? '（最多顯示 200 筆，請輸入更精確的關鍵字）' : ''}`}</p>}
 
       <div className="rtable-wrap -mx-5 overflow-auto sm:-mx-6 md:max-h-[520px]">
-        <table className="table-base rtable min-w-[1040px]">
+        <table className="table-base rtable nc-table w-full">
           <thead className="sticky top-0 z-[1]">
             <tr>
-              <th className="w-10"></th><th>活動</th><th>階段</th><th>參加者</th><th>通道</th><th>排程時間</th><th>發送時間</th>
-              <th className="text-center">發送次數</th><th>狀態</th><th className="text-right">操作</th>
+              <th className="w-8"></th><th>活動</th><th>階段</th><th>參加者</th><th>通道</th><th>排程時間</th><th>發送時間</th>
+              <th className="text-center">發送<br />次數</th><th>狀態</th><th className="text-right">操作</th>
             </tr>
           </thead>
           <tbody>
             {list.map((n) => (
               <tr key={n.id}>
-                <td><input type="checkbox" className="h-5 w-5 accent-forest" aria-label="選取" checked={selected.includes(n.id)}
+                <td><input type="checkbox" className="h-5 w-5 accent-forest" aria-label="選取" checked={selected.includes(n.id)} disabled={!!n.stage_locked}
                   onChange={(e) => setSelected(e.target.checked ? [...selected, n.id] : selected.filter((x) => x !== n.id))} /></td>
-                <td className="whitespace-nowrap font-bold">{n.event_name}</td>
-                <td className="whitespace-nowrap">{STAGE_META[n.stage].label}</td>
+                <td className="min-w-[160px] font-bold leading-snug">{n.event_name}</td>
+                <td className="min-w-[72px] leading-snug">{STAGE_META[n.stage].label}</td>
                 <td>
-                  <ParticipantCell phone={n.phone_masked} name={n.participant_name} is_fgs={n.is_fgs} fgs_branch={n.fgs_branch} supervisor_area={n.supervisor_area} />
+                  <ParticipantCell wrap phone={n.phone_masked} name={n.participant_name} is_fgs={n.is_fgs} fgs_branch={n.fgs_branch} supervisor_area={n.supervisor_area} />
                   {n.line_bound ? (
                     <div className="mt-1"><ResetLineButton participantId={n.participant_id} phone={n.phone_masked} name={n.participant_name} is_fgs={n.is_fgs}
                       fgs_branch={n.fgs_branch} supervisor_area={n.supervisor_area}
@@ -161,8 +168,8 @@ export function NotificationCenter({ stats: initialStats, due, upcoming, recent,
                   ) : null}
                 </td>
                 <td>{CHANNEL[n.channel] ?? n.channel}</td>
-                <td className="whitespace-nowrap tabular-nums">{fmtDateTime(n.scheduled_at)}</td>
-                <td className="whitespace-nowrap tabular-nums">{fmtDateTime(n.sent_at)}</td>
+                <td className="whitespace-nowrap tabular-nums"><DateTime iso={n.scheduled_at} /></td>
+                <td className="whitespace-nowrap tabular-nums"><DateTime iso={n.sent_at} /></td>
                 <td className="text-center tabular-nums">
                   <span className={cn('inline-block min-w-[2rem] rounded-full px-2 py-0.5 font-bold', (n.send_count ?? 0) > 1 ? 'bg-gold-50 text-gold-700' : (n.send_count ?? 0) === 1 ? 'bg-sprout-50 text-sprout-700' : 'text-ink-mute')}>
                     {n.send_count ?? 0}
@@ -173,9 +180,10 @@ export function NotificationCenter({ stats: initialStats, due, upcoming, recent,
                   {n.error && (n.status === 'failed' || n.status === 'skipped') && <div className={cn('max-w-[240px] text-[13px]', n.status === 'failed' ? 'text-red-700' : 'text-ink-mute')}>{n.error}</div>}
                 </td>
                 <td className="text-right">
-                  <button className="btn-outline btn-sm whitespace-nowrap" onClick={() => setConfirm(n)} disabled={!!busy}>
+                  <button className="btn-outline btn-sm whitespace-nowrap" onClick={() => setConfirm(n)} disabled={!!busy || !!n.stage_locked}>
                     <Send className="h-4 w-4" />{(n.send_count ?? 0) > 0 ? '重新發送' : '發送'}
                   </button>
+                  {!!n.stage_locked && <div className="mt-1 text-[13px] leading-snug text-gold-700">{n.stage} 尚未開放{n.opens_on ? `（${n.opens_on.replace(/-/g, '/')} 開放）` : ''}</div>}
                 </td>
               </tr>
             ))}

@@ -47,6 +47,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 14) await upgradeToV14();
   if (ver < 15) await upgradeToV15();
   if (ver < 16) await upgradeToV16();
+  if (ver < 17) await upgradeToV17();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -376,4 +377,16 @@ export async function upgradeToV16(): Promise<void> {
     code TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT '核發',
     status TEXT NOT NULL DEFAULT 'pending', sent_to TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '', sent_at TEXT)`);
   await db.execute('CREATE INDEX IF NOT EXISTS idx_sia_pin_batch_items_batch ON sia_pin_batch_items(batch_id)');
+}
+
+/** v17：問卷尚未開放卻被手動提早發送的推播，恢復成「待發送」，讓它在開放當天自動發送 */
+export async function upgradeToV17(): Promise<void> {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const rs = await db.execute({ sql: `UPDATE sia_notifications SET status = 'pending', error = NULL
+    WHERE scheduled_at > ? AND (status IN ('sent','failed') OR (status = 'skipped' AND COALESCE(error,'') <> '已填答'))`, args: [now] });
+  if (rs.rowsAffected) {
+    await db.execute({ sql: `INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES ('system','notify.restore_premature','sia_notifications',?)`,
+      args: [`恢復 ${rs.rowsAffected} 筆提早發送的推播為待發送`] });
+  }
 }
