@@ -5,18 +5,11 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, RotateCcw, KeyRound, Power, X, Send, History } from 'lucide-react';
 import { api } from '@/lib/client';
 import type { BranchAccount } from '@/services/branches';
-import { cn, fmtDateTime, fmtNum } from '@/lib/util';
+import { cn, compareRegionName, fmtDateTime, fmtNum } from '@/lib/util';
 import { ImportPanel } from './ImportPanel';
 
 const PAGE_SIZES = [20, 50, 100] as const;
 const AREA_ORDER = ['北區', '桃竹苗區', '中區', '南區'];
-const ZH_NUM: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
-/** 督導區排序鍵：「第一區」→「第001區」，讓第十區排在第九區之後 */
-const regionKey = (n: string) => n.replace(/第([一二三四五六七八九十]+)區/g, (_, t: string) => {
-  const v = t.length === 1 ? (ZH_NUM[t] ?? 0) : t[0] === '十' ? 10 + (ZH_NUM[t[1]] ?? 0) : (ZH_NUM[t[0]] ?? 0) * 10 + (ZH_NUM[t[2]] ?? 0);
-  return `第${String(v).padStart(3, '0')}區`;
-});
-
 export function BranchManager({ branches, initialQ }: { branches: BranchAccount[]; initialQ: string }) {
   const router = useRouter();
   // 搜尋條件：區域、督導區、分會代碼、分會名稱、開通狀態、含停用
@@ -42,7 +35,7 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
     .sort((a, b) => (AREA_ORDER.indexOf(a) + 1 || 99) - (AREA_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b, 'zh-Hant-TW')), [branches]);
   // 督導區選單跟著區域連動
   const regions = useMemo(() => [...new Set(branches.filter((b) => !f.area || b.area === f.area).map((b) => b.region_name ?? '').filter(Boolean))]
-    .sort((a, b) => regionKey(a).localeCompare(regionKey(b), 'zh-Hant-TW')), [branches, f.area]);
+    .sort(compareRegionName), [branches, f.area]);
   const setField = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const v = e.target.value;
     setF(k === 'area' ? { ...f, area: v, region: '' } : { ...f, [k]: v }); setPage(0);
@@ -56,7 +49,9 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
       (!f.area || b.area === f.area) &&
       (!f.region || b.region_name === f.region) &&
       (!code || b.code.toUpperCase().includes(code)) &&
-      (!name || b.name.includes(name)));
+      (!name || b.name.includes(name)))
+      // 依隸屬督委會名稱、分會名稱排序；國字編號依一、二、三…十
+      .sort((a, b) => compareRegionName(a.region_name ?? '', b.region_name ?? '') || compareRegionName(a.name, b.name) || a.code.localeCompare(b.code));
   }, [branches, f, login, showInactive, touched]);
   const anyFilter = Object.values(f).some(Boolean) || !!login || showInactive;
   const pages = Math.max(1, Math.ceil(filtered.length / size));

@@ -89,7 +89,7 @@ export function safeJson<T>(s: unknown, fallback: T): T {
   try { return JSON.parse(s) as T; } catch { return fallback; }
 }
 
-// ── 督導區名稱排序：依名稱排序，「第一區」～「第十區」等國字編號依數字大小（一、二、三…十） ──
+// ── 名稱排序（督導區、分會）：依名稱排序，「第一區」「第二分會」等國字編號依數字大小（一、二、三…十） ──
 const ZH_DIGIT: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 function zhNum(t: string): number {
   if (t === '十') return 10;
@@ -97,9 +97,9 @@ function zhNum(t: string): number {
   if (t.length >= 2 && t[1] === '十') return (ZH_DIGIT[t[0]] ?? 0) * 10 + (ZH_DIGIT[t[2]] ?? 0);
   return ZH_DIGIT[t] ?? 0;
 }
-/** 排序鍵：「北市南第一區」→「北市南第001區」 */
+/** 排序鍵：「北市南第一區」→「北市南第001區」、「士林第十二分會」→「士林第012分會」 */
 export function regionSortKey(name: string): string {
-  return name.replace(/第([一二三四五六七八九十]+)區/g, (_, n: string) => `第${String(zhNum(n)).padStart(3, '0')}區`)
+  return name.replace(/第([一二三四五六七八九十]+)/g, (_, n: string) => `第${String(zhNum(n)).padStart(3, '0')}`)
     .replace(/\d+/g, (d) => d.padStart(3, '0'));
 }
 export function compareRegionName(a: string, b: string): number {
