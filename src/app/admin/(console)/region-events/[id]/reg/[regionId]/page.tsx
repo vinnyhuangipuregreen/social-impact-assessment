@@ -23,7 +23,7 @@ export default async function AdminGroupReg({ params, searchParams }: { params: 
     <>
       <Link href={back} className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回團報狀況</Link>
       <PageHeader eyebrow={`${ev.name}・${fmtDate(ev.event_date)}`} title={`${region.code} ${region.name}｜${view ? '檢視團報' : reg ? '修改團報' : '新增團報'}`} />
-      <GroupRegForm mode="admin" readOnly={view} eventId={ev.id} eventName={ev.name} region={region} branches={branches} info={info} initial={reg}
+      <GroupRegForm mode="admin" readOnly={view} eventId={ev.id} eventName={ev.name} description={ev.description} region={region} branches={branches} info={info} initial={reg}
         saveUrl={`/api/v1/admin/region-events/${ev.id}/registrations/${region.id}`} templateUrl={`/api/v1/admin/region-events/${ev.id}/template?region=${region.id}`}
         parseUrl={`/api/v1/admin/region-events/${ev.id}/parse`} backHref={back} doneHref={back} />
       {view && <div className="mt-4"><Link href={`/admin/region-events/${ev.id}/reg/${region.id}`} className="btn-primary btn-sm">修改這份團報</Link></div>}

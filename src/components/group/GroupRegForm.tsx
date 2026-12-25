@@ -1,15 +1,16 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, Bus, Download, FileSpreadsheet, Image as ImageIcon, Plus, Save, Shirt, Trash2, Upload, Users } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Bus, Download, FileSpreadsheet, Image as ImageIcon, Info, Plus, Save, Shirt, Trash2, Upload, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { cn, fmtDateTime } from '@/lib/util';
 import { DEFAULT_ROWS, GROUP_SHUTTLE, GROUP_TITLES, emptyMember, isBlankMember, sizeOptions, type GroupMember, type GroupRegInput } from '@/lib/group';
 
 export interface GroupFormProps {
-  eventId: string; eventName: string;
+  eventId: string; eventName: string; description?: string;
   region: { id: string; code: string; name: string; area: string };
   branches: { id: string; code: string; name: string }[];
   info: { shuttle: string; notes: string; sizes: string[]; has_image: boolean; group_start: string; group_end: string };
@@ -18,6 +19,32 @@ export interface GroupFormProps {
   mode: 'region' | 'admin';
   readOnly?: boolean;
   saveUrl: string; templateUrl: string; parseUrl: string; backHref: string; doneHref: string;
+}
+
+/** 尺寸參考圖：可關閉的彈跳視窗（按 ✕、Esc 或點背景關閉） */
+function ImageModal({ src, onClose }: { src: string; onClose: () => void }) {
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    closeBtn.current?.focus();
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="活動服尺寸參考圖" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+      <div className="relative max-h-full w-full max-w-5xl rounded-2xl bg-white p-3 shadow-2xl sm:p-4" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-2 flex items-center justify-between gap-3 pl-1">
+          <h3 className="flex items-center gap-1.5 text-[17px]"><Shirt className="h-5 w-5 text-forest" />活動服尺寸參考圖</h3>
+          <button ref={closeBtn} type="button" onClick={onClose} aria-label="關閉" className="btn-ghost btn-sm min-h-[44px]"><X className="h-5 w-5" />關閉</button>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="活動服尺寸參考圖" className="mx-auto h-auto max-h-[calc(100vh-140px)] w-full rounded-xl object-contain" />
+      </div>
+    </div>,
+    document.body,
+  );
 }
 
 const pad = (list: GroupMember[], n = DEFAULT_ROWS) => [...list, ...Array.from({ length: Math.max(0, n - list.length) }, emptyMember)];
@@ -34,6 +61,7 @@ export function GroupRegForm(p: GroupFormProps) {
   const [details, setDetails] = useState<string[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState('');
+  const [zoom, setZoom] = useState(false);
   const ro = !!p.readOnly;
   const sizes = sizeOptions(p.info.sizes);
   const filled = rows.filter((m) => !isBlankMember(m)).length;
@@ -115,6 +143,7 @@ export function GroupRegForm(p: GroupFormProps) {
       <section className="card grid gap-5 p-6 sm:p-8 lg:grid-cols-2">
         <h2 className="text-[19px] lg:col-span-2">活動資訊</h2>
         <div className="space-y-4">
+          <div><div className="label flex items-center gap-1.5"><Info className="h-4 w-4 text-forest" />活動內容</div><p className="whitespace-pre-wrap text-[16px] leading-relaxed">{p.description?.trim() || '—'}</p></div>
           <div><div className="label flex items-center gap-1.5"><Bus className="h-4 w-4 text-forest" />接駁地點</div><p className="whitespace-pre-wrap text-[16px]">{p.info.shuttle || '—'}</p></div>
           <div><div className="label">團報須知</div><div className="whitespace-pre-wrap rounded-xl bg-paper p-4 text-[16px] leading-relaxed">{p.info.notes || '—'}</div></div>
         </div>
@@ -122,11 +151,11 @@ export function GroupRegForm(p: GroupFormProps) {
           <div className="label flex items-center gap-1.5"><Shirt className="h-4 w-4 text-forest" />活動服尺寸</div>
           <div className="flex flex-wrap gap-1.5">{p.info.sizes.map((s) => <span key={s} className="badge bg-forest-50 text-forest">{s}</span>)}</div>
           {p.info.has_image ? (
-            <a href={`/api/v1/region-events/${p.eventId}/size-image`} target="_blank" rel="noreferrer" className="mt-3 block">
+            <button type="button" onClick={() => setZoom(true)} className="mt-3 block cursor-zoom-in text-left" aria-label="放大活動服尺寸參考圖">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/api/v1/region-events/${p.eventId}/size-image`} alt="活動服尺寸參考圖" className="max-h-[320px] rounded-xl border border-line object-contain" />
               <span className="mt-1 flex items-center gap-1 text-[14px] text-forest"><ImageIcon className="h-4 w-4" />點圖片可放大</span>
-            </a>
+            </button>
           ) : <p className="mt-2 text-[14px] text-ink-mute">尚未提供尺寸參考圖</p>}
         </div>
       </section>
@@ -195,6 +224,7 @@ export function GroupRegForm(p: GroupFormProps) {
         </div>
       </div>
       {filled === 0 && !ro && <p className="flex items-center gap-1.5 text-[14px] text-gold-700"><AlertTriangle className="h-4 w-4" />請至少填寫 1 位團報名單</p>}
+      {zoom && <ImageModal src={`/api/v1/region-events/${p.eventId}/size-image`} onClose={() => setZoom(false)} />}
     </div>
   );
 }
