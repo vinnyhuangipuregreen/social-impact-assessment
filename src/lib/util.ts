@@ -88,3 +88,20 @@ export function safeJson<T>(s: unknown, fallback: T): T {
   if (typeof s !== 'string') return fallback;
   try { return JSON.parse(s) as T; } catch { return fallback; }
 }
+
+// ── 督導區名稱排序：依名稱排序，「第一區」～「第十區」等國字編號依數字大小（一、二、三…十） ──
+const ZH_DIGIT: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+function zhNum(t: string): number {
+  if (t === '十') return 10;
+  if (t.startsWith('十')) return 10 + (ZH_DIGIT[t[1]] ?? 0);
+  if (t.length >= 2 && t[1] === '十') return (ZH_DIGIT[t[0]] ?? 0) * 10 + (ZH_DIGIT[t[2]] ?? 0);
+  return ZH_DIGIT[t] ?? 0;
+}
+/** 排序鍵：「北市南第一區」→「北市南第001區」 */
+export function regionSortKey(name: string): string {
+  return name.replace(/第([一二三四五六七八九十]+)區/g, (_, n: string) => `第${String(zhNum(n)).padStart(3, '0')}區`)
+    .replace(/\d+/g, (d) => d.padStart(3, '0'));
+}
+export function compareRegionName(a: string, b: string): number {
+  return regionSortKey(a).localeCompare(regionSortKey(b), 'zh-Hant-TW');
+}

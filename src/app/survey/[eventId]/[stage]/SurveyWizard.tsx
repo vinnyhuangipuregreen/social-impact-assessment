@@ -5,7 +5,7 @@ import { api } from '@/lib/client';
 import type { Answers, Question, Role, Stage, StageQuestions } from '@/lib/types';
 import { ROLE_LABEL, STAGE_META } from '@/lib/types';
 import type { StageStatus } from '@/lib/timelock';
-import { cn, fmtDate, maskPhone, normalizePhone } from '@/lib/util';
+import { cn, compareRegionName, fmtDate, maskPhone, normalizePhone } from '@/lib/util';
 import { validateAnswers } from '@/lib/scoring';
 import { LineBindCard, type LineBind } from './LineBindCard';
 
@@ -24,7 +24,7 @@ export interface Invite {
 }
 
 export function SurveyWizard({ eventId, stage, form, directory, invite: inviteProp }: { eventId: string; stage: Stage; form: Form; directory: { code: string; name: string; region: string }[]; invite?: Invite | null }) {
-  const regions = useMemo(() => [...new Set(directory.map((d) => d.region))], [directory]);
+  const regions = useMemo(() => [...new Set(directory.map((d) => d.region))].sort(compareRegionName), [directory]);
   const meta = STAGE_META[stage];
   const isT0 = stage === 'T0';
   const [step, setStep] = useState(-1); // -1 介紹；0 身分；1..n 題目；n+1 確認

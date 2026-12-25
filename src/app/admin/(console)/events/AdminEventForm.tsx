@@ -8,7 +8,7 @@ import { EVENT_TYPES } from '@/lib/types';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { STAGE_WINDOW } from '@/lib/timelock';
 import { dayText } from '@/lib/lifecycle';
-import { cn } from '@/lib/util';
+import { cn, compareRegionName } from '@/lib/util';
 import { TypeTemplateInfo } from '@/components/TypeTemplateInfo';
 
 interface BranchOpt { id: string; code: string; name: string; region: string }
@@ -37,7 +37,8 @@ export function AdminEventForm({ mode, id, initial, branches, templates, respons
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
-  const regions = useMemo(() => Array.from(new Set(branches.map((b) => b.region))), [branches]);
+  // 督導區依名稱排序（國字編號依一、二、三…十）
+  const regions = useMemo(() => Array.from(new Set(branches.map((b) => b.region))).sort(compareRegionName), [branches]);
   const regionBranches = branches.filter((b) => b.region === region);
   const tplLocked = mode === 'edit' && responses > 0;
   const dateChanged = mode === 'edit' && initial && f.event_date !== initial.event_date;
