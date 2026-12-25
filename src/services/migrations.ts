@@ -46,6 +46,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 13) await upgradeToV13();
   if (ver < 14) await upgradeToV14();
   if (ver < 15) await upgradeToV15();
+  if (ver < 16) await upgradeToV16();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -359,4 +360,20 @@ export async function upgradeToV15(): Promise<void> {
   await run(`UPDATE sia_branches SET pin_issued_at = (
                SELECT MAX(a.created_at) FROM sia_audit_logs a WHERE a.action = 'branch.reset_pin' AND a.target = sia_branches.id)
              WHERE pin_hash <> '' AND pin_issued_at IS NULL`);
+}
+
+/** v16：批次發送核發碼的歷程（第一層：批次；第二層：每個分會的發送明細，保留當時的分會資料快照） */
+export async function upgradeToV16(): Promise<void> {
+  const db = getDb();
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_pin_batches (
+    id TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT (datetime('now')), actor TEXT NOT NULL DEFAULT 'admin',
+    total INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0,
+    test_mode INTEGER NOT NULL DEFAULT 1, recipient TEXT NOT NULL DEFAULT '', reset_enabled INTEGER NOT NULL DEFAULT 0,
+    finished_at TEXT)`);
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_pin_batch_items (
+    id TEXT PRIMARY KEY, batch_id TEXT NOT NULL, branch_id TEXT NOT NULL,
+    area TEXT NOT NULL DEFAULT '', region_name TEXT NOT NULL DEFAULT '', temple TEXT NOT NULL DEFAULT '',
+    code TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT '核發',
+    status TEXT NOT NULL DEFAULT 'pending', sent_to TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '', sent_at TEXT)`);
+  await db.execute('CREATE INDEX IF NOT EXISTS idx_sia_pin_batch_items_batch ON sia_pin_batch_items(batch_id)');
 }

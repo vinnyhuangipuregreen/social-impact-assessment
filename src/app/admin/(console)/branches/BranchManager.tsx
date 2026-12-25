@@ -1,7 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight, RotateCcw, KeyRound, Power, X } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, RotateCcw, KeyRound, Power, X, Send, History } from 'lucide-react';
 import { api } from '@/lib/client';
 import type { BranchAccount } from '@/services/branches';
 import { cn, fmtDateTime, fmtNum } from '@/lib/util';
@@ -29,6 +30,10 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
   const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
   // 剛按過停用／啟用的分會先留在畫面上，讓操作者看到狀態變成「已停用」（重新整理頁面後依篩選條件顯示）
   const [touched, setTouched] = useState<Set<string>>(new Set());
+  // 批次發送核發碼：勾選的分會（跨頁保留）
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [includeEnabled, setIncludeEnabled] = useState(false);
+  const [sending, setSending] = useState<{ done: number; total: number } | null>(null);
 
   const done = (text: string) => { setMsg({ tone: 'ok', text }); router.refresh(); };
   const err = (text: string) => setMsg({ tone: 'err', text });
@@ -58,6 +63,33 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
   const cur = Math.min(page, pages - 1);
   const view = filtered.slice(cur * size, cur * size + size);
   const enabled = branches.filter((b) => b.active && b.login_enabled).length;
+  const byId = useMemo(() => new Map(branches.map((b) => [b.id, b])), [branches]);
+  const pickedList = [...picked].map((id) => byId.get(id)).filter((b): b is BranchAccount => !!b && b.active);
+  const pickedEnabled = pickedList.filter((b) => b.login_enabled).length;
+  const willSend = includeEnabled ? pickedList.length : pickedList.length - pickedEnabled;
+  const selectable = (b: BranchAccount) => b.active;
+  const viewSel = view.filter(selectable);
+  const allViewPicked = viewSel.length > 0 && viewSel.every((b) => picked.has(b.id));
+  const filteredSel = filtered.filter(selectable);
+  const togglePick = (id: string) => { const n = new Set(picked); if (n.has(id)) n.delete(id); else n.add(id); setPicked(n); };
+  const toggleView = () => { const n = new Set(picked); viewSel.forEach((b) => (allViewPicked ? n.delete(b.id) : n.add(b.id))); setPicked(n); };
+
+  async function batchSend() {
+    if (willSend === 0) { err(pickedEnabled ? '勾選的分會都已開通；如要重設驗證碼，請勾選「已開通的分會也重設」' : '請先勾選要發送的分會'); return; }
+    const warn = includeEnabled && pickedEnabled ? `\n其中 ${pickedEnabled} 個已開通的分會會重設驗證碼，舊驗證碼將立即失效。` : (pickedEnabled ? `\n已開通的 ${pickedEnabled} 個分會會略過。` : '');
+    if (!confirm(`批次發送核發碼給 ${willSend} 個分會？每個分會會產生新的驗證碼並寄出通知信。${warn}`)) return;
+    const c = await api<{ batchId: string; total: number; skipped: string[] }>('/api/v1/admin/pin-batches', 'POST', { branchIds: pickedList.map((b) => b.id), resetEnabled: includeEnabled });
+    if (!c.ok) { err(c.error.message); return; }
+    setSending({ done: 0, total: c.data.total });
+    let last = { sent: 0, failed: 0, pending: c.data.total };
+    for (let guard = 0; last.pending > 0 && guard < 200; guard++) {
+      const r = await api<{ sent: number; failed: number; pending: number }>(`/api/v1/admin/pin-batches/${c.data.batchId}`, 'POST', {});
+      if (!r.ok) { setSending(null); err(`發送中斷：${r.error.message}（已完成的部分保留，可到「批次發送歷程」查看）`); router.refresh(); return; }
+      last = r.data; setSending({ done: last.sent + last.failed, total: c.data.total });
+    }
+    setSending(null); setPicked(new Set()); setIncludeEnabled(false);
+    done(`批次發送完成：成功 ${last.sent} 筆${last.failed ? `、失敗 ${last.failed} 筆` : ''}${c.data.skipped.length ? `、略過 ${c.data.skipped.length} 筆` : ''}。驗證碼只寫在通知信中，可到「批次發送歷程」查看明細。`);
+  }
 
   async function issuePin(b: BranchAccount) {
     const verb = b.login_enabled ? '重設' : '核發';
@@ -76,7 +108,10 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[15px] text-ink-mute">已開通 {fmtNum(enabled)} 個分會・啟用中 {fmtNum(branches.filter((b) => b.active).length)} 個</span>
-        <ImportPanel />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/branches/pin-batches" className="btn-ghost btn-sm min-h-[44px]"><History className="h-4 w-4" />批次發送歷程</Link>
+          <ImportPanel />
+        </div>
       </div>
 
       {/* 搜尋條件：全部放在同一列（螢幕較窄時自動換行） */}
@@ -117,15 +152,27 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
         </div>
       </div>
 
+      {/* 批次發送核發碼：勾選後出現操作列 */}
+      <div className={cn('card flex flex-wrap items-center gap-3 p-4', picked.size === 0 && 'bg-paper')}>
+        <span className="text-[15px] font-bold">已勾選 {fmtNum(pickedList.length)} 個分會{pickedEnabled > 0 && <span className="font-normal text-ink-mute">（其中已開通 {pickedEnabled} 個）</span>}</span>
+        {filteredSel.length > 0 && <button type="button" className="btn-ghost btn-sm" onClick={() => { const n = new Set(picked); filteredSel.forEach((b) => n.add(b.id)); setPicked(n); }}>勾選全部符合條件（{fmtNum(filteredSel.length)}）</button>}
+        {picked.size > 0 && <button type="button" className="btn-ghost btn-sm" onClick={() => setPicked(new Set())}>取消勾選</button>}
+        <label className="flex items-center gap-1.5 text-[15px]"><input type="checkbox" className="h-5 w-5 accent-forest" checked={includeEnabled} onChange={(e) => setIncludeEnabled(e.target.checked)} />已開通的分會也重設（舊驗證碼會失效）</label>
+        <button type="button" className="btn-primary btn-sm ml-auto min-h-[44px]" disabled={!!sending || willSend === 0} onClick={batchSend}>
+          <Send className="h-4 w-4" />{sending ? `發送中 ${sending.done}/${sending.total}…` : `批次發送核發碼${willSend ? `（${willSend}）` : ''}`}</button>
+      </div>
+
       <div className="rtable-wrap card overflow-x-auto">
         <table className="table-base rtable min-w-[1600px]">
           <thead><tr>
+            <th className="w-10"><input type="checkbox" className="h-5 w-5 accent-forest" aria-label="勾選本頁" checked={allViewPicked} disabled={viewSel.length === 0} onChange={toggleView} /></th>
             <th>區域</th><th>隸屬督委會名稱</th><th>隸屬團體名稱</th><th>分會編號</th><th>分會名稱</th><th>分會信箱</th>
             <th>開通狀態</th><th className="text-right">活動</th><th>操作</th><th>更新日期</th><th>核發日期</th><th>停用日期</th>
           </tr></thead>
           <tbody>
             {view.map((b) => (
-              <tr key={b.id} className={cn(!b.active && 'opacity-60')}>
+              <tr key={b.id} className={cn(!b.active && 'opacity-60', picked.has(b.id) && 'bg-sprout-50/60')}>
+                <td><input type="checkbox" className="h-5 w-5 accent-forest" aria-label={`勾選 ${b.code}`} checked={picked.has(b.id)} disabled={!selectable(b)} onChange={() => togglePick(b.id)} /></td>
                 <td className="whitespace-nowrap">{b.area || '—'}</td>
                 <td className="whitespace-nowrap">{b.region_name}</td>
                 <td className="whitespace-nowrap">{b.temple || '—'}</td>
@@ -149,7 +196,7 @@ export function BranchManager({ branches, initialQ }: { branches: BranchAccount[
                   : <span className="text-ink-mute">—</span>}</td>
               </tr>
             ))}
-            {view.length === 0 && <tr><td colSpan={12} className="py-10 text-center text-ink-mute">沒有符合條件的分會</td></tr>}
+            {view.length === 0 && <tr><td colSpan={13} className="py-10 text-center text-ink-mute">沒有符合條件的分會</td></tr>}
           </tbody>
         </table>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[15px]">
