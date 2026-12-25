@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, ImagePlus, Lock, Plus, Save, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, GripVertical, ImagePlus, Lock, Plus, Save, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { EVENT_TYPES } from '@/lib/types';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
@@ -39,6 +39,11 @@ export function RegionEventForm({ mode, id, initial, templates, responses = 0 }:
   // 參考圖：null＝不變、'remove'＝刪除、data URL＝新上傳
   const [image, setImage] = useState<string | null>(null);
   const hasImage = image ? image !== 'remove' : !!initial?.has_image;
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const moveSize = (from: number, to: number) => {
+    if (to < 0 || to >= sizes.length || from === to) return;
+    const next = [...sizes]; const [v] = next.splice(from, 1); next.splice(to, 0, v); setSizes(next);
+  };
   const addSize = () => { const v = newSize.trim(); if (v && v !== NO_SHIRT && !sizes.includes(v)) setSizes([...sizes, v]); setNewSize(''); };
   function pickImage(file: File | undefined) {
     if (!file) return;
@@ -173,8 +178,18 @@ export function RegionEventForm({ mode, id, initial, templates, responses = 0 }:
         <div className="md:col-span-2">
           <div className="label">活動服尺寸</div>
           <div className="flex flex-wrap items-center gap-2">
-            {sizes.map((s) => (
-              <span key={s} className="inline-flex items-center gap-1 rounded-full border border-forest/30 bg-forest-50 py-1 pl-3 pr-1 font-bold text-forest">{s}
+            {sizes.map((s, i) => (
+              <span key={s} draggable
+                onDragStart={(e) => { setDragIdx(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', s); }}
+                onDragOver={(e) => { e.preventDefault(); if (dragIdx !== null && dragIdx !== i) { moveSize(dragIdx, i); setDragIdx(i); } }}
+                onDrop={(e) => e.preventDefault()} onDragEnd={() => setDragIdx(null)}
+                title="拖曳可調整順序"
+                className={cn('inline-flex cursor-grab items-center gap-0.5 rounded-full border border-forest/30 bg-forest-50 py-1 pl-1 pr-1 font-bold text-forest active:cursor-grabbing',
+                  dragIdx === i && 'opacity-50 ring-2 ring-sprout')}>
+                <GripVertical className="h-3.5 w-3.5 text-forest/40" aria-hidden />
+                <button type="button" aria-label={`${s} 往前移`} className="rounded-full p-0.5 hover:bg-white disabled:opacity-25" onClick={() => moveSize(i, i - 1)} disabled={i === 0}><ChevronLeft className="h-3.5 w-3.5" /></button>
+                <span className="px-1">{s}</span>
+                <button type="button" aria-label={`${s} 往後移`} className="rounded-full p-0.5 hover:bg-white disabled:opacity-25" onClick={() => moveSize(i, i + 1)} disabled={i === sizes.length - 1}><ChevronRight className="h-3.5 w-3.5" /></button>
                 <button type="button" aria-label={`移除 ${s}`} className="rounded-full p-1 hover:bg-white" onClick={() => setSizes(sizes.filter((x) => x !== s))} disabled={sizes.length <= 1}><X className="h-3.5 w-3.5" /></button></span>
             ))}
             <span className="inline-flex items-center gap-1">
@@ -183,7 +198,7 @@ export function RegionEventForm({ mode, id, initial, templates, responses = 0 }:
               <button type="button" className="btn-ghost btn-sm" onClick={addSize} disabled={!newSize.trim()}><Plus className="h-4 w-4" />新增尺寸</button>
             </span>
           </div>
-          <p className="hint">預設 S～5L，可增減。團報名單的尺寸選單會再加上「{NO_SHIRT}」。</p>
+          <p className="hint">目前順序：{sizes.join('、')}（共 {sizes.length} 種）。可增減，拖曳或按 ‹ › 調整順序；團報名單的尺寸選單依此順序排列，並在最後加上「{NO_SHIRT}」。</p>
           <E k="sizes" />
           <div className="mt-4 flex flex-wrap items-start gap-3">
             <label className="btn-outline btn-sm cursor-pointer"><ImagePlus className="h-4 w-4" />{hasImage ? '更換尺寸參考圖片' : '上傳活動服尺寸參考圖片'}
