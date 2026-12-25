@@ -1,16 +1,16 @@
-import { listOrganization, listOrgRegions } from '@/services/organization';
+import { listRegionAccounts } from '@/services/region-accounts';
 import { PageHeader } from '@/components/ui';
-import { OrgManager } from './OrgManager';
+import { RegionManager } from './RegionManager';
 
-export const metadata = { title: '組織架構管理' };
+export const dynamic = 'force-dynamic';
+export const metadata = { title: '督導區帳號管理' };
 
-export default async function OrganizationPage() {
-  const [regions, branches] = await Promise.all([listOrgRegions(), listOrganization({ includeInactive: true })]);
+export default async function RegionAccountsPage() {
+  const regions = await listRegionAccounts();
   return (
     <>
-      <PageHeader eyebrow="ORGANIZATION" title="組織架構管理"
-        desc="分會組織以「督導區 → 分會代碼 → 分會名稱」維護，並保留督導區核對狀態、培訓表別名與資料來源。活動一律歸屬於分會代碼，修改名稱或督導區不影響歷史活動。" />
-      <OrgManager regions={regions} branches={branches} />
+      <PageHeader title="督導區帳號管理" desc="以督導區代號為帳號，核發／重設督導區登入核發碼、啟用或停用督導區。督導區資料以「督導區帳號_20261224」為準。" />
+      <RegionManager branches={regions} />
     </>
   );
 }

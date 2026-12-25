@@ -37,7 +37,7 @@ export default async function AdminDashboard() {
         </Card>
         <Card title="五大向度平均分數變化" className="xl:col-span-2"><DimensionTrendChart data={d.dimTrend} /></Card>
         <Card title="督導區參與概況" subtitle={`${d.org.activeRegions}／${d.org.regions} 個督導區已辦理活動`} className="xl:col-span-2"
-          action={<Link href="/admin/organization" className="btn-ghost btn-sm">組織架構管理</Link>}>
+          action={<Link href="/admin/organization" className="btn-ghost btn-sm">督導區帳號管理</Link>}>
           <RegionTable rows={d.byRegion} />
         </Card>
       </div>

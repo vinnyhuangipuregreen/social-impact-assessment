@@ -1,22 +1,31 @@
 import { z } from 'zod';
-import { ok, fail, handleError } from '@/lib/api';
-import { deleteRegionIfEmpty, renameRegion } from '@/services/organization';
+import { ok, handleError } from '@/lib/api';
+import { resetRegionPin, setRegionActive } from '@/services/region-accounts';
 import { audit } from '@/services/settings';
+import { sendRegionPinMail } from '@/services/mail-notify';
+import { one } from '@/adapters/db';
 
 export const dynamic = 'force-dynamic';
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+type Ctx = { params: { id: string } };
+
+/** 督導區帳號：核發／重設核發碼、啟用／停用 */
+export async function PATCH(req: Request, { params }: Ctx) {
   try {
-    const { name } = z.object({ name: z.string().trim().min(2).max(20) }).parse(await req.json());
-    await renameRegion(params.id, name);
-    await audit('admin', 'region.rename', params.id, name);
+    const body = z.discriminatedUnion('action', [
+      z.object({ action: z.literal('reset_pin') }),
+      z.object({ action: z.literal('toggle'), active: z.boolean() }),
+    ]).parse(await req.json());
+    if (body.action === 'reset_pin') {
+      const had = await one<{ pin_hash: string }>('SELECT pin_hash FROM sia_regions WHERE id = ?', [params.id]);
+      if (!had) return ok({ pin: '', mail: { sent: false, to: '', test: true, error: '找不到督導區' } });
+      const pin = await resetRegionPin(params.id);
+      await audit('admin', 'region.reset_pin', params.id);
+      const mail = await sendRegionPinMail(params.id, pin, had.pin_hash ? '重設' : '核發');
+      return ok({ pin, mail });
+    }
+    await setRegionActive(params.id, body.active);
+    await audit('admin', body.active ? 'region.enable' : 'region.disable', params.id);
     return ok({ done: true });
   } catch (e) { return handleError(e); }
-}
-
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
-  const r = await deleteRegionIfEmpty(params.id);
-  if (r === 'not_empty') return fail(409, 'NOT_EMPTY', '此督導區仍有分會，請先將分會移到其他督導區');
-  await audit('admin', 'region.delete', params.id);
-  return ok({ done: true });
 }

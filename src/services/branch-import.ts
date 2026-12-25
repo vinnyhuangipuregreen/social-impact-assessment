@@ -25,7 +25,7 @@ export class ImportError extends Error {
 }
 
 /** 儲存格值轉文字：處理超連結（信箱）、公式、RTF 文字 */
-const clean = (v: unknown): string => {
+export const clean = (v: unknown): string => {
   if (v == null) return '';
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   if (typeof v === 'object') {

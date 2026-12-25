@@ -48,6 +48,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 15) await upgradeToV15();
   if (ver < 16) await upgradeToV16();
   if (ver < 17) await upgradeToV17();
+  if (ver < 18) await upgradeToV18();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -389,4 +390,42 @@ export async function upgradeToV17(): Promise<void> {
     await db.execute({ sql: `INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES ('system','notify.restore_premature','sia_notifications',?)`,
       args: [`恢復 ${rs.rowsAffected} 筆提早發送的推播為待發送`] });
   }
+}
+
+/**
+ * v18：督導區帳號（以督導區代號登入、需核發碼）。sia_regions 加上區協會名稱、督導區信箱、核發碼與啟用狀態，
+ * 並依「督導區帳號_20261224.xlsx」帶入；批次發送核發碼歷程加上種類（分會／督導區）。
+ */
+export async function upgradeToV18(): Promise<void> {
+  const db = getDb();
+  const cols = new Set((await db.execute('PRAGMA table_info(sia_regions)')).rows.map((r) => String((r as unknown as { name: string }).name)));
+  const add = async (name: string, ddl: string) => { if (!cols.has(name)) await db.execute(`ALTER TABLE sia_regions ADD COLUMN ${ddl}`); };
+  await add('area', "area TEXT NOT NULL DEFAULT ''");
+  await add('email', "email TEXT NOT NULL DEFAULT ''");
+  await add('pin_hash', "pin_hash TEXT NOT NULL DEFAULT ''");
+  await add('pin_issued_at', 'pin_issued_at TEXT');
+  await add('active', 'active INTEGER NOT NULL DEFAULT 1');
+  await add('updated_at', 'updated_at TEXT');
+  await add('deactivated_at', 'deactivated_at TEXT');
+  await add('deactivated_reason', "deactivated_reason TEXT NOT NULL DEFAULT ''");
+  const bcols = new Set((await db.execute('PRAGMA table_info(sia_pin_batches)')).rows.map((r) => String((r as unknown as { name: string }).name)));
+  if (!bcols.has('kind')) await db.execute("ALTER TABLE sia_pin_batches ADD COLUMN kind TEXT NOT NULL DEFAULT 'branch'");
+
+  const { default: master } = await import('@/data/region-master.json');
+  const list = (master as { regions: { area: string; code: string; name: string; email: string }[] }).regions;
+  const codes = new Set(list.map((r) => r.code));
+  for (const r of list) {
+    const ex = await db.execute({ sql: 'SELECT id FROM sia_regions WHERE code = ?', args: [r.code] });
+    if (ex.rows.length) {
+      await db.execute({ sql: `UPDATE sia_regions SET area = ?, name = ?, email = ?, updated_at = COALESCE(updated_at, datetime('now')) WHERE code = ?`, args: [r.area, r.name, r.email, r.code] });
+    } else {
+      await db.execute({ sql: `INSERT INTO sia_regions (id, code, name, area, email, updated_at) VALUES (?,?,?,?,?, datetime('now'))`, args: [`RG-${r.code}`, r.code, r.name, r.area, r.email] });
+    }
+  }
+  // 主檔外的舊督導區（例如 OLD-、TMP- 代號）停用，不出現在督導區帳號清單
+  const all = (await db.execute('SELECT id, code FROM sia_regions')).rows as unknown as { id: string; code: string }[];
+  for (const r of all) {
+    if (!codes.has(r.code)) await db.execute({ sql: `UPDATE sia_regions SET active = 0, deactivated_at = COALESCE(deactivated_at, datetime('now')), deactivated_reason = 'import' WHERE id = ? AND active = 1`, args: [r.id] });
+  }
+  await db.execute({ sql: `INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES ('system','migrate.v18','sia_regions',?)`, args: [`督導區帳號_20261224：${list.length} 個督導區帶入區協會名稱與督導區信箱`] });
 }

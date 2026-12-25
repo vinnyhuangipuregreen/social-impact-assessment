@@ -11,7 +11,7 @@ export const metadata = { title: '批次發送明細' };
 
 export default async function PinBatchDetailPage({ params }: { params: { id: string } }) {
   const r = await getPinBatch(params.id);
-  if (!r) notFound();
+  if (!r || r.batch.kind === 'region') notFound();
   const { batch: b, items } = r;
   return (
     <>

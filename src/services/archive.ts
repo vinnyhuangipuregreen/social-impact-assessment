@@ -80,7 +80,7 @@ export async function restoreArchive(id: string, actor = 'admin') {
   if (!ev || !ev.id) throw new EventAdminError('BROKEN', '封存資料不完整，無法復原', 422);
 
   const branch = await one<{ id: string }>('SELECT id FROM sia_branches WHERE id = ?', [String(ev.branch_id)]);
-  if (!branch) throw new EventAdminError('BRANCH', '原主辦分會已不存在，無法復原。請先在「組織架構管理」恢復該分會。', 422);
+  if (!branch) throw new EventAdminError('BRANCH', '原主辦分會已不存在，無法復原。請先在「分會帳號管理」恢復該分會。', 422);
   // 原模板已刪除（例如舊版模板）時，改掛到活動類型的模板；活動自己的問卷快照仍原封不動
   let tpl = await one<{ id: string }>('SELECT id FROM sia_templates WHERE id = ?', [String(ev.template_id)]);
   if (!tpl) {

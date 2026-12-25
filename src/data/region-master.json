@@ -1,0 +1,431 @@
+{
+"source": "督導區帳號_20261224.xlsx",
+"regions": [
+{
+"area": "中區",
+"code": "SZ070",
+"name": "大林區",
+"email": "SZ070@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ073",
+"name": "文山區",
+"email": "SZ073@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ007",
+"name": "北市北第一區",
+"email": "SZ007@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ008",
+"name": "北市北第二區",
+"email": "SZ008@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ009",
+"name": "北市北第三區",
+"email": "SZ009@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ011",
+"name": "北市北第五區",
+"email": "SZ011@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ063",
+"name": "北市北第六區",
+"email": "SZ063@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ010",
+"name": "北市北第四區",
+"email": "SZ010@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ003",
+"name": "北市南第一區",
+"email": "SZ003@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ004",
+"name": "北市南第二區",
+"email": "SZ004@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ005",
+"name": "北市南第三區",
+"email": "SZ005@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ006",
+"name": "北市南第四區",
+"email": "SZ006@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ066",
+"name": "北海區",
+"email": "SZ066@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ025",
+"name": "台中第一區",
+"email": "SZ025@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ026",
+"name": "台中第二區",
+"email": "SZ026@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ027",
+"name": "台中第三區",
+"email": "SZ027@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ052",
+"name": "台東區",
+"email": "SZ052@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ037",
+"name": "台南第一區",
+"email": "SZ037@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ038",
+"name": "台南第二區",
+"email": "SZ038@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ039",
+"name": "台南第三區",
+"email": "SZ039@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ058",
+"name": "台南第五區",
+"email": "SZ058@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ076",
+"name": "台南第六區",
+"email": "SZ076@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ040",
+"name": "台南第四區",
+"email": "SZ040@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"code": "SZ060",
+"name": "竹東區",
+"email": "SZ060@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ053",
+"name": "宜蘭第一區",
+"email": "SZ053@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ065",
+"name": "宜蘭第二區",
+"email": "SZ065@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ051",
+"name": "花蓮第一區",
+"email": "SZ051@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ075",
+"name": "花蓮第二區",
+"email": "SZ075@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"code": "SZ055",
+"name": "金門",
+"email": "SZ055@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ031",
+"name": "南投區",
+"email": "SZ031@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ048",
+"name": "屏東第一區",
+"email": "SZ048@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ071",
+"name": "屏東第二區",
+"email": "SZ071@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"code": "SZ023",
+"name": "苗栗區",
+"email": "SZ023@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ034",
+"name": "員林第一區",
+"email": "SZ034@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ064",
+"name": "員林第二區",
+"email": "SZ064@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"code": "SZ018",
+"name": "桃園第一區",
+"email": "SZ018@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"code": "SZ019",
+"name": "桃園第二區",
+"email": "SZ019@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"code": "SZ020",
+"name": "桃園第三區",
+"email": "SZ020@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"code": "SZ021",
+"name": "桃園第四區",
+"email": "SZ021@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ029",
+"name": "海線區",
+"email": "SZ029@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ057",
+"name": "草屯區",
+"email": "SZ057@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ056",
+"name": "馬祖",
+"email": "SZ056@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ041",
+"name": "高雄市第一區",
+"email": "SZ041@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ042",
+"name": "高雄市第二區",
+"email": "SZ042@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ043",
+"name": "高雄市第三區",
+"email": "SZ043@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ061",
+"name": "高雄市第五區",
+"email": "SZ061@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ044",
+"name": "高雄市第四區",
+"email": "SZ044@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ045",
+"name": "高雄新第一區",
+"email": "SZ045@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ046",
+"name": "高雄新第二區",
+"email": "SZ046@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ047",
+"name": "高雄新第三區",
+"email": "SZ047@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ001",
+"name": "基隆第一區",
+"email": "SZ001@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ002",
+"name": "基隆第二區",
+"email": "SZ002@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ067",
+"name": "雲林第一區",
+"email": "SZ067@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ074",
+"name": "雲林第二區",
+"email": "SZ074@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ012",
+"name": "新北市三重區",
+"email": "SZ012@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ014",
+"name": "新北市板橋區",
+"email": "SZ014@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ017",
+"name": "新北市金光明",
+"email": "SZ017@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ015",
+"name": "新北市泰山區",
+"email": "SZ015@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ016",
+"name": "新北市新莊區",
+"email": "SZ016@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ013",
+"name": "新北市雙和區",
+"email": "SZ013@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"code": "SZ022",
+"name": "新竹區",
+"email": "SZ022@blia.org.tw"
+},
+{
+"area": "北區",
+"code": "SZ072",
+"name": "新店區",
+"email": "SZ072@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ036",
+"name": "嘉義第一區",
+"email": "SZ036@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ059",
+"name": "嘉義第二區",
+"email": "SZ059@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ032",
+"name": "彰化第一區",
+"email": "SZ032@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ033",
+"name": "彰化第二區",
+"email": "SZ033@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ049",
+"name": "潮州第一區",
+"email": "SZ049@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ050",
+"name": "潮州第二區",
+"email": "SZ050@blia.org.tw"
+},
+{
+"area": "南區",
+"code": "SZ054",
+"name": "澎湖",
+"email": "SZ054@blia.org.tw"
+},
+{
+"area": "桃竹苗區",
+"code": "SZ024",
+"name": "頭份區",
+"email": "SZ024@blia.org.tw"
+},
+{
+"area": "中區",
+"code": "SZ030",
+"name": "豐原區",
+"email": "SZ030@blia.org.tw"
+}
+]
+}
