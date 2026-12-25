@@ -1,7 +1,7 @@
 import { one, run } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
 import { canonicalEventId, getEvent, getEventSchema } from './events';
-import { scheduleFollowups, markAnswered, requeueAfterBind } from './notifications';
+import { scheduleFollowups, markAnswered, requeueAfterBind, dispatchDue } from './notifications';
 import { audit, getSettings } from './settings';
 import { BIND_PREFIX, isValidLineUserId, lineOaMessageUrl } from '@/lib/line';
 import { hashPhone } from '@/lib/security';
@@ -161,8 +161,22 @@ export async function submitSurvey(eventId: string, stage: Stage, input: SubmitI
   await markAnswered(eventId, p.id, stage);
   await audit('participant', 'survey.submit', `${eventId}/${stage}`, `${masked}${inv ? '（LINE 連結）' : ''}`);
 
+  // 填完這一階段後，下一階段若已開放（且已到推播時間），立即推播到參加者的 LINE；尚未開放的照排程日期發送
+  const lineBound = await isLineBound(p.line_user_id);
+  let nextSent: Stage | null = null;
+  if (lineBound) {
+    try {
+      const startedAt = new Date().toISOString();
+      const d = await dispatchDue({ participantId: p.id, actor: 'survey' });
+      if (d.sent > 0) {
+        const nx = await one<{ stage: Stage }>(`SELECT stage FROM sia_notifications WHERE event_id = ? AND participant_id = ? AND status = 'sent' AND sent_at >= ? ORDER BY stage LIMIT 1`, [eventId, p.id, startedAt]);
+        nextSent = nx?.stage ?? null;
+      }
+    } catch { /* 推播失敗不影響問卷送出 */ }
+  }
+
   const token = await signSession({ kind: 'participant', sub: p.id, exp: Date.now() + 2 * 3600_000 });
-  return { ok: true, role, masked, lineBound: await isLineBound(p.line_user_id), token };
+  return { ok: true, role, masked, nextSent, lineBound, token };
 }
 
 /**

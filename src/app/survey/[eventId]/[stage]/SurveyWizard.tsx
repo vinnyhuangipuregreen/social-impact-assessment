@@ -48,7 +48,7 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const [done, setDone] = useState<null | { token: string; masked: string; lineBound: boolean; already?: boolean }>(null);
+  const [done, setDone] = useState<null | { token: string; masked: string; lineBound: boolean; already?: boolean; nextSent?: Stage | null }>(null);
   const [lineDone, setLineDone] = useState(false);
   const [lineBind, setLineBind] = useState<null | LineBind>(null);
 
@@ -118,7 +118,9 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
           <div className="mx-auto mt-6 max-w-md rounded-2xl bg-forest-50 p-5 text-left">
             <div className="flex items-center gap-2 font-bold text-forest"><CalendarCheck className="h-5 w-5" />接下來的追蹤</div>
             <p className="mt-1 text-[16px] text-ink-soft">
-              {isT0 ? `活動當天請掃描現場 QR Code 填寫 T1 問卷；之後在「${STAGE_META.T2.short}」與「${STAGE_META.T3.short}」追蹤時會再邀請您分享改變。` : '系統會在下一階段開放時通知您，謝謝您持續陪伴這段改變的旅程。'}
+              {done.nextSent
+                ? <>已將 <b>{done.nextSent} {STAGE_META[done.nextSent].short}問卷</b>傳送到您的 LINE，可以接著填寫，謝謝您持續陪伴這段改變的旅程。</>
+                : isT0 ? `活動當天請掃描現場 QR Code 填寫 T1 問卷；之後在「${STAGE_META.T2.short}」與「${STAGE_META.T3.short}」追蹤時會再邀請您分享改變。` : '系統會在下一階段開放時通知您，謝謝您持續陪伴這段改變的旅程。'}
             </p>
           </div>
         )}
@@ -203,7 +205,7 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
       return;
     }
     setBusy(true);
-    const r = await api<{ token: string; masked: string; lineBound: boolean }>(`/api/v1/survey/${eventId}/${stage}`, 'POST', {
+    const r = await api<{ token: string; masked: string; lineBound: boolean; nextSent: Stage | null }>(`/api/v1/survey/${eventId}/${stage}`, 'POST', {
       phone: invite && !changing ? '' : phone, invite: invite?.token, change_identity: !!(invite && changing), name, role, is_fgs: isFgs, supervisor_area: area, fgs_branch: fgsBranch, consent, answers,
     });
     setBusy(false);
