@@ -2,7 +2,7 @@ import { all, batch } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
 import { audit } from './settings';
 
-/** 分會總表欄位（第一列標題，順序可不同） */
+/** 分會帳號檔欄位（同「分會帳號_20261224.xlsx」）（第一列標題，順序可不同） */
 export const MASTER_COLUMNS = ['區域', '督導區代號', '隸屬督委會名稱', '隸屬團體名稱', '分會編號', '分會名稱', '分會信箱'] as const;
 type Col = (typeof MASTER_COLUMNS)[number];
 
@@ -44,7 +44,7 @@ const clean = (v: unknown): string => {
 export async function parseMasterXlsx(buf: ArrayBuffer): Promise<MasterRow[]> {
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
-  try { await wb.xlsx.load(buf); } catch { throw new ImportError('無法讀取檔案，請上傳 Excel（.xlsx）格式的分會總表'); }
+  try { await wb.xlsx.load(buf); } catch { throw new ImportError('無法讀取檔案，請上傳 Excel（.xlsx）格式的分會帳號檔'); }
   const ws = wb.worksheets[0];
   if (!ws) throw new ImportError('檔案裡沒有工作表');
   const head = new Map<Col, number>();
@@ -86,7 +86,7 @@ export async function parseMasterXlsx(buf: ArrayBuffer): Promise<MasterRow[]> {
 type DbBranch = { id: string; code: string; name: string; region_name: string; area: string; temple: string; email: string; active: number; deactivated_reason: string; events: number; has_pin: number };
 
 /**
- * 批次匯入分會總表：
+ * 批次匯入分會帳號：
  * - 已存在且內容相同 → 不動；內容有異動 → 更新並記錄更新日期
  * - 新分會 → 新增；主檔沒有的啟用中分會 → 停用並記錄停用日期
  * - 因主檔沒有而停用的分會再次出現 → 自動恢復啟用；後台手動停用的維持停用
@@ -164,17 +164,17 @@ export async function importBranchMaster(rows: MasterRow[], opts: { dryRun: bool
 
   const activeNow = db.filter((b) => Number(b.active) === 1).length;
   if (activeNow > 0 && p.deactivated.length > Math.max(20, activeNow * 0.2)) {
-    p.warnings.push(`這次會停用 ${p.deactivated.length} 個分會（目前啟用 ${activeNow} 個），請確認上傳的是完整的分會總表。`);
+    p.warnings.push(`這次會停用 ${p.deactivated.length} 個分會（目前啟用 ${activeNow} 個），請確認上傳的是完整的分會帳號檔。`);
   }
   const withEvents = p.deactivated.filter((d) => d.events > 0 || d.login);
   if (withEvents.length) p.warnings.push(`將停用的分會中有 ${withEvents.length} 個已有活動或已開通登入，停用後無法再登入分會專區（資料與活動保留）。`);
 
   if (!opts.dryRun && stmts.length) {
-    stmts.push({ sql: 'INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)', args: [opts.actor ?? 'admin', 'branch.import', opts.fileName ?? '分會總表',
+    stmts.push({ sql: 'INSERT INTO sia_audit_logs (actor, action, target, detail) VALUES (?,?,?,?)', args: [opts.actor ?? 'admin', 'branch.import', opts.fileName ?? '分會帳號',
       `批次上傳 ${rows.length} 筆：新增 ${p.created.length}、更新 ${p.updated.length}、恢復啟用 ${p.reactivated.length}、停用 ${p.deactivated.length}、未異動 ${p.unchanged}；新增督導區 ${p.regionsCreated.length}`] });
     await batch(stmts);
   } else if (!opts.dryRun) {
-    await audit(opts.actor ?? 'admin', 'branch.import', opts.fileName ?? '分會總表', `批次上傳 ${rows.length} 筆：資料與系統一致，未異動`);
+    await audit(opts.actor ?? 'admin', 'branch.import', opts.fileName ?? '分會帳號', `批次上傳 ${rows.length} 筆：資料與系統一致，未異動`);
   }
   return p;
 }

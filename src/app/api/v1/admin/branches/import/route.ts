@@ -8,14 +8,14 @@ export const maxDuration = 60;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /**
- * 分會總表批次上傳。form-data：file（.xlsx）、mode＝preview（只預覽，預設）或 apply（寫入）。
+ * 分會帳號批次上傳（格式同 分會帳號_20261224.xlsx）。form-data：file（.xlsx）、mode＝preview（只預覽，預設）或 apply（寫入）。
  */
 export async function POST(req: Request) {
   try {
     const form = await req.formData();
     const file = form.get('file');
     const mode = String(form.get('mode') ?? 'preview');
-    if (!(file instanceof File)) return fail('請選擇要上傳的分會總表（.xlsx）');
+    if (!(file instanceof File)) return fail('請選擇要上傳的分會帳號檔（.xlsx）');
     if (!/\.xlsx$/i.test(file.name)) return fail('只接受 Excel（.xlsx）檔案');
     if (file.size > MAX_BYTES) return fail('檔案太大（上限 5 MB）');
     const rows = await parseMasterXlsx(await file.arrayBuffer());

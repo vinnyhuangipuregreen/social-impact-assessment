@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, CheckCircle2, FileSpreadsheet, Upload, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Upload, X } from 'lucide-react';
 import { cn, fmtNum } from '@/lib/util';
 import type { ImportPreview } from '@/services/branch-import';
 
@@ -20,7 +20,7 @@ async function send(file: File, mode: 'preview' | 'apply'): Promise<{ ok: true; 
   } catch { return { ok: false, error: { message: '網路連線失敗，請稍後再試' } }; }
 }
 
-/** 批次上傳分會總表：先預覽異動，確認後才寫入 */
+/** 批次上傳分會帳號：先預覽異動，確認後才寫入 */
 export function ImportPanel() {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -47,15 +47,22 @@ export function ImportPanel() {
     if (r.ok) { setRes(r.data); router.refresh(); } else setFail(r.error);
   }
 
-  if (!open) return <button className="btn-outline btn-sm" onClick={() => setOpen(true)}><Upload className="h-4 w-4" />批次上傳分會總表</button>;
+  const sample = <a href="/api/v1/admin/branches/sample" download className="btn-ghost btn-sm min-h-[44px]"><Download className="h-4 w-4" />分會帳號範例檔案</a>;
+  if (!open) return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button className="btn-outline btn-sm min-h-[44px]" onClick={() => setOpen(true)}><Upload className="h-4 w-4" />批次上傳分會帳號</button>
+      {sample}
+    </div>
+  );
 
   const changes = res ? res.created.length + res.updated.length + res.reactivated.length + res.deactivated.length : 0;
   return (
     <div className="card w-full space-y-4 p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-[20px]"><FileSpreadsheet className="h-5 w-5 text-forest" />批次上傳分會總表</h2>
-          <p className="mt-1 text-[14px] text-ink-mute">格式同「分會總表_20261224.xlsx」：第一列為 區域、督導區代號、隸屬督委會名稱、隸屬團體名稱、分會編號、分會名稱、分會信箱。分會編號的前綴 ACH0 會自動去除。</p>
+          <h2 className="flex items-center gap-2 text-[20px]"><FileSpreadsheet className="h-5 w-5 text-forest" />批次上傳分會帳號</h2>
+          <p className="mt-1 text-[14px] text-ink-mute">格式同「分會帳號_20261224.xlsx」：第一列為 區域、督導區代號、隸屬督委會名稱、隸屬團體名稱、分會編號、分會名稱、分會信箱。分會編號的前綴 ACH0 會自動去除；分會信箱可以是公式（如 =RIGHT(E2,4)&amp;&quot;@blia.org.tw&quot;），但請用 Excel 存檔後再上傳。</p>
+          <div className="mt-2">{sample}</div>
         </div>
         <button onClick={() => { reset(); setOpen(false); }} className="rounded-lg p-1 text-ink-mute hover:bg-canvas" aria-label="關閉"><X className="h-5 w-5" /></button>
       </div>
