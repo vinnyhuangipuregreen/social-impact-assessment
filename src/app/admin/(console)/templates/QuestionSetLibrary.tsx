@@ -55,7 +55,7 @@ export function QuestionSetLibrary({ sets }: { sets: SetCard[] }) {
         <div className="card p-8 text-center">
           <ClipboardList className="mx-auto mb-2 h-10 w-10 text-sprout" />
           <p className="text-[17px] font-bold">「已結案」不需要問卷模板</p>
-          <p className="mt-1 text-ink-mute">活動結案後改看<b>活動成果報表</b>：到「活動總覽」點活動的「報表」，即可看到 T0～T3 的回收與影響力變化，並下載 Excel。</p>
+          <p className="mt-1 text-ink-mute">活動結案後改看<b>活動成果報表</b>：到「分會活動管理」點活動的「報表」，即可看到 T0～T3 的回收與影響力變化，並下載 Excel。</p>
           <Link href="/admin/events?phase=closed" className="btn-primary btn-sm mt-4 inline-flex">查看已結案活動</Link>
         </div>
       ) : (

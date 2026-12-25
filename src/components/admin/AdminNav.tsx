@@ -9,7 +9,7 @@ import { cn } from '@/lib/util';
 
 const NAV = [
   { href: '/admin', label: '總覽 Dashboard', icon: LayoutDashboard },
-  { href: '/admin/events', label: '活動總覽', icon: CalendarDays },
+  { href: '/admin/events', label: '分會活動管理', icon: CalendarDays },
   { href: '/admin/templates', label: '問卷模板庫', icon: ClipboardList },
   { href: '/admin/organization', label: '督導區帳號管理', icon: Network },
   { href: '/admin/branches', label: '分會帳號管理', icon: Building2 },

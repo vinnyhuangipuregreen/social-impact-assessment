@@ -15,7 +15,7 @@ export default async function EditEvent({ params }: { params: { id: string } }) 
   const [branches, templates, responses] = await Promise.all([branchOptions(), listTemplates(false), responseCount(e.id)]);
   return (
     <>
-      <PageHeader eyebrow={`活動總覽 · ${e.id}`} title="修改活動" desc={e.name} />
+      <PageHeader eyebrow={`分會活動管理 · ${e.id}`} title="修改活動" desc={e.name} />
       <AdminEventForm mode="edit" id={e.id} responses={responses} branches={branches}
         templates={templates.map((t) => ({ id: t.id, name: t.name, description: t.description, active: t.active }))}
         initial={{ branch_id: e.branch_id, name: e.name, type: e.type, event_date: e.event_date, expected_count: e.expected_count, budget: e.budget,

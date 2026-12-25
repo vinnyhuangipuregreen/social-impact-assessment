@@ -23,7 +23,7 @@ export default async function ViewEvent({ params, searchParams }: { params: { id
   ];
   return (
     <>
-      <Link href="/admin/events" className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回活動總覽</Link>
+      <Link href="/admin/events" className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回分會活動管理</Link>
       <PageHeader eyebrow={e.id} title={<span className="flex flex-wrap items-center gap-3">{e.name}<PhaseBadge phase={e.phase} /></span>}
         action={<EventActions id={e.id} name={e.name} responses={responses} />} />
       {(searchParams.created || searchParams.saved) && (
