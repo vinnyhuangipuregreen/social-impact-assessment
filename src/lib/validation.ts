@@ -71,7 +71,9 @@ export const sroiParamsZ = z.object({
 });
 
 export const submitZ = z.object({
-  phone: z.string().min(8).max(20),
+  phone: z.string().max(20).optional().default(''),
+  /** LINE 推播連結帶入的邀請憑證（有它就不必輸入手機號碼） */
+  invite: z.string().max(600).optional(),
   name: z.string().trim().max(30).optional().default(''),
   role: z.enum(['general', 'cadre']),
   is_fgs: z.boolean().default(false),

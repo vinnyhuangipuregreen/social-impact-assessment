@@ -42,6 +42,29 @@ export async function lookupParticipant(eventId: string, stage: Stage, rawPhone:
   if (!phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確，請輸入 09 開頭的 10 碼號碼');
   const p = await one<{ id: string; is_fgs: number; line_user_id: string | null }>('SELECT id, is_fgs, line_user_id FROM sia_participants WHERE phone_hash = ?', [hashPhone(phone)]);
   if (!p) return { known: false, masked: maskPhone(phone), role: null, roleFrom: null, hasBaseline: false, alreadySubmitted: false };
+  return lookupKnown(eventId, stage, p, maskPhone(phone));
+}
+
+/** LINE 推播連結的邀請憑證：驗證後回傳此參加者的遮罩手機與身分（憑證無效時回傳 null，改走一般輸入手機流程） */
+export async function verifyInvite(eventId: string, stage: Stage, token: string | undefined | null) {
+  const inv = await verifySession(token, 'invite');
+  if (!inv) return null;
+  await ensureDb();
+  const ev = (await canonicalEventId(eventId)) ?? eventId;
+  const invEv = (await canonicalEventId(inv.ev)) ?? inv.ev;
+  if (invEv !== ev || inv.stage !== stage) return null;
+  return { participantId: inv.sub, eventId: ev };
+}
+
+export async function lookupByInvite(eventId: string, stage: Stage, token: string | undefined | null) {
+  const v = await verifyInvite(eventId, stage, token);
+  if (!v) return null;
+  const p = await one<{ id: string; is_fgs: number; line_user_id: string | null; phone_masked: string }>('SELECT id, is_fgs, line_user_id, phone_masked FROM sia_participants WHERE id = ?', [v.participantId]);
+  if (!p) return null;
+  return lookupKnown(v.eventId, stage, p, p.phone_masked);
+}
+
+async function lookupKnown(eventId: string, stage: Stage, p: { id: string; is_fgs: number; line_user_id: string | null }, masked: string) {
   const base = await one<{ role: Role }>(`SELECT role FROM sia_responses WHERE event_id=? AND participant_id=? AND stage='T0'`, [eventId, p.id]);
   // 預設身分：依「前一個已填寫的階段」帶入（例如 T2 參考 T1；T1 沒填則往前找 T0）
   const earlier = STAGES.slice(0, STAGES.indexOf(stage));
@@ -51,7 +74,7 @@ export async function lookupParticipant(eventId: string, stage: Stage, rawPhone:
        ORDER BY stage DESC LIMIT 1`, [eventId, p.id, ...earlier])
     : null;
   const done = await one<{ id: string }>('SELECT id FROM sia_responses WHERE event_id=? AND participant_id=? AND stage=?', [eventId, p.id, stage]);
-  const result = { known: true, masked: maskPhone(phone), role: prev?.role ?? null, roleFrom: prev?.stage ?? null, hasBaseline: !!base, alreadySubmitted: !!done, isFgs: Number(p.is_fgs) === 1 };
+  const result = { known: true, masked, role: prev?.role ?? null, roleFrom: prev?.stage ?? null, hasBaseline: !!base, alreadySubmitted: !!done, isFgs: Number(p.is_fgs) === 1 };
   if (!done) return result;
   // 已填寫過：仍可補綁 LINE。只核發短效綁定憑證，且已綁定者不再核發，避免他人改綁
   const lineBound = await isLineBound(p.line_user_id);
@@ -60,7 +83,7 @@ export async function lookupParticipant(eventId: string, stage: Stage, rawPhone:
 }
 
 export interface SubmitInput {
-  phone: string; name: string; role: Role; is_fgs: boolean; supervisor_area: string; fgs_branch: string; answers: Answers;
+  phone: string; invite?: string; name: string; role: Role; is_fgs: boolean; supervisor_area: string; fgs_branch: string; answers: Answers;
 }
 
 export async function submitSurvey(eventId: string, stage: Stage, input: SubmitInput) {
@@ -72,12 +95,19 @@ export async function submitSurvey(eventId: string, stage: Stage, input: SubmitI
   if (st.state === 'locked') throw new SurveyError('LOCKED', `此問卷將於 ${st.opensOn} 開放填寫`, 423);
   if (st.state === 'closed') throw new SurveyError('CLOSED', '此問卷已截止，感謝您的關心', 410);
 
-  const phone = normalizePhone(input.phone);
-  if (!phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確', 400, { phone: '請輸入 09 開頭的 10 碼手機號碼' });
+  // LINE 推播連結帶入的邀請憑證：直接以憑證辨識參加者（T1～T3）
+  const inv = !input.phone && input.invite && stage !== 'T0' ? await verifyInvite(eventId, stage, input.invite) : null;
+  if (!input.phone && input.invite && !inv) throw new SurveyError('INVITE_EXPIRED', '連結已過期，請輸入手機號碼後再送出', 400, { phone: '請輸入 09 開頭的 10 碼手機號碼' });
+  const phone = inv ? '' : normalizePhone(input.phone);
+  if (!inv && !phone) throw new SurveyError('INVALID_PHONE', '手機號碼格式不正確', 400, { phone: '請輸入 09 開頭的 10 碼手機號碼' });
   const schema = (await getEventSchema(eventId))!;
-  const hash = hashPhone(phone);
+  const hash = phone ? hashPhone(phone) : '';
 
-  let p = await one<{ id: string; line_user_id: string | null }>('SELECT id, line_user_id FROM sia_participants WHERE phone_hash = ?', [hash]);
+  let p = inv
+    ? await one<{ id: string; line_user_id: string | null; phone_masked: string }>('SELECT id, line_user_id, phone_masked FROM sia_participants WHERE id = ?', [inv.participantId])
+    : await one<{ id: string; line_user_id: string | null; phone_masked: string }>('SELECT id, line_user_id, phone_masked FROM sia_participants WHERE phone_hash = ?', [hash]);
+  if (inv && !p) throw new SurveyError('INVITE_EXPIRED', '找不到您的報名資料，請輸入手機號碼後再送出', 400, { phone: '請輸入手機號碼' });
+  const masked = phone ? maskPhone(phone) : (p?.phone_masked ?? '');
   // 後續階段沿用 T0 的身分（一般／幹部），確保題組一致
   let role = input.role;
   if (p && stage !== 'T0') {
@@ -94,8 +124,8 @@ export async function submitSurvey(eventId: string, stage: Stage, input: SubmitI
   if (!p) {
     const id = shortId('P', 10);
     await run(`INSERT INTO sia_participants (id, phone_hash, phone_masked, name, is_fgs, supervisor_area, fgs_branch) VALUES (?,?,?,?,?,?,?)`,
-      [id, hash, maskPhone(phone), input.name.slice(0, 30), input.is_fgs ? 1 : 0, input.is_fgs ? input.supervisor_area : '', input.is_fgs ? input.fgs_branch : '']);
-    p = { id, line_user_id: null };
+      [id, hash, masked, input.name.slice(0, 30), input.is_fgs ? 1 : 0, input.is_fgs ? input.supervisor_area : '', input.is_fgs ? input.fgs_branch : '']);
+    p = { id, line_user_id: null, phone_masked: masked };
   } else if (stage === 'T0') {
     await run(`UPDATE sia_participants SET name = COALESCE(NULLIF(?, ''), name), is_fgs=?, supervisor_area=?, fgs_branch=? WHERE id=?`,
       [input.name.slice(0, 30), input.is_fgs ? 1 : 0, input.is_fgs ? input.supervisor_area : '', input.is_fgs ? input.fgs_branch : '', p.id]);
@@ -110,10 +140,10 @@ export async function submitSurvey(eventId: string, stage: Stage, input: SubmitI
 
   if (stage === 'T0') await scheduleFollowups(eventId, ev.event_date, p.id, p.line_user_id);
   await markAnswered(eventId, p.id, stage);
-  await audit('participant', 'survey.submit', `${eventId}/${stage}`, maskPhone(phone));
+  await audit('participant', 'survey.submit', `${eventId}/${stage}`, `${masked}${inv ? '（LINE 連結）' : ''}`);
 
   const token = await signSession({ kind: 'participant', sub: p.id, exp: Date.now() + 2 * 3600_000 });
-  return { ok: true, role, masked: maskPhone(phone), lineBound: await isLineBound(p.line_user_id), token };
+  return { ok: true, role, masked, lineBound: await isLineBound(p.line_user_id), token };
 }
 
 /**

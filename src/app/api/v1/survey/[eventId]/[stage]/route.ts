@@ -22,7 +22,7 @@ export async function POST(req: Request, { params }: Ctx) {
     const body = submitZ.parse(await req.json());
     if (params.stage === 'T0' && !body.consent) return fail(422, 'CONSENT', '請勾選同意個資蒐集聲明', { consent: '請勾選同意' });
     return ok(await submitSurvey(params.eventId, params.stage as Stage, {
-      phone: body.phone, name: body.name, role: body.role, is_fgs: body.is_fgs,
+      phone: body.phone, invite: body.invite, name: body.name, role: body.role, is_fgs: body.is_fgs,
       supervisor_area: body.supervisor_area, fgs_branch: body.fgs_branch, answers: body.answers,
     }));
   } catch (e) { return handleError(e); }

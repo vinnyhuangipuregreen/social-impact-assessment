@@ -3,7 +3,9 @@
 export type SessionPayload =
   | { kind: 'admin'; sub: 'admin'; exp: number }
   | { kind: 'branch'; sub: string; code: string; name: string; exp: number }
-  | { kind: 'participant'; sub: string; exp: number };
+  | { kind: 'participant'; sub: string; exp: number }
+  /** LINE 推播連結內的邀請憑證：帶入此參加者的手機（遮罩）與身分 */
+  | { kind: 'invite'; sub: string; ev: string; stage: string; exp: number };
 
 export const ADMIN_COOKIE = 'sia_admin';
 export const BRANCH_COOKIE = 'sia_branch';

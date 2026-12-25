@@ -8,6 +8,7 @@ import { STAGE_META } from '@/lib/types';
 import { addDays, maskName, taipeiMorningIso, shortId } from '@/lib/util';
 import { cycleForEvent, getLifecycle } from './lifecycle';
 import { getEvent } from './events';
+import { signSession } from '@/lib/session';
 import type { InValue } from '@libsql/client';
 
 export function publicBaseUrl(): string {
@@ -116,13 +117,20 @@ export async function notifyConfig(): Promise<{ driver: string; cfg: NotifyConfi
   };
 }
 
-export function buildMessage(n: { event_id: string; event_name?: string; participant_id: string; phone_masked?: string; stage: Stage }, lineUserId: string | null): NotifyMessage {
+/** 推播連結內的邀請憑證有效天數（涵蓋問卷開放期間） */
+const INVITE_DAYS = 60;
+export async function inviteToken(participantId: string, eventId: string, stage: Stage): Promise<string> {
+  return signSession({ kind: 'invite', sub: participantId, ev: eventId, stage, exp: Date.now() + INVITE_DAYS * 86400_000 });
+}
+
+export function buildMessage(n: { event_id: string; event_name?: string; participant_id: string; phone_masked?: string; stage: Stage }, lineUserId: string | null, invite?: string): NotifyMessage {
   const meta = STAGE_META[n.stage];
   return {
     to: { participantId: n.participant_id, lineUserId, phoneMasked: n.phone_masked ?? '' },
     title: `${n.event_name ?? ''}｜${meta.label}已開放`,
     body: `感謝您參與「${n.event_name ?? ''}」！${meta.label}已開放填寫，您的回饋將幫助我們看見真實的改變。`,
-    url: `${publicBaseUrl()}/survey/${n.event_id}/${n.stage}`,
+    // 帶邀請憑證：開啟後自動帶入 T0 報名時的手機（遮罩）與參與身分
+    url: `${publicBaseUrl()}/survey/${n.event_id}/${n.stage}${invite ? `?t=${encodeURIComponent(invite)}` : ''}`,
     eventName: n.event_name ?? '',
     stageLabel: meta.label,
   };
@@ -163,7 +171,7 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
       await run(`UPDATE sia_notifications SET status = 'skipped', error = ? WHERE id = ?`, [CLOSED_MSG, n.id]);
       skipped++; reasons.set(CLOSED_MSG, (reasons.get(CLOSED_MSG) ?? 0) + 1); continue;
     }
-    const msg = buildMessage(n, n.line_user_id);
+    const msg = buildMessage(n, n.line_user_id, await inviteToken(n.participant_id, n.event_id, n.stage));
     const res = await driver.send(msg, cfg);
     const status = res.ok ? 'sent' : res.skip ? 'skipped' : 'failed';
     await run(`UPDATE sia_notifications SET status=?, channel=?, sent_at=?, error=?, payload=?, send_count = send_count + ? WHERE id=?`,
