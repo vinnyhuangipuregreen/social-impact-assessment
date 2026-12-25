@@ -189,10 +189,15 @@ export async function startLineBinding(token: string): Promise<
 }
 
 /** Webhook 收到「綁定 XXXXXX」時呼叫：以真實 LINE userId 完成綁定 */
-export async function completeLineBinding(code: string, lineUserId: string): Promise<'ok' | 'invalid' | 'expired'> {
+export async function completeLineBinding(code: string, lineUserId: string): Promise<'ok' | 'invalid' | 'expired' | 'already'> {
   const b = await one<{ participant_id: string; expired: number; used_at: string | null }>(
     `SELECT participant_id, CASE WHEN expires_at < datetime('now') THEN 1 ELSE 0 END AS expired, used_at FROM sia_line_bindings WHERE code = ?`, [code.toUpperCase()]);
-  if (!b || b.used_at) return 'invalid';
+  if (!b) return 'invalid';
+  if (b.used_at) {
+    // 同一個 LINE 帳號重複傳送已用過的綁定碼：告知已完成綁定；其他帳號一律視為無效
+    const p = await one<{ line_user_id: string | null }>('SELECT line_user_id FROM sia_participants WHERE id = ?', [b.participant_id]);
+    return p?.line_user_id === lineUserId ? 'already' : 'invalid';
+  }
   if (Number(b.expired) === 1) return 'expired';
   await run('UPDATE sia_participants SET line_user_id = ? WHERE id = ?', [lineUserId, b.participant_id]);
   await run(`UPDATE sia_line_bindings SET used_at = datetime('now') WHERE code = ?`, [code.toUpperCase()]);

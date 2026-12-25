@@ -58,6 +58,7 @@ export async function POST(req: Request) {
     const r = await completeLineBinding(m[1], userId);
     await reply(token, ev.replyToken,
       r === 'ok' ? '✅ 綁定成功！之後的追蹤問卷開放時，我們會透過 LINE 提醒您。'
+        : r === 'already' ? '✓ 您的 LINE 已完成綁定，無需重複傳送，之後的問卷提醒會傳到這裡。'
         : r === 'expired' ? '綁定碼已過期（有效 30 分鐘），請回到問卷完成頁重新點選「綁定 LINE」。'
           : '找不到這組綁定碼，請確認後再傳送，或回到問卷完成頁重新點選「綁定 LINE」。');
   }
