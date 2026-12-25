@@ -1,7 +1,7 @@
 import { one, run } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
 import { canonicalEventId, getEvent, getEventSchema } from './events';
-import { scheduleFollowups, markAnswered, requeueAfterBind, dispatchDue } from './notifications';
+import { scheduleFollowups, markAnswered, requeueAfterBind, pushNextStage } from './notifications';
 import { audit, getSettings } from './settings';
 import { BIND_PREFIX, isValidLineUserId, lineOaMessageUrl } from '@/lib/line';
 import { hashPhone } from '@/lib/security';
@@ -165,14 +165,7 @@ export async function submitSurvey(eventId: string, stage: Stage, input: SubmitI
   const lineBound = await isLineBound(p.line_user_id);
   let nextSent: Stage | null = null;
   if (lineBound) {
-    try {
-      const startedAt = new Date().toISOString();
-      const d = await dispatchDue({ participantId: p.id, actor: 'survey' });
-      if (d.sent > 0) {
-        const nx = await one<{ stage: Stage }>(`SELECT stage FROM sia_notifications WHERE event_id = ? AND participant_id = ? AND status = 'sent' AND sent_at >= ? ORDER BY stage LIMIT 1`, [eventId, p.id, startedAt]);
-        nextSent = nx?.stage ?? null;
-      }
-    } catch { /* 推播失敗不影響問卷送出 */ }
+    try { nextSent = await pushNextStage(eventId, p.id); } catch { /* 推播失敗不影響問卷送出 */ }
   }
 
   const token = await signSession({ kind: 'participant', sub: p.id, exp: Date.now() + 2 * 3600_000 });
@@ -235,4 +228,24 @@ export async function resetLineBinding(participantId: string, actor = 'admin'): 
   await run(`UPDATE sia_line_bindings SET expires_at = datetime('now', '-1 second') WHERE participant_id = ? AND used_at IS NULL`, [p.id]);
   await audit(actor, 'line.reset', p.id, `${p.phone_masked} 重設 LINE 綁定${p.line_user_id ? '' : '（原本未綁定）'}`);
   return { masked: p.phone_masked };
+}
+
+/**
+ * 已填寫過此階段的參加者回到問卷（完成頁「您已完成這份問卷」）：若有下一個開放中的問卷要填，推播到他的 LINE。
+ * 以手機號碼或 LINE 推播連結的邀請憑證辨識參加者，且必須已填寫此階段。
+ */
+export async function pushNextForReturning(eventId: string, stage: Stage, by: { phone?: string; invite?: string }): Promise<{ nextSent: Stage | null }> {
+  await ensureDb();
+  const ev = (await canonicalEventId(eventId)) ?? eventId;
+  let pid: string | null = null;
+  if (by.invite) pid = (await verifyInvite(ev, stage, by.invite))?.participantId ?? null;
+  if (!pid && by.phone) {
+    const phone = normalizePhone(by.phone);
+    if (phone) pid = (await one<{ id: string }>('SELECT id FROM sia_participants WHERE phone_hash = ?', [hashPhone(phone)]))?.id ?? null;
+  }
+  if (!pid) return { nextSent: null };
+  const done = await one<{ id: string }>('SELECT id FROM sia_responses WHERE event_id = ? AND participant_id = ? AND stage = ?', [ev, pid, stage]);
+  const p = await one<{ line_user_id: string | null }>('SELECT line_user_id FROM sia_participants WHERE id = ?', [pid]);
+  if (!done || !(await isLineBound(p?.line_user_id ?? null))) return { nextSent: null };
+  try { return { nextSent: await pushNextStage(ev, pid) }; } catch { return { nextSent: null }; }
 }

@@ -151,19 +151,33 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
     if (autoNext && !listMode) setTimeout(() => setStep((s) => Math.min(s + 1, total + 1)), 260);
   }
 
+  /** 已填寫過：若有下一個開放中的問卷，推播到 LINE（完成頁顯示「已傳送到您的 LINE」） */
+  async function pushNextIfAny(by: { phone?: string; invite?: string }) {
+    const r = await api<{ nextSent: Stage | null }>(`/api/v1/survey/${eventId}/${stage}/next`, 'POST', by);
+    if (r.ok && r.data.nextSent) setDone((d) => (d ? { ...d, nextSent: r.data.nextSent } : d));
+  }
+
   async function identityNext() {
     if (invite && changing) {
       const p = normalizePhone(phone);
       if (!p) return setErrors({ phone: '請輸入 09 開頭的 10 碼手機號碼' });
       setErrors({});
-      if (invite.alreadySubmitted) return setDone({ token: invite.bindToken, masked: invite.masked, lineBound: invite.lineBound, already: true });
+      if (invite.alreadySubmitted) {
+        setDone({ token: invite.bindToken, masked: invite.masked, lineBound: invite.lineBound, already: true });
+        if (invite.lineBound) void pushNextIfAny({ invite: invite.token });
+        return;
+      }
       setNotice('');
       setStep(listMode ? total + 1 : 1);
       return;
     }
     if (invite) {
       // 已由 LINE 連結帶入身分：已填寫過就直接顯示完成畫面
-      if (invite.alreadySubmitted) return setDone({ token: invite.bindToken, masked: invite.masked, lineBound: invite.lineBound, already: true });
+      if (invite.alreadySubmitted) {
+        setDone({ token: invite.bindToken, masked: invite.masked, lineBound: invite.lineBound, already: true });
+        if (invite.lineBound) void pushNextIfAny({ invite: invite.token });
+        return;
+      }
       setNotice('');
       if (!invite.hasBaseline) setNotice('系統未找到您在本活動的報名紀錄，仍可填寫，資料將另行標記。');
       setStep(listMode ? total + 1 : 1);
@@ -183,7 +197,9 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
     // 已填寫過：直接顯示完成畫面，尚未綁定 LINE 者可再次取得綁定碼
     if (r.data.alreadySubmitted) {
       setNotice('');
-      return setDone({ token: r.data.token ?? '', masked: r.data.masked, lineBound: !!r.data.lineBound, already: true });
+      setDone({ token: r.data.token ?? '', masked: r.data.masked, lineBound: !!r.data.lineBound, already: true });
+      if (r.data.lineBound) void pushNextIfAny({ phone });
+      return;
     }
     setNotice('');
     // 預設帶入前一個已填階段的身分；有 T0 基線時鎖定（確保前後測比較一致），否則可修改

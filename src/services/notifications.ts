@@ -275,3 +275,24 @@ export async function listRebindNeeded(eventId: string): Promise<RebindRow[]> {
       stages: [...new Set((r.stages ?? '').split('、'))].filter(alive).sort().join('、') }))
     .filter((r) => r.stages);
 }
+
+/** 同一則推播短時間內不重複發送（避免參加者反覆開啟完成頁時一直收到） */
+const RESEND_GAP_MIN = 10;
+
+/**
+ * 推播「下一個要填的問卷」：此活動中第一個開放中、尚未填寫的階段（T1～T3）。
+ * 尚未發送就發送；先前已發送過（例如參加者沒看到）則超過 10 分鐘可再推一次。回傳推播的階段，沒有就回傳 null。
+ */
+export async function pushNextStage(eventId: string, participantId: string): Promise<Stage | null> {
+  const ev = await getEvent(eventId);
+  if (!ev) return null;
+  const answered = new Set((await all<{ stage: string }>('SELECT stage FROM sia_responses WHERE event_id = ? AND participant_id = ?', [eventId, participantId])).map((r) => r.stage));
+  const next = (['T1', 'T2', 'T3'] as Stage[]).find((s) => !answered.has(s) && ev.stages[s]?.state !== 'closed');
+  if (!next || ev.stages[next]?.state !== 'open') return null; // 下一階段還沒開放：等排程日期再發送
+  const n = await one<{ id: string; status: string; sent_at: string | null }>(
+    'SELECT id, status, sent_at FROM sia_notifications WHERE event_id = ? AND participant_id = ? AND stage = ?', [eventId, participantId, next]);
+  if (!n) return null;
+  if (n.status === 'sent' && n.sent_at && Date.now() - new Date(n.sent_at).getTime() < RESEND_GAP_MIN * 60_000) return null;
+  const r = await dispatchDue({ ids: [n.id], actor: 'survey' });
+  return r.sent > 0 ? next : null;
+}
