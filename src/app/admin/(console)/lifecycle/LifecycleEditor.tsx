@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, BellOff, BellRing, CalendarRange, History, Lock, LockOpen, RotateCcw, Save } from 'lucide-react';
 import { api } from '@/lib/client';
@@ -10,13 +10,23 @@ import { addDays, cn, fmtDate, fmtDateTime } from '@/lib/util';
 const COLOR: Record<Stage, string> = { T0: '#8CC63F', T1: '#4F9A12', T2: '#2A7A22', T3: '#0B5D27' };
 
 function DayField({ label, value, onChange, error, hint }: { label: string; value: number; onChange: (v: number) => void; error?: string; hint: string }) {
+  const [text, setText] = useState(String(value));
+  // 外部改值（例如按「還原預設」）時同步顯示
+  useEffect(() => { setText((t) => (/^-?\d+$/.test(t) && parseInt(t, 10) === value ? t : String(value))); }, [value]);
   return (
     <div>
       <label className="label text-[15px]">{label}</label>
       <div className="flex items-center gap-2">
         <span className="shrink-0 text-[15px] text-ink-soft">第</span>
-        <input type="number" step={1} className={cn('input min-h-[46px] text-center tabular-nums', error && 'border-red-400')} value={value}
-          onChange={(e) => onChange(e.target.value === '' ? 0 : Math.round(Number(e.target.value)))} />
+        {/* 用文字狀態保存輸入中的內容，才能先打「-」再打數字（負數＝活動前幾天） */}
+        <input type="text" inputMode="numeric" className={cn('input min-h-[46px] text-center tabular-nums', error && 'border-red-400')} value={text}
+          aria-label={label} placeholder="0"
+          onChange={(e) => {
+            const t = e.target.value.replace(/[－﹣−]/g, '-').replace(/[^\d-]/g, '').replace(/(?!^)-/g, '');
+            setText(t);
+            if (/^-?\d+$/.test(t)) onChange(parseInt(t, 10));
+          }}
+          onBlur={() => { if (!/^-?\d+$/.test(text)) setText(String(value)); }} />
         <span className="shrink-0 text-[15px] text-ink-soft">天</span>
       </div>
       {error ? <p className="err">{error}</p> : <p className="hint">{hint}</p>}
@@ -149,7 +159,8 @@ export function LifecycleEditor({ initial, version, updatedAt, today, pending }:
                 ) : (
                   <DayField label="開放日（解鎖）" value={st.open ?? 0} onChange={(v) => setStage(s, { open: v })} error={errors[`${s}.open`]} hint={dayText(st.open ?? 0)} />
                 )}
-                <DayField label="截止日" value={st.close} onChange={(v) => setStage(s, { close: v })} error={errors[`${s}.close`]} hint={dayText(st.close)} />
+                <DayField label="截止日" value={st.close} onChange={(v) => setStage(s, { close: v })} error={errors[`${s}.close`]}
+                  hint={s === 'T0' ? `${dayText(st.close)}（可輸入負數，例如 -3＝活動前 3 天截止）` : dayText(st.close)} />
                 {s !== 'T0' && (
                   <label className="flex cursor-pointer items-center justify-between rounded-xl border-2 border-line px-4 py-3">
                     <span className="flex items-center gap-2 font-bold">
