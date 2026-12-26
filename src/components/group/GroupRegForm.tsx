@@ -173,7 +173,7 @@ export function GroupRegForm(p: GroupFormProps) {
         </div>
         {!ro && <p className="mb-3 flex items-start gap-1.5 text-[14px] text-ink-mute"><FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0" />可直接在下表填寫，或下載範例檔填好後上傳（上傳會取代目前名單）。空白列不會送出。</p>}
         <div className="rtable-wrap overflow-x-auto">
-          <table className="table-base min-w-[1200px]">
+          <table className="table-base rtable rtable-form min-w-[1200px]">
             <thead><tr><th className="w-12">序號</th><th className="w-[230px]">分會</th><th>姓名</th><th className="w-20">年齡</th><th className="w-[140px]">手機號碼</th>
               <th className="w-[140px]">佛光會職稱</th><th className="w-[190px]">活動服尺寸</th><th className="w-[140px]">是否需要接駁</th>{!ro && <th className="w-12"></th>}</tr></thead>
             <tbody>

@@ -59,20 +59,20 @@ export function SiteHeader({ branch = null }: { branch?: BranchIdentity | null }
       <div className="container-page flex h-[72px] items-center justify-between">
         <Link href="/" aria-label="回到首頁" className="shrink-0"><Logo size={48} /></Link>
         <div className="mx-3 flex min-w-0 flex-1 justify-end lg:mx-4">{branch && <BranchBadge branch={branch} onLogout={logout} busy={busy} />}</div>
-        <nav className="hidden shrink-0 items-center gap-1 md:flex" aria-label="主選單">
+        <nav className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1" aria-label="主選單">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href}
-              className={cn('rounded-xl px-4 py-2.5 text-[17px] font-bold transition', isActive(n.href) ? 'bg-forest text-white' : 'text-ink hover:bg-forest-50 hover:text-forest')}>
+              className={cn('whitespace-nowrap rounded-xl px-3 py-2.5 text-[16px] font-bold transition xl:px-4 xl:text-[17px]', isActive(n.href) ? 'bg-forest text-white' : 'text-ink hover:bg-forest-50 hover:text-forest')}>
               {n.label}
             </Link>
           ))}
         </nav>
-        <button className="btn-ghost btn-sm md:hidden" onClick={() => setOpen(!open)} aria-label="開啟選單" aria-expanded={open}>
+        <button className="btn-ghost btn-sm lg:hidden" onClick={() => setOpen(!open)} aria-label="開啟選單" aria-expanded={open}>
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
-        <nav className="border-t border-line bg-white md:hidden">
+        <nav className="border-t border-line bg-white lg:hidden">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setOpen(false)}
               className={cn('block border-b border-line px-6 py-4 text-[18px] font-bold', isActive(n.href) ? 'text-forest' : 'text-ink')}>

@@ -89,6 +89,10 @@ code, .break-anywhere { overflow-wrap: anywhere; }
   .rtable tr:has(> td[colspan]) { margin-top: -8px; padding: 0 10px; border-top-left-radius: 0; border-top-right-radius: 0; }
   /* 表格外層不用再左右捲動 */
   .rtable-wrap { overflow-x: visible !important; margin-left: 0 !important; margin-right: 0 !important; }
+  /* 可編輯的表格（如團報名單）：手機版每列一張卡片，輸入框佔滿右側 */
+  .rtable-form td { align-items: center; }
+  .rtable-form td > .input, .rtable-form td > select { flex: 1 1 auto; width: auto; max-width: 64%; text-align: left; }
+  .rtable-form td:first-child { justify-content: flex-start; font-weight: 700; color: #0B5D27; }
 }
 
 @media print {
