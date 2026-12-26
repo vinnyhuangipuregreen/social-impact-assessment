@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, BarChart3, BellRing, ClipboardList, LayoutDashboard, QrCode, ShieldCheck, Sprout, Users } from 'lucide-react';
 import { getDashboard } from '@/services/analytics';
 import { STAGE_META, STAGES } from '@/lib/types';
-import { fmtMoney, fmtNum } from '@/lib/util';
+import { fmtMoney, fmtNum, fmtPct } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +48,7 @@ export default async function HomePage() {
           {[
             ['累計場次', `${fmtNum(d.kpi.events)} 場`],
             ['有效參加人次', `${fmtNum(d.kpi.participants)} 人`],
-            ['平均回收率', `${fmtNum(d.kpi.avgRate * 100)}%`],
+            ['平均回收率', fmtPct(d.kpi.avgRate)],
             ['SROI 社會投資報酬', `1 : ${d.kpi.sroi.toFixed(2)}`],
           ].map(([k, v]) => (
             <div key={k} className="bg-forest px-4 py-7 text-center">

@@ -44,6 +44,13 @@ export function fmtNum(n: number, digits = 0): string {
   return new Intl.NumberFormat('zh-TW', { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n);
 }
 
+/** 比率（0～1）轉百分比文字：不到 1% 時顯示小數點後兩位（如 0.33%），其餘取整數（如 80%） */
+export function fmtPct(rate: number): string {
+  const v = (Number.isFinite(rate) ? rate : 0) * 100;
+  if (v > 0 && v < 1) return `${v.toFixed(2)}%`;
+  return `${fmtNum(v)}%`;
+}
+
 export function fmtMoney(n: number): string {
   return 'NT$ ' + fmtNum(Math.round(n));
 }

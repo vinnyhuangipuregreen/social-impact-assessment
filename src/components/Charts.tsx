@@ -4,6 +4,7 @@ import {
 } from 'recharts';
 import type { Stage } from '@/lib/types';
 import { STAGE_META } from '@/lib/types';
+import { fmtPct } from '@/lib/util';
 
 /** 階段為時間序（有順序），使用單一綠色系由淺到深的有序色階（已通過色盲/對比驗證） */
 export const STAGE_COLORS: Record<Stage, string> = { T0: '#8CC63F', T1: '#4F9A12', T2: '#2A7A22', T3: '#0B5D27' };
@@ -13,7 +14,7 @@ const tooltipStyle = { borderRadius: 12, border: '1px solid #DCE4DE', fontSize: 
 const legendStyle = { fontSize: 15, paddingTop: 8 };
 
 export function FunnelChart({ data }: { data: { stage: Stage; count: number; eligible: number; rate: number }[] }) {
-  const rows = data.map((d) => ({ ...d, name: STAGE_META[d.stage].label, pct: Math.round(d.rate * 100) }));
+  const rows = data.map((d) => ({ ...d, name: STAGE_META[d.stage].label, pct: Math.min(100, d.rate * 100), label: fmtPct(d.rate) }));
   return (
     <ResponsiveContainer width="100%" height={260}>
       <BarChart data={rows} layout="vertical" margin={{ left: 8, right: 56, top: 4, bottom: 4 }} barCategoryGap={10}>
@@ -21,10 +22,10 @@ export function FunnelChart({ data }: { data: { stage: Stage; count: number; eli
         <XAxis type="number" domain={[0, 100]} tick={AXIS} tickFormatter={(v) => `${v}%`} axisLine={false} tickLine={false} />
         <YAxis type="category" dataKey="name" tick={AXIS} width={140} axisLine={false} tickLine={false} />
         <Tooltip cursor={{ fill: '#F1F8E6' }} contentStyle={tooltipStyle}
-          formatter={(_v, _n, p) => [`${p.payload.pct}%（${p.payload.count} / ${p.payload.eligible}）`, '回收率']} />
+          formatter={(_v, _n, p) => [`${p.payload.label}（${p.payload.count} / ${p.payload.eligible}）`, '回收率']} />
         <Bar dataKey="pct" radius={[0, 4, 4, 0]} maxBarSize={34}>
           {rows.map((r) => <Cell key={r.stage} fill={STAGE_COLORS[r.stage]} />)}
-          <LabelList dataKey="pct" position="right" formatter={(v: number) => `${v}%`} style={{ fill: '#1E2923', fontSize: 15, fontWeight: 700 }} />
+          <LabelList dataKey="label" position="right" style={{ fill: '#1E2923', fontSize: 15, fontWeight: 700 }} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>

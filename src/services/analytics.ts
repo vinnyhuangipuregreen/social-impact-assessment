@@ -60,9 +60,16 @@ export interface Dashboard {
   sroiInputs: SroiEventInput[];
 }
 
-export async function getDashboard(filter: { branchId?: string } = {}): Promise<Dashboard> {
+/** 儀表板範圍：all 全部專區、region 督導區團報專區（督導區聯合活動）、branch 分會籌備專區（分會活動） */
+export type DashScope = 'all' | 'region' | 'branch';
+export const DASH_SCOPES: { key: DashScope; label: string }[] = [
+  { key: 'all', label: '全部專區' }, { key: 'region', label: '督導區團報專區' }, { key: 'branch', label: '分會籌備專區' },
+];
+export const asDashScope = (v?: string | string[]): DashScope => (v === 'region' || v === 'branch' ? v : 'all');
+
+export async function getDashboard(filter: { branchId?: string; scope?: DashScope } = {}): Promise<Dashboard> {
   await ensureDb();
-  const events = await listEvents(filter);
+  const events = await listEvents({ branchId: filter.branchId, scope: filter.scope && filter.scope !== 'all' ? filter.scope : undefined });
   const params = await getSroiParams();
   const inputs = await buildSroiInputs(events);
   const sroi = computeSroi(inputs, params);
@@ -112,25 +119,35 @@ export async function getDashboard(filter: { branchId?: string } = {}): Promise<
 
   const regionMap = new Map<string, { region: string; branchSet: Set<string>; events: number; participants: number; value: number; inv: number }>();
   for (const e of events) {
-    const key = e.region_name ?? '未分類';
+    const isRegionEvent = e.scope === 'region';
+    const key = isRegionEvent ? '督導區聯合活動' : (e.region_name ?? '未分類');
     const ev = sroi.events.find((x) => x.id === e.id);
     const t = regionMap.get(key) ?? { region: key, branchSet: new Set<string>(), events: 0, participants: 0, value: 0, inv: 0 };
-    t.branchSet.add(e.branch_id); t.events++; t.participants += e.counts.T0; t.value += ev?.value ?? 0; t.inv += ev?.investment ?? 0;
+    if (!isRegionEvent) t.branchSet.add(e.branch_id);
+    t.events++; t.participants += e.counts.T0; t.value += ev?.value ?? 0; t.inv += ev?.investment ?? 0;
     regionMap.set(key, t);
   }
   const byRegion = [...regionMap.values()].map(({ branchSet, inv, ...t }) => ({ ...t, branches: branchSet.size, ratio: inv ? t.value / inv : 0 }))
     .sort((a, b) => b.participants - a.participants);
+  // 參與的督導區：分會活動所屬督導區＋督導區聯合活動有團報的督導區
+  const branchEvents = events.filter((e) => e.scope !== 'region');
+  const regionEventIds = events.filter((e) => e.scope === 'region').map((e) => e.id);
+  const regionSet = new Set(branchEvents.map((e) => e.region_name ?? '未分類'));
+  if (regionEventIds.length) {
+    const regs = await all<{ name: string }>(`SELECT DISTINCT r.name FROM sia_group_regs g JOIN sia_regions r ON r.id = g.region_id WHERE g.event_id IN (${regionEventIds.map(() => '?').join(',')})`, regionEventIds);
+    for (const r of regs) regionSet.add(r.name);
+  }
   const orgCounts = await one<{ regions: number; branches: number }>(
     `SELECT (SELECT COUNT(DISTINCT region_id) FROM sia_branches WHERE active = 1) AS regions, (SELECT COUNT(*) FROM sia_branches WHERE active = 1) AS branches`);
 
   return {
     byRegion,
-    org: { regions: Number(orgCounts?.regions ?? 0), branches: Number(orgCounts?.branches ?? 0), activeRegions: byRegion.length },
+    org: { regions: Number(orgCounts?.regions ?? 0), branches: Number(orgCounts?.branches ?? 0), activeRegions: regionSet.size },
     kpi: {
       events: events.length, participants, responses: rows.length,
       avgRate: rated.length ? rated.reduce((a, f) => a + f.rate, 0) / rated.length : 0,
       sroi: sroi.ratio, totalValue: sroi.totalValue, totalInvestment: sroi.totalInvestment,
-      activeBranches: new Set(events.map((e) => e.branch_id)).size,
+      activeBranches: new Set(branchEvents.map((e) => e.branch_id)).size,
     },
     funnel, byType, monthly, dimTrend,
     events: events.map((e) => {

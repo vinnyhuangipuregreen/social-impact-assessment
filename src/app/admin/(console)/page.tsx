@@ -4,7 +4,7 @@ import { getDashboard } from '@/services/analytics';
 import { notificationStats } from '@/services/notifications';
 import { Card, Kpi, Notice, PageHeader, PhaseBadge } from '@/components/ui';
 import { DimensionTrendChart, FunnelChart, MonthlyTrendChart, SroiDimChart, TypeImpactChart } from '@/components/Charts';
-import { fmtDate, fmtMoney, fmtNum } from '@/lib/util';
+import { fmtDate, fmtMoney, fmtNum, fmtPct } from '@/lib/util';
 import { RegionTable } from '@/components/RegionTable';
 
 export const metadata = { title: '總覽 Dashboard' };
@@ -23,7 +23,7 @@ export default async function AdminDashboard() {
         <Kpi icon={<PartyPopper />} label="累計場次" value={`${fmtNum(d.kpi.events)} 場`} hint={`${d.kpi.activeBranches}／${fmtNum(d.org.branches)} 個分會參與`} />
         <Kpi icon={<Users />} tone="sprout" label="有效參加人次" value={`${fmtNum(d.kpi.participants)} 人`} hint={`總問卷 ${fmtNum(d.kpi.responses)} 份`} />
         <Kpi icon={<BarChart3 />} tone="sprout" label="平均回收率（T0～T3）" value={`${fmtNum(d.kpi.avgRate * 100, 1)}%`}
-          hint={d.funnel.map((f) => `${f.stage} ${fmtNum(f.rate * 100)}%`).join(' · ')} />
+          hint={d.funnel.map((f) => `${f.stage} ${fmtPct(f.rate)}`).join(' · ')} />
         <Kpi icon={<Coins />} tone="gold" label="SROI 倍數" value={`1 : ${d.kpi.sroi.toFixed(2)}`}
           hint={`價值 ${fmtMoney(d.kpi.totalValue)} ／ 投入 ${fmtMoney(d.kpi.totalInvestment)}`} />
       </div>
