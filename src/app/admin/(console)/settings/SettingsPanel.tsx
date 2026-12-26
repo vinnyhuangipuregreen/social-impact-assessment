@@ -1,15 +1,15 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Mail, PlugZap, Save } from 'lucide-react';
+import { ImagePlus, Mail, PlugZap, RotateCcw, Save } from 'lucide-react';
 import { api } from '@/lib/client';
-import { cn } from '@/lib/util';
+import { cn, fmtDateTime } from '@/lib/util';
 
 type Flex = { altText: string; contents: { header: { contents: { text: string }[] }; body: { contents: { text: string }[] }; footer: { contents: { action: { label: string; uri: string } }[] } } };
 
 
-export function SettingsPanel({ settings, flex, origin, lineStats, mail }: {
-  settings: Record<string, string>; flex: Flex | null; origin: string;
+export function SettingsPanel({ settings, flex, origin, lineStats, mail, lineGuide }: {
+  settings: Record<string, string>; flex: Flex | null; origin: string; lineGuide: { custom: boolean; updatedAt: string };
   lineStats: { total: number; valid: number; invalid: number; none: number };
   mail: { configured: boolean; sender: string };
 }) {
@@ -115,7 +115,62 @@ export function SettingsPanel({ settings, flex, origin, lineStats, mail }: {
       <MailSection title="Email 通知（督導區登入核發碼）" prefix="region_" who="督導區" example="SZ001@blia.org.tw"
         desc="在「督導區帳號管理」核發或重設督導區核發碼（含批次發送）時，系統會自動寄出通知信。寄件帳號與分會共用。"
         s={s} set={set} mail={mail} busy={busy} onSave={save} onTest={() => mailTest('region')} />
+      <LineGuideSection info={lineGuide} onMsg={setMsg} />
     </div>
+  );
+}
+
+/** 問卷完成頁的「官方 LINE 設定」圖片：上傳更新、恢復預設 */
+function LineGuideSection({ info, onMsg }: { info: { custom: boolean; updatedAt: string }; onMsg: (m: { ok: boolean; text: string }) => void }) {
+  const router = useRouter();
+  const [state, setState] = useState(info);
+  const [ver, setVer] = useState(() => info.updatedAt || 'default');
+  const [busy, setBusy] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function upload(file: File) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return onMsg({ ok: false, text: '圖片只接受 JPG、PNG 或 WebP' });
+    if (file.size > 3 * 1024 * 1024) return onMsg({ ok: false, text: '圖片需在 3 MB 以內' });
+    setBusy('up');
+    const dataUrl = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(file); });
+    const r = await api<{ custom: boolean; updatedAt: string }>('/api/v1/admin/line-guide', 'PUT', { image: dataUrl });
+    setBusy('');
+    if (!r.ok) return onMsg({ ok: false, text: r.error.message });
+    setState(r.data); setVer(r.data.updatedAt || String(Date.now()));
+    onMsg({ ok: true, text: '官方 LINE 設定圖片已更新，問卷完成頁約 5 分鐘內會換成新圖片' }); router.refresh();
+  }
+  async function reset() {
+    if (!window.confirm('確定要恢復成預設的官方 LINE 設定圖片嗎？')) return;
+    setBusy('reset');
+    const r = await api<{ custom: boolean; updatedAt: string }>('/api/v1/admin/line-guide', 'DELETE');
+    setBusy('');
+    if (!r.ok) return onMsg({ ok: false, text: r.error.message });
+    setState(r.data); setVer(`default-${Date.now()}`);
+    onMsg({ ok: true, text: '已恢復預設圖片' }); router.refresh();
+  }
+
+  return (
+    <section className="card p-5 sm:p-6">
+      <h2 className="mb-1 flex items-center gap-2 text-[19px]"><ImagePlus className="h-5 w-5 text-forest" />問卷完成頁：官方 LINE 設定圖片</h2>
+      <p className="mb-4 text-[15px] text-ink-mute">參加者填完 T0～T3 任一份問卷後，完成畫面下方會顯示這張圖片，提醒加入官方 LINE 好友並保持通知開啟。</p>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="rounded-2xl border border-line bg-paper p-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/api/v1/public/line-guide?v=${encodeURIComponent(ver)}`} alt="目前的官方 LINE 設定圖片" className="mx-auto h-auto max-h-[520px] w-auto max-w-full rounded-xl" />
+        </div>
+        <div className="space-y-3 text-[15px]">
+          <p><span className="font-bold">目前使用：</span>{state.custom ? '後台上傳的圖片' : '預設圖片（官方LINE設定.png）'}</p>
+          {state.custom && state.updatedAt && <p className="text-ink-mute">更新時間：{fmtDateTime(state.updatedAt)}</p>}
+          <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(f); }} />
+          <button type="button" className="btn-outline w-full" disabled={!!busy} onClick={() => fileRef.current?.click()}>
+            <ImagePlus className="h-4 w-4" />{busy === 'up' ? '上傳中…' : '上傳新圖片'}</button>
+          {state.custom && <button type="button" className="btn-ghost w-full" disabled={!!busy} onClick={reset}>
+            <RotateCcw className="h-4 w-4" />{busy === 'reset' ? '處理中…' : '恢復預設圖片'}</button>}
+          <p className="hint">JPG、PNG 或 WebP，3 MB 以內。建議寬度 1000 像素以上，手機上也看得清楚。</p>
+        </div>
+      </div>
+    </section>
   );
 }
 

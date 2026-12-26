@@ -109,6 +109,7 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
 
   if (done) {
     return (
+      <div className="space-y-5">
       <div className="card p-8 text-center">
         <CheckCircle2 className="mx-auto h-16 w-16 text-sprout" />
         <h1 className="mt-4 text-[28px]">{done.already ? '您已完成這份問卷' : '感謝您的填寫！'}</h1>
@@ -142,6 +143,12 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
           <p className="mt-6 font-bold text-sprout-700">✓ 已綁定 LINE 追蹤提醒</p>
         )}
         {notice && <p className="err mt-2">{notice}</p>}
+      </div>
+      <section aria-label="官方 LINE 設定說明">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/api/v1/public/line-guide" alt="LINE 追蹤提醒：01 加入官方 LINE 好友，搜尋 LINE ID @570jblgr；02 保持通知開啟，請勿關閉通知，以免錯過重要提醒。完成設定後，即可接收 SIA 後續追蹤通知。"
+          className="mx-auto h-auto w-full rounded-2xl border border-line shadow-card" loading="lazy" />
+      </section>
       </div>
     );
   }
