@@ -16,6 +16,7 @@ type Result = { processed: number; sent: number; failed: number; skipped: number
 
 const STATUS: Record<string, [string, string]> = {
   pending: ['待發送', 'bg-gold-50 text-gold-700'],
+  sending: ['發送中', 'bg-gold-50 text-gold-700'],
   sent: ['已發送', 'bg-sprout-50 text-sprout-700'],
   failed: ['失敗', 'bg-red-50 text-red-700'],
   skipped: ['略過', 'bg-canvas text-ink-mute'],

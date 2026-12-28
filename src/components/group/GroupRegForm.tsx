@@ -5,9 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AlertTriangle, ArrowLeft, Bus, Download, ClipboardList, FileSpreadsheet, Image as ImageIcon, Info, Plus, Save, Shirt, Trash2, Upload, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
-import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { cn, fmtDateTime } from '@/lib/util';
-import { DEFAULT_ROWS, GROUP_SHUTTLE, GROUP_TITLES, emptyMember, isBlankMember, sizeOptions, type GroupMember, type GroupRegInput } from '@/lib/group';
+import { DEFAULT_ROWS, GROUP_SHUTTLE, GROUP_TITLES, emptyMember, isBlankMember, sizeOptions, streetOf, type GroupMember, type GroupRegInput, type TempleOption } from '@/lib/group';
 
 export interface GroupFormProps {
   eventId: string; eventName: string; description?: string;
@@ -17,6 +16,7 @@ export interface GroupFormProps {
   initial: (Omit<GroupRegInput, 'members'> & { members: GroupMember[]; updated_at?: string; updated_by?: string }) | null;
   /** region：督導區團報專區；admin：後台代為新增／修改 */
   mode: 'region' | 'admin';
+  temples: TempleOption[];
   readOnly?: boolean;
   saveUrl: string; templateUrl: string; parseUrl: string; backHref: string; doneHref: string;
 }
@@ -67,6 +67,15 @@ export function GroupRegForm(p: GroupFormProps) {
   const filled = rows.filter((m) => !isBlankMember(m)).length;
   const shuttle = rows.filter((m) => !isBlankMember(m) && m.shuttle === '需要').length;
   const setHead = (k: keyof typeof h) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setH({ ...h, [k]: e.target.value }); setErrors((x) => ({ ...x, [k]: '' })); };
+  // 所屬別分院：從後台團體名單選擇，道場地址跟著帶入
+  const mine = p.temples.filter((t) => t.mine), others = p.temples.filter((t) => !t.mine);
+  const picked = p.temples.find((t) => t.name === h.temple);
+  const legacyTemple = !!h.temple && !picked;
+  const pickTemple = (name: string) => {
+    const t = p.temples.find((x) => x.name === name);
+    setH({ ...h, temple: name, temple_city: t?.city ?? '', temple_district: t?.district ?? '', temple_address: t ? streetOf(t) : '' });
+    setErrors((x) => ({ ...x, temple: '', temple_city: '', temple_district: '', temple_address: '' }));
+  };
   const setRow = (i: number, patch: Partial<GroupMember>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const pickBranch = (i: number, id: string) => { const b = p.branches.find((x) => x.id === id); setRow(i, { branch_id: id, branch_code: b?.code ?? '', branch_name: b?.name ?? '' }); };
 
@@ -125,17 +134,20 @@ export function GroupRegForm(p: GroupFormProps) {
         <div><label className="label" htmlFor="g-phone">督導長聯絡電話 *</label>
           <input id="g-phone" type="tel" className="input" value={h.leader_phone} onChange={setHead('leader_phone')} maxLength={30} disabled={ro} /><E k="leader_phone" /></div>
         <div><label className="label" htmlFor="g-temple">所屬別分院 *</label>
-          <input id="g-temple" className="input" value={h.temple} onChange={setHead('temple')} maxLength={60} placeholder="例如 佛光山台北道場" disabled={ro} /><E k="temple" /></div>
+          <select id="g-temple" className="input" value={h.temple} disabled={ro} onChange={(e) => pickTemple(e.target.value)}>
+            <option value="">請選擇所屬別分院</option>
+            {legacyTemple && <option value={h.temple}>{h.temple}（目前不在團體名單，請重新選擇）</option>}
+            {mine.length > 0 && <optgroup label="本督導區分會所屬團體">{mine.map((t) => <option key={t.name} value={t.name}>{t.name}</option>)}</optgroup>}
+            <optgroup label={mine.length ? '其他團體' : '團體名單'}>{others.map((t) => <option key={t.name} value={t.name}>{t.name}</option>)}</optgroup>
+          </select><E k="temple" /></div>
         <div className="md:col-span-2">
-          <div className="label">道場地址 *</div>
+          <div className="label">道場地址 *<span className="ml-2 text-[14px] font-normal text-ink-mute">依所屬別分院自動帶入</span></div>
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2.2fr)]">
-            <div><select aria-label="縣市" className="input" value={h.temple_city} disabled={ro}
-              onChange={(e) => { setH({ ...h, temple_city: e.target.value, temple_district: '' }); setErrors((x) => ({ ...x, temple_city: '' })); }}>
-              <option value="">請選擇縣市</option>{TW_CITIES.map((c) => <option key={c}>{c}</option>)}</select><E k="temple_city" /></div>
-            <div><select aria-label="地區" className="input" value={h.temple_district} onChange={setHead('temple_district')} disabled={ro || !h.temple_city}>
-              <option value="">{h.temple_city ? '請選擇地區' : '請先選擇縣市'}</option>{districtsOf(h.temple_city).map((d) => <option key={d}>{d}</option>)}</select><E k="temple_district" /></div>
-            <div><input aria-label="地址" className="input" value={h.temple_address} onChange={setHead('temple_address')} maxLength={120} placeholder="路名、門牌號碼" disabled={ro} /><E k="temple_address" /></div>
+            <input aria-label="縣市" className="input bg-canvas" readOnly tabIndex={-1} value={h.temple_city} placeholder="縣市" />
+            <input aria-label="地區" className="input bg-canvas" readOnly tabIndex={-1} value={h.temple_district} placeholder="地區" />
+            <input aria-label="地址" className="input bg-canvas" readOnly tabIndex={-1} value={h.temple_address} placeholder="選擇所屬別分院後自動帶入" />
           </div>
+          {picked?.zip && <p className="mt-1.5 text-[14px] text-ink-mute">郵遞區號 {picked.zip}</p>}
           <p className="mt-1.5 text-[15px] font-bold text-red-600">收據統一寄送至道場</p>
         </div>
       </section>

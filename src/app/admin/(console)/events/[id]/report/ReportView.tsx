@@ -19,7 +19,7 @@ const BIND_TONE: Record<BindState, string> = {
   expired: 'bg-red-50 text-red-700 border-red-200',
   none: 'bg-white text-ink-mute border-line',
 };
-const NOTIFY_LABEL: Record<string, string> = { pending: '待提醒', sent: '已提醒', failed: '提醒失敗', skipped: '不提醒' };
+const NOTIFY_LABEL: Record<string, string> = { pending: '待提醒', sending: '提醒中', sent: '已提醒', failed: '提醒失敗', skipped: '不提醒' };
 
 type Tab = 'all' | Stage;
 

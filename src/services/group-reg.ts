@@ -4,9 +4,10 @@ import { audit } from './settings';
 import { listEvents, type EventWithStats } from './events';
 import { shortId, normalizePhone, taipeiDate } from '@/lib/util';
 import {
-  DEFAULT_SIZES, GROUP_SHUTTLE, GROUP_TITLES, MAX_MEMBERS, NO_SHIRT, isBlankMember,
-  type GroupMember, type GroupRegInput, type RegionEventInfo,
+  DEFAULT_SIZES, GROUP_SHUTTLE, GROUP_TITLES, MAX_MEMBERS, NO_SHIRT, isBlankMember, streetOf,
+  type GroupMember, type GroupRegInput, type RegionEventInfo, type TempleOption,
 } from '@/lib/group';
+import { TW_CITIES } from '@/lib/tw-geo';
 
 export class GroupError extends Error {
   constructor(message: string, public status = 400, public fields?: Record<string, string>, public rows?: string[]) { super(message); }
@@ -117,6 +118,17 @@ export async function listRegistrations(eventId: string): Promise<RegSummary[]> 
 }
 
 /** 轄下分會（團報名單的分會下拉選單） */
+/** 所屬別分院選項：啟用中的團體，本督導區分會所隸屬的團體排前面 */
+export async function templeOptions(regionId: string): Promise<TempleOption[]> {
+  const rows = await all<Omit<TempleOption, 'mine'> & { mine: number }>(
+    `SELECT g.name, g.zip, g.city, g.district, g.address,
+            EXISTS (SELECT 1 FROM sia_branches b WHERE b.region_id = ? AND b.active = 1 AND b.temple = g.name) AS mine
+     FROM sia_groups g WHERE g.active = 1`, [regionId]);
+  const ci = (c: string) => { const i = TW_CITIES.indexOf(c); return i < 0 ? 99 : i; };
+  return rows.map((r) => ({ ...r, mine: Number(r.mine) === 1 }))
+    .sort((a, b) => Number(b.mine) - Number(a.mine) || ci(a.city) - ci(b.city) || a.name.localeCompare(b.name, 'zh-Hant-TW'));
+}
+
 export async function regionBranches(regionId: string) {
   return all<{ id: string; code: string; name: string }>('SELECT id, code, name FROM sia_branches WHERE region_id = ? AND active = 1 ORDER BY code', [regionId]);
 }
@@ -140,10 +152,15 @@ export async function validateRegistration(eventId: string, regionId: string, in
   else if (!EMAIL.test(head.leader_email)) fields.leader_email = '電子郵件格式不正確';
   if (!head.leader_phone) fields.leader_phone = '請輸入督導長聯絡電話';
   else if (!/^[0-9+\-()#\s]{8,20}$/.test(head.leader_phone)) fields.leader_phone = '聯絡電話格式不正確';
-  if (!head.temple) fields.temple = '請輸入所屬別分院';
-  if (!head.temple_city) fields.temple_city = '請選擇縣市';
-  if (!head.temple_district) fields.temple_district = '請選擇地區';
-  if (!head.temple_address) fields.temple_address = '請輸入道場地址';
+  // 所屬別分院與道場地址一律以後台「團體管理」的資料為準
+  if (!head.temple) fields.temple = '請選擇所屬別分院';
+  else {
+    const g = await one<{ name: string; city: string; district: string; address: string; active: number }>(
+      'SELECT name, city, district, address, active FROM sia_groups WHERE name = ?', [head.temple]);
+    const prev = await one<{ temple: string }>('SELECT temple FROM sia_group_regs WHERE event_id = ? AND region_id = ?', [eventId, regionId]);
+    if (!g || (Number(g.active) !== 1 && prev?.temple !== g.name)) fields.temple = '請從團體名單選擇所屬別分院';
+    else Object.assign(head, { temple_city: g.city, temple_district: g.district, temple_address: streetOf(g) });
+  }
 
   const rowErrors: string[] = [];
   const members: GroupMember[] = [];

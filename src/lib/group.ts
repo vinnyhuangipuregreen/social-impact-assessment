@@ -23,3 +23,15 @@ export const emptyMember = (): GroupMember => ({ branch_id: '', branch_code: '',
 /** 空白列：沒有填任何欄位 */
 export const isBlankMember = (m: GroupMember) => !m.branch_id && !m.branch_code && !m.name.trim() && m.age == null && !m.phone.trim() && !m.title && !m.shirt_size && !m.shuttle;
 export const sizeOptions = (sizes: string[]) => [...sizes, NO_SHIRT];
+
+/** 團報表單「所屬別分院」的選項（來源：後台團體管理）；mine＝本督導區有分會隸屬這個團體 */
+export interface TempleOption { name: string; zip: string; city: string; district: string; address: string; mine: boolean }
+
+/** 道場地址欄只放路名門牌：去掉開頭重複的縣市、地區（台／臺皆可） */
+export function streetOf(t: { city: string; district: string; address: string }): string {
+  let a = t.address.trim();
+  const v = (s: string) => [s, s.replace(/臺/g, '台')];
+  for (const c of v(t.city)) if (c && a.startsWith(c)) { a = a.slice(c.length); break; }
+  for (const d of v(t.district)) if (d && a.startsWith(d)) { a = a.slice(d.length); break; }
+  return a.trim() || t.address.trim();
+}

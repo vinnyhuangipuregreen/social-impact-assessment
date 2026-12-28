@@ -172,6 +172,10 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
   const { driver: driverName, cfg } = await notifyConfig();
   const driver = getDriver(driverName);
   const now = new Date().toISOString();
+  const auto = !opts.ids?.length;
+  // 「發送中」超過 10 分鐘仍未完成（例如上一次執行中斷）→ 放回待發送，讓下一次排程接手
+  if (auto) await run(`UPDATE sia_notifications SET status = 'pending' WHERE status = 'sending' AND (sent_at IS NULL OR sent_at < ?)`,
+    [new Date(Date.now() - 10 * 60_000).toISOString()]);
   const args: InValue[] = [];
   let where = "n.status = 'pending' AND n.scheduled_at <= ?";
   args.push(now);
@@ -201,6 +205,8 @@ export async function dispatchDue(opts: { ids?: string[]; limit?: number; actor?
     }
     // 一次只推播一個階段：前一階段還沒填寫（且仍開放）時先不發送，維持「待發送」
     if (waitFor(n)) { waiting++; continue; }
+    // 先搶到這一筆才發送：排程可能同時被呼叫多次（外部排程＋Vercel Cron），避免同一則推播重複發送
+    if (auto && !(await run(`UPDATE sia_notifications SET status = 'sending', sent_at = ? WHERE id = ? AND status = 'pending'`, [new Date().toISOString(), n.id]))) continue;
     const msg = buildMessage(n, n.line_user_id, await inviteToken(n.participant_id, n.event_id, n.stage));
     const res = await driver.send(msg, cfg);
     const status = res.ok ? 'sent' : res.skip ? 'skipped' : 'failed';

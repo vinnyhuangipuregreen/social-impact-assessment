@@ -50,6 +50,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 17) await upgradeToV17();
   if (ver < 18) await upgradeToV18();
   if (ver < 19) await upgradeToV19();
+  if (ver < 20) await upgradeToV20();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -459,4 +460,21 @@ export async function upgradeToV19(): Promise<void> {
   await db.execute({ sql: `INSERT OR IGNORE INTO sia_regions (id, code, name, active, deactivated_reason) VALUES (?, ?, '總會（督導區活動）', 0, 'system')`, args: ['RG-HQ-HOST', 'HQ-HOST'] });
   await db.execute({ sql: `INSERT OR IGNORE INTO sia_branches (id, code, name, region_id, active, deactivated_reason) VALUES (?, ?, '督導區活動（總會主辦）', ?, 0, 'system')`, args: ['BR-HQ-HOST', 'HQ-HOST', 'RG-HQ-HOST'] });
   await db.execute('CREATE INDEX IF NOT EXISTS idx_sia_group_members_reg ON sia_group_members(reg_id)');
+}
+
+/** v20：團體管理（佛光山別分院／道場），預設匯入 團體_20261228.xlsx 的 54 個團體 */
+export async function upgradeToV20(): Promise<void> {
+  const db = getDb();
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_groups (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, zip TEXT NOT NULL DEFAULT '', city TEXT NOT NULL DEFAULT '', district TEXT NOT NULL DEFAULT '',
+    address TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, deactivated_at TEXT, deactivated_reason TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  const has = await db.execute('SELECT COUNT(*) AS c FROM sia_groups');
+  if (Number((has.rows[0] as unknown as { c: number }).c) > 0) return;
+  const { default: master } = await import('@/data/group-master.json');
+  const { groupId } = await import('@/lib/groups');
+  for (const g of master as { name: string; zip: string; city: string; district: string; address: string }[]) {
+    await db.execute({ sql: 'INSERT OR IGNORE INTO sia_groups (id, name, zip, city, district, address) VALUES (?,?,?,?,?,?)',
+      args: [groupId(g.name), g.name, g.zip, g.city, g.district, g.address] });
+  }
 }
