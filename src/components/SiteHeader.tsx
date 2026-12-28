@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Building2, LogOut, Menu, X } from 'lucide-react';
+import { Building2, LogOut, Menu, Network, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Logo } from './Logo';
 import { cn } from '@/lib/util';
@@ -17,14 +17,24 @@ const NAV = [
 ];
 
 export interface BranchIdentity { code: string; name: string; region: string }
+/** 登入中的督導區：代號、名稱、所屬區協會 */
+export interface RegionIdentity { code: string; name: string; area: string }
 
-/** 登入中的分會身分：代碼、名稱、督導區＋登出（依螢幕寬度逐步精簡） */
-function BranchBadge({ branch, onLogout, busy }: { branch: BranchIdentity; onLogout: () => void; busy: boolean }) {
+type Kind = 'branch' | 'region';
+const KIND: Record<Kind, { home: string; logoutUrl: string; label: string; Icon: typeof Building2 }> = {
+  branch: { home: '/branch', logoutUrl: '/api/v1/auth/branch', label: '分會帳號', Icon: Building2 },
+  region: { home: '/region', logoutUrl: '/api/v1/auth/region', label: '督導區帳號', Icon: Network },
+};
+
+/** 登入中的身分（分會或督導區）：代碼、名稱、上層單位＋登出（依螢幕寬度逐步精簡） */
+function IdentityBadge({ kind, id, onLogout, busy }: { kind: Kind; id: { code: string; name: string; sub: string }; onLogout: () => void; busy: boolean }) {
+  const { home, label, Icon } = KIND[kind];
+  const branch = { ...id, region: id.sub };
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-sprout/40 bg-sprout-50 py-1.5 pl-3 pr-1.5 md:pl-2"
       aria-label={`目前登入：${branch.code} ${branch.name}`}>
-      <Link href="/branch" className="flex min-w-0 items-center gap-2.5" title={`目前登入：${branch.code} ${branch.name}`}>
-        <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl bg-forest text-white md:grid"><Building2 className="h-5 w-5" /></span>
+      <Link href={home} className="flex min-w-0 items-center gap-2.5" title={`目前登入：${branch.code} ${branch.name}`}>
+        <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl bg-forest text-white md:grid"><Icon className="h-5 w-5" /></span>
         <span className="min-w-0 leading-tight">
           <span className="flex min-w-0 items-baseline gap-1.5 text-[15px] font-bold text-ink lg:text-[16px]">
             <span className="shrink-0 font-mono text-[14px] text-gold-700">{branch.code}</span>
@@ -33,7 +43,7 @@ function BranchBadge({ branch, onLogout, busy }: { branch: BranchIdentity; onLog
           {branch.region && <span className="hidden truncate text-[13px] text-ink-mute lg:block">{branch.region}</span>}
         </span>
       </Link>
-      <button type="button" onClick={onLogout} disabled={busy} title="登出分會帳號" aria-label="登出分會帳號"
+      <button type="button" onClick={onLogout} disabled={busy} title={`登出${label}`} aria-label={`登出${label}`}
         className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl text-ink-mute transition hover:bg-white hover:text-forest md:grid">
         <LogOut className="h-[18px] w-[18px]" />
       </button>
@@ -41,24 +51,32 @@ function BranchBadge({ branch, onLogout, busy }: { branch: BranchIdentity; onLog
   );
 }
 
-export function SiteHeader({ branch = null }: { branch?: BranchIdentity | null }) {
+export function SiteHeader({ branch = null, region = null }: { branch?: BranchIdentity | null; region?: RegionIdentity | null }) {
   const path = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  async function logout() {
+  async function logout(kind: Kind) {
     setBusy(true);
-    await api('/api/v1/auth/branch', 'DELETE');
+    await api(KIND[kind].logoutUrl, 'DELETE');
     setOpen(false); setBusy(false);
-    router.push('/branch');
+    router.push(KIND[kind].home);
     router.refresh();
   }
+  // 兩種身分都登入時，督導區團報專區顯示督導區、其他頁面顯示分會
+  const shown: { kind: Kind; id: { code: string; name: string; sub: string } } | null =
+    region && (!branch || path.startsWith('/region')) ? { kind: 'region', id: { code: region.code, name: region.name, sub: region.area } }
+      : branch ? { kind: 'branch', id: { code: branch.code, name: branch.name, sub: branch.region } } : null;
+  const logins = [
+    ...(branch ? [{ kind: 'branch' as Kind, text: `${branch.code} ${branch.name}` }] : []),
+    ...(region ? [{ kind: 'region' as Kind, text: `${region.code} ${region.name}` }] : []),
+  ];
   const isActive = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
       <div className="container-page flex h-[72px] items-center justify-between">
         <Link href="/" aria-label="回到首頁" className="shrink-0"><Logo size={48} /></Link>
-        <div className="mx-3 flex min-w-0 flex-1 justify-end lg:mx-4">{branch && <BranchBadge branch={branch} onLogout={logout} busy={busy} />}</div>
+        <div className="mx-3 flex min-w-0 flex-1 justify-end lg:mx-4">{shown && <IdentityBadge kind={shown.kind} id={shown.id} onLogout={() => logout(shown.kind)} busy={busy} />}</div>
         <nav className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1" aria-label="主選單">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href}
@@ -79,11 +97,11 @@ export function SiteHeader({ branch = null }: { branch?: BranchIdentity | null }
               {n.label}
             </Link>
           ))}
-          {branch && (
-            <button type="button" onClick={logout} disabled={busy} className="flex w-full items-center gap-2 px-6 py-4 text-left text-[18px] font-bold text-ink">
-              <LogOut className="h-5 w-5" />登出 {branch.code} {branch.name}
+          {logins.map((l) => (
+            <button key={l.kind} type="button" onClick={() => logout(l.kind)} disabled={busy} className="flex w-full items-center gap-2 border-b border-line px-6 py-4 text-left text-[18px] font-bold text-ink last:border-b-0">
+              <LogOut className="h-5 w-5" />登出 {l.text}
             </button>
-          )}
+          ))}
         </nav>
       )}
     </header>
