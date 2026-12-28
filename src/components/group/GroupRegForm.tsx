@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, Bus, Download, ClipboardList, FileSpreadsheet, Image as ImageIcon, Info, Plus, Save, Shirt, Trash2, Upload, Users, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Banknote, Bus, Check, Copy, Download, ClipboardList, FileSpreadsheet, Image as ImageIcon, Info, Landmark, Plus, Save, Shirt, Trash2, Upload, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
-import { cn, fmtDateTime } from '@/lib/util';
-import { DEFAULT_ROWS, GROUP_SHUTTLE, GROUP_TITLES, emptyMember, isBlankMember, sizeOptions, streetOf, type GroupMember, type GroupRegInput, type TempleOption } from '@/lib/group';
+import { cn, fmtDateTime, fmtNum } from '@/lib/util';
+import { type GroupFee, buildAccount } from '@/lib/group-fee';
+import { DEFAULT_ROWS, GROUP_SHUTTLE, GROUP_TITLES, emptyMember, isBlankMember, missingFields, missingMessage, sizeOptions, streetOf, type GroupMember, type GroupRegInput, type TempleOption } from '@/lib/group';
 
 export interface GroupFormProps {
   eventId: string; eventName: string; description?: string;
@@ -17,6 +18,8 @@ export interface GroupFormProps {
   /** region：督導區團報專區；admin：後台代為新增／修改 */
   mode: 'region' | 'admin';
   temples: TempleOption[];
+  /** 植樹功德金設定（帳號格式、單筆金額）與活動日期，用來算匯款帳號與金額 */
+  fee: GroupFee; eventDate: string;
   readOnly?: boolean;
   saveUrl: string; templateUrl: string; parseUrl: string; backHref: string; doneHref: string;
 }
@@ -65,6 +68,16 @@ export function GroupRegForm(p: GroupFormProps) {
   const ro = !!p.readOnly;
   const sizes = sizeOptions(p.info.sizes);
   const filled = rows.filter((m) => !isBlankMember(m)).length;
+  // 7 個欄位都填寫才算完整名單，列入人數與金額；有填但沒填完的列提示缺哪些欄位
+  const missing = rows.map(missingFields);
+  const complete = rows.filter((m, i) => !isBlankMember(m) && missing[i].length === 0).length;
+  const incomplete = missing.map((f, i) => ({ seq: i + 1, f })).filter((x) => x.f.length > 0);
+  const [checked, setChecked] = useState(false);
+  const bad = (i: number, label: string) => checked && missing[i].includes(label) && 'border-red-400 bg-red-50';
+  const account = buildAccount(p.fee.format, p.eventDate, p.region.code);
+  const amount = complete * p.fee.unit;
+  const [copied, setCopied] = useState(false);
+  const copyAccount = async () => { try { await navigator.clipboard.writeText(account); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* 不支援時略過 */ } };
   const shuttle = rows.filter((m) => !isBlankMember(m) && m.shuttle === '需要').length;
   const setHead = (k: keyof typeof h) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setH({ ...h, [k]: e.target.value }); setErrors((x) => ({ ...x, [k]: '' })); };
   // 所屬別分院：從後台團體名單選擇，道場地址跟著帶入
@@ -93,6 +106,13 @@ export function GroupRegForm(p: GroupFormProps) {
   }
 
   async function submit() {
+    setChecked(true);
+    if (incomplete.length) {
+      setMsg({ ok: false, text: `團報名單有 ${incomplete.length} 列尚未填寫完整，請補齊後再送出` });
+      setDetails(incomplete.slice(0, 50).map((x) => missingMessage(x.seq, x.f)));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     setBusy('save'); setMsg(null); setErrors({}); setDetails([]);
     const members = rows.filter((m) => !isBlankMember(m));
     const r = await api<{ id: string; created: boolean; members: number }>(p.saveUrl, 'PUT', { ...h, members });
@@ -152,6 +172,35 @@ export function GroupRegForm(p: GroupFormProps) {
         </div>
       </section>
 
+      <section className="card p-6 sm:p-8" aria-label="匯款資訊">
+        <h2 className="mb-4 text-[19px]">匯款資訊</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-line bg-paper p-4">
+            <div className="label flex items-center gap-1.5"><Landmark className="h-4 w-4 text-forest" />匯款帳號</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[22px] font-black tracking-wider text-forest tabular-nums sm:text-[24px]">{account || '—'}</span>
+              {account && <button type="button" onClick={copyAccount} className="btn-ghost btn-sm min-h-[40px]" aria-label="複製匯款帳號">
+                {copied ? <><Check className="h-4 w-4" />已複製</> : <><Copy className="h-4 w-4" />複製</>}</button>}
+            </div>
+            <p className="mt-1 text-[14px] text-ink-mute">共 {account.length} 碼，每個督導區、每場活動各有專屬帳號</p>
+          </div>
+          <div className="rounded-2xl border border-line bg-paper p-4">
+            <div className="label flex items-center gap-1.5"><Banknote className="h-4 w-4 text-forest" />金額</div>
+            <div className="font-black text-[22px] text-forest tabular-nums sm:text-[24px]">NT$ {fmtNum(amount)}</div>
+            <p className="mt-1 text-[14px] text-ink-mute">完整名單 {fmtNum(complete)} 位 × 植樹功德金 NT$ {fmtNum(p.fee.unit)}</p>
+          </div>
+        </div>
+        {incomplete.length > 0 && (
+          <div className="mt-4 rounded-xl bg-gold-50 px-4 py-3 text-[15px] text-[#6B5314]" role="status">
+            <p className="flex items-center gap-1.5 font-bold"><AlertTriangle className="h-4 w-4 shrink-0" />以下名單尚未填寫完整，未列入金額計算：</p>
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-6">
+              {incomplete.slice(0, 10).map((x) => <li key={x.seq}>{missingMessage(x.seq, x.f)}</li>)}
+              {incomplete.length > 10 && <li>另有 {incomplete.length - 10} 列尚未填寫完整</li>}
+            </ul>
+          </div>
+        )}
+      </section>
+
       <section className="card grid gap-5 p-6 sm:p-8 lg:grid-cols-2">
         <h2 className="text-[19px] lg:col-span-2">活動資訊</h2>
         <div className="space-y-4">
@@ -175,7 +224,7 @@ export function GroupRegForm(p: GroupFormProps) {
       <section className="card p-4 sm:p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-[19px]"><Users className="h-5 w-5 text-forest" />團報名單
-            <span className="text-[15px] font-normal text-ink-mute">已填 {filled} 位{shuttle ? `・需要接駁 ${shuttle} 位` : ''}</span></h2>
+            <span className="text-[15px] font-normal text-ink-mute">已填 {filled} 位・完整 {complete} 位{shuttle ? `・需要接駁 ${shuttle} 位` : ''}</span></h2>
           {!ro && <div className="flex flex-wrap gap-2">
             <a href={p.templateUrl} className="btn-ghost btn-sm min-h-[44px]"><Download className="h-4 w-4" />團報名單範例檔</a>
             <input ref={file} type="file" accept=".xlsx" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
@@ -193,18 +242,19 @@ export function GroupRegForm(p: GroupFormProps) {
                 <tr key={i}>
                   <td className="text-center tabular-nums text-ink-mute">{i + 1}</td>
                   <td>{ro ? <span>{m.branch_code} {m.branch_name}</span> : (
-                    <select aria-label={`第 ${i + 1} 列分會`} className="input min-h-[40px] py-1 text-[15px]" value={m.branch_id} onChange={(e) => pickBranch(i, e.target.value)}>
+                    <select aria-label={`第 ${i + 1} 列分會`} className={cn('input min-h-[40px] py-1 text-[15px]', bad(i, '分會'))} value={m.branch_id} onChange={(e) => pickBranch(i, e.target.value)}>
                       <option value="">{m.branch_code && !m.branch_id ? `（${m.branch_code || m.branch_name}）請重新選擇` : '請選擇分會'}</option>
                       {p.branches.map((b) => <option key={b.id} value={b.id}>{`${b.code} ${b.name}`}</option>)}
                     </select>)}</td>
-                  <td>{ro ? m.name : <input aria-label={`第 ${i + 1} 列姓名`} className="input min-h-[40px] py-1 text-[15px]" value={m.name} maxLength={30} onChange={(e) => setRow(i, { name: e.target.value })} />}</td>
-                  <td>{ro ? (m.age ?? '') : <input aria-label={`第 ${i + 1} 列年齡`} className="input min-h-[40px] py-1 text-[15px]" inputMode="numeric" value={m.age ?? ''}
+                  <td>{ro ? m.name : <input aria-label={`第 ${i + 1} 列姓名`} className={cn('input min-h-[40px] py-1 text-[15px]', bad(i, '姓名'))} value={m.name} maxLength={30} onChange={(e) => setRow(i, { name: e.target.value })} />}</td>
+                  <td>{ro ? (m.age ?? '') : <input aria-label={`第 ${i + 1} 列年齡`} className={cn('input min-h-[40px] py-1 text-[15px]', bad(i, '年齡'))} inputMode="numeric" value={m.age ?? ''}
                     onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 3); setRow(i, { age: v ? Number(v) : null }); }} />}</td>
-                  <td>{ro ? m.phone : <input aria-label={`第 ${i + 1} 列手機號碼`} className="input min-h-[40px] py-1 text-[15px]" inputMode="tel" value={m.phone} maxLength={12}
+                  <td>{ro ? m.phone : <input aria-label={`第 ${i + 1} 列手機號碼`} className={cn('input min-h-[40px] py-1 text-[15px]', bad(i, '手機號碼'))} inputMode="tel" value={m.phone} maxLength={12}
                     placeholder="0912345678" onChange={(e) => setRow(i, { phone: e.target.value.replace(/[^\d]/g, '') })} />}</td>
                   {(['title', 'shirt_size', 'shuttle'] as const).map((k) => (
                     <td key={k}>{ro ? m[k] : (
-                      <select aria-label={`第 ${i + 1} 列${k === 'title' ? '佛光會職稱' : k === 'shirt_size' ? '活動服尺寸' : '是否需要接駁'}`} className="input min-h-[40px] py-1 text-[15px]"
+                      <select aria-label={`第 ${i + 1} 列${k === 'title' ? '佛光會職稱' : k === 'shirt_size' ? '活動服尺寸' : '是否需要接駁'}`}
+                        className={cn('input min-h-[40px] py-1 text-[15px]', bad(i, k === 'title' ? '佛光會職稱' : k === 'shirt_size' ? '活動服尺寸' : '是否需要接駁'))}
                         value={m[k]} onChange={(e) => setRow(i, { [k]: e.target.value })}>
                         <option value="">請選擇</option>
                         {(k === 'title' ? GROUP_TITLES : k === 'shirt_size' ? sizes : GROUP_SHUTTLE).map((o) => <option key={o}>{o}</option>)}
@@ -232,7 +282,7 @@ export function GroupRegForm(p: GroupFormProps) {
         <div className="flex gap-2">
           <Link href={p.backHref} className="btn-outline btn-sm"><ArrowLeft className="h-4 w-4" />{ro ? '返回' : '取消'}</Link>
           {!ro && <button type="button" className="btn-primary btn-sm" disabled={!!busy || filled === 0} onClick={submit}>
-            <Save className="h-4 w-4" />{busy === 'save' ? '送出中…' : p.initial ? '儲存修改' : '送出團報'}{filled ? `（${filled} 位）` : ''}</button>}
+            <Save className="h-4 w-4" />{busy === 'save' ? '送出中…' : p.initial ? '儲存修改' : '送出團報'}{complete ? `（${complete} 位・NT$ ${fmtNum(amount)}）` : ''}</button>}
         </div>
       </div>
       {filled === 0 && !ro && <p className="flex items-center gap-1.5 text-[14px] text-gold-700"><AlertTriangle className="h-4 w-4" />請至少填寫 1 位團報名單</p>}

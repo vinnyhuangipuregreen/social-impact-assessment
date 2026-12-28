@@ -7,6 +7,7 @@ import { api } from '@/lib/client';
 import type { RegionAccount as BranchAccount } from '@/services/region-accounts';
 import { cn, compareRegionName, fmtDateTime, fmtNum } from '@/lib/util';
 import { RegionImportPanel } from './RegionImportPanel';
+import { GroupFeeSettings } from './GroupFeeSettings';
 
 const PAGE_SIZES = [20, 50, 100] as const;
 const AREA_ORDER = ['北區', '桃竹苗區', '中區', '南區'];
@@ -96,6 +97,7 @@ export function RegionManager({ branches }: { branches: BranchAccount[] }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[15px] text-ink-mute">已開通 {fmtNum(enabled)} 個督導區・啟用中 {fmtNum(branches.filter((b) => b.active).length)} 個</span>
         <div className="flex flex-wrap items-center gap-2">
+          <GroupFeeSettings />
           <RegionImportPanel />
         </div>
       </div>

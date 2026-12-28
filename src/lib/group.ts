@@ -35,3 +35,19 @@ export function streetOf(t: { city: string; district: string; address: string })
   for (const d of v(t.district)) if (d && a.startsWith(d)) { a = a.slice(d.length); break; }
   return a.trim() || t.address.trim();
 }
+
+/** 團報名單一列的 7 個欄位：全部填寫才算完整名單（列入人數與金額） */
+export const MEMBER_FIELDS: { key: keyof GroupMember; label: string }[] = [
+  { key: 'branch_id', label: '分會' }, { key: 'name', label: '姓名' }, { key: 'age', label: '年齡' }, { key: 'phone', label: '手機號碼' },
+  { key: 'title', label: '佛光會職稱' }, { key: 'shirt_size', label: '活動服尺寸' }, { key: 'shuttle', label: '是否需要接駁' },
+];
+const filledField = (m: GroupMember, k: keyof GroupMember): boolean => {
+  if (k === 'branch_id') return !!(m.branch_id || m.branch_code);
+  if (k === 'age') return m.age != null && !Number.isNaN(m.age);
+  return !!String(m[k] ?? '').trim();
+};
+/** 有填寫但尚未填完的欄位名稱 */
+export const missingFields = (m: GroupMember): string[] => (isBlankMember(m) ? [] : MEMBER_FIELDS.filter((f) => !filledField(m, f.key)).map((f) => f.label));
+export const isCompleteMember = (m: GroupMember): boolean => !isBlankMember(m) && missingFields(m).length === 0;
+/** 檢核提示：序號3的「姓名、年齡」欄位尚未填寫 */
+export const missingMessage = (seq: number, fields: string[]) => `序號${seq}的「${fields.join('、')}」欄位尚未填寫`;

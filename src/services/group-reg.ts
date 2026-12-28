@@ -4,7 +4,7 @@ import { audit } from './settings';
 import { listEvents, type EventWithStats } from './events';
 import { shortId, normalizePhone, taipeiDate } from '@/lib/util';
 import {
-  DEFAULT_SIZES, GROUP_SHUTTLE, GROUP_TITLES, MAX_MEMBERS, NO_SHIRT, isBlankMember, streetOf,
+  DEFAULT_SIZES, GROUP_SHUTTLE, GROUP_TITLES, MAX_MEMBERS, NO_SHIRT, isBlankMember, missingFields, missingMessage, streetOf,
   type GroupMember, type GroupRegInput, type RegionEventInfo, type TempleOption,
 } from '@/lib/group';
 import { TW_CITIES } from '@/lib/tw-geo';
@@ -172,24 +172,23 @@ export async function validateRegistration(eventId: string, regionId: string, in
     };
     if (isBlankMember(m)) return;
     const n = i + 1, errs: string[] = [];
+    // 7 個欄位（分會、姓名、年齡、手機號碼、佛光會職稱、活動服尺寸、是否需要接駁）有填任一欄就要全部填寫
+    const missing = missingFields(m);
+    if (missing.length) rowErrors.push(missingMessage(n, missing));
     const b = (m.branch_id && byId.get(m.branch_id)) || (m.branch_code && byCode.get(m.branch_code)) || null;
-    if (!b) errs.push(m.branch_code || m.branch_id ? `分會「${m.branch_code || m.branch_name}」不在本督導區` : '請選擇分會');
+    if (!b) { if (m.branch_code || m.branch_id) errs.push(`分會「${m.branch_code || m.branch_name}」不在本督導區`); }
     else { m.branch_id = b.id; m.branch_code = b.code; m.branch_name = b.name; }
-    if (!m.name) errs.push('請輸入姓名');
     if (m.age != null && (!Number.isInteger(m.age) || m.age < 1 || m.age > 120)) errs.push('年齡需為 1～120 的整數');
-    if (!m.phone) errs.push('請輸入手機號碼');
+    if (!m.phone) { /* 已列在尚未填寫 */ }
     else {
       const p = normalizePhone(m.phone);
       if (!p) errs.push('手機號碼需為 09 開頭的 10 碼');
-      else { m.phone = p; if (phones.has(p)) errs.push(`手機號碼與第 ${phones.get(p)} 列重複`); else phones.set(p, n); }
+      else { m.phone = p; if (phones.has(p)) errs.push(`手機號碼與序號${phones.get(p)}重複`); else phones.set(p, n); }
     }
-    if (!m.title) errs.push('請選擇佛光會職稱');
-    else if (!(GROUP_TITLES as readonly string[]).includes(m.title)) errs.push(`佛光會職稱「${m.title}」不在選項中`);
-    if (!m.shirt_size) errs.push('請選擇活動服尺寸');
-    else if (!sizes.includes(m.shirt_size)) errs.push(`活動服尺寸「${m.shirt_size}」不在選項中`);
-    if (!m.shuttle) errs.push('請選擇是否需要接駁');
-    else if (!(GROUP_SHUTTLE as readonly string[]).includes(m.shuttle)) errs.push(`是否需要接駁「${m.shuttle}」不在選項中`);
-    if (errs.length) rowErrors.push(`第 ${n} 列：${errs.join('、')}`);
+    if (m.title && !(GROUP_TITLES as readonly string[]).includes(m.title)) errs.push(`佛光會職稱「${m.title}」不在選項中`);
+    if (m.shirt_size && !sizes.includes(m.shirt_size)) errs.push(`活動服尺寸「${m.shirt_size}」不在選項中`);
+    if (m.shuttle && !(GROUP_SHUTTLE as readonly string[]).includes(m.shuttle)) errs.push(`是否需要接駁「${m.shuttle}」不在選項中`);
+    if (errs.length) rowErrors.push(`序號${n}：${errs.join('、')}`);
     members.push(m);
   });
   if (!members.length) rowErrors.unshift('團報名單至少需要 1 位');
