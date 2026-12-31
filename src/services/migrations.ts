@@ -53,6 +53,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 20) await upgradeToV20();
   if (ver < 21) await upgradeToV21();
   if (ver < 22) await upgradeToV22();
+  if (ver < 23) await upgradeToV23();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -500,5 +501,21 @@ export async function upgradeToV22(): Promise<void> {
   for (const name of GROUP_TITLES) {
     i++;
     await db.execute({ sql: 'INSERT OR IGNORE INTO sia_group_titles (id, name, sort_order) VALUES (?,?,?)', args: [`GT-${String(i).padStart(3, '0')}`, name, i * 10] });
+  }
+}
+
+/** v23：活動類型改為後台「參數設定」動態維護，預設帶入原本的 3 個類型（沿用原本的問卷模板） */
+export async function upgradeToV23(): Promise<void> {
+  const db = getDb();
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_event_types (
+    key TEXT PRIMARY KEY, label TEXT NOT NULL UNIQUE, template_id TEXT NOT NULL, base_key TEXT NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  const has = await db.execute('SELECT COUNT(*) AS c FROM sia_event_types');
+  if (Number((has.rows[0] as unknown as { c: number }).c) > 0) return;
+  const { EVENT_TYPE_LIST } = await import('@/lib/event-types');
+  let i = 0;
+  for (const t of EVENT_TYPE_LIST) {
+    i++;
+    await db.execute({ sql: 'INSERT OR IGNORE INTO sia_event_types (key, label, template_id, base_key, sort_order) VALUES (?,?,?,?,?)', args: [t.key, t.label, t.templateId, t.key, i * 10] });
   }
 }

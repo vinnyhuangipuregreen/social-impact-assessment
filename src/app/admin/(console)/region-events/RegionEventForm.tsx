@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, GripVertical, ImagePlus, Lock, Plus, Save, X } from 'lucide-react';
 import { api } from '@/lib/client';
-import { EVENT_TYPES } from '@/lib/types';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { STAGE_WINDOW } from '@/lib/timelock';
 import { dayText } from '@/lib/lifecycle';
@@ -20,14 +19,16 @@ export interface RegionEventFormValue {
 }
 
 /** 後台新增／修改督導區活動：活動資訊＋團報期間、活動狀態、接駁地點、團報須知、活動服尺寸與參考圖 */
-export function RegionEventForm({ mode, id, initial, templates, responses = 0 }: {
+export function RegionEventForm({ mode, id, initial, types, templates, responses = 0 }: {
   mode: 'create' | 'edit'; id?: string; initial?: RegionEventFormValue; templates: TplOpt[]; responses?: number;
+  /** 活動類型（後台「參數設定」維護，依設定順序） */
+  types: string[];
 }) {
   const router = useRouter();
-  const known = (EVENT_TYPES as readonly string[]).includes(initial?.type ?? '');
+  const known = types.includes(initial?.type ?? '');
   const [f, setF] = useState({
     name: initial?.name ?? '',
-    type: initial?.type ?? (EVENT_TYPES[0] as string),
+    type: initial?.type ?? (types[0] ?? ''),
     event_date: initial?.event_date ?? '', expected_count: initial ? String(initial.expected_count) : '', budget: initial ? String(initial.budget) : '',
     city: initial?.city ?? '', district: initial?.district ?? '', description: initial?.description ?? '',
     template_id: initial?.template_id ?? templates.find((t) => t.active)?.id ?? '',
@@ -95,7 +96,7 @@ export function RegionEventForm({ mode, id, initial, templates, responses = 0 }:
           <label className="label" htmlFor="type">活動類型 *</label>
           <select id="type" className="input" value={f.type} onChange={set('type')} disabled={tplLocked}>
             {!known && initial && <option value={initial.type}>{initial.type}（舊類型）</option>}
-            {EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}
+            {types.map((t) => <option key={t}>{t}</option>)}
           </select>
           {tplLocked && <p className="hint">已有 {responses} 份填答，活動類型與問卷題目已鎖定。</p>}
           <E k="type" />

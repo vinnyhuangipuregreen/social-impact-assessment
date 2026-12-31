@@ -3,15 +3,14 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import { api } from '@/lib/client';
-import { EVENT_TYPES } from '@/lib/types';
 import { TypeTemplateInfo } from '@/components/TypeTemplateInfo';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { STAGE_WINDOW } from '@/lib/timelock';
 import { dayText } from '@/lib/lifecycle';
 
-export function EventForm({ today }: { today: string }) {
+export function EventForm({ today, types }: { today: string; types: string[] }) {
   const router = useRouter();
-  const [f, setF] = useState({ name: '', type: EVENT_TYPES[0] as string, event_date: '', expected_count: '', budget: '', city: '', district: '', description: '' });
+  const [f, setF] = useState({ name: '', type: types[0] ?? '', event_date: '', expected_count: '', budget: '', city: '', district: '', description: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -42,7 +41,7 @@ export function EventForm({ today }: { today: string }) {
       <div>
         <label className="label" htmlFor="type">活動類型 *</label>
         <select id="type" className="input" value={f.type} onChange={set('type')}>
-          {EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}
+          {types.map((t) => <option key={t}>{t}</option>)}
         </select>
         <E k="type" />
       </div>

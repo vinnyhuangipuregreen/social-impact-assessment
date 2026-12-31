@@ -5,6 +5,7 @@ import { responseCount } from '@/services/event-admin';
 import { getRegionEventInfo } from '@/services/group-reg';
 import { listTemplates } from '@/services/templates';
 import { RegionEventForm } from '../../RegionEventForm';
+import { typeLabels } from '@/services/event-type-store';
 
 export const metadata = { title: '修改督導區活動' };
 export const dynamic = 'force-dynamic';
@@ -13,11 +14,11 @@ export default async function EditRegionEvent({ params }: { params: { id: string
   const e = await getEvent(params.id);
   if (!e) notFound();
   if (e.scope !== 'region') redirect(`/admin/events/${e.id}/edit`);
-  const [templates, responses, info] = await Promise.all([listTemplates(false), responseCount(e.id), getRegionEventInfo(e.id)]);
+  const [templates, responses, info, types] = await Promise.all([listTemplates(false), responseCount(e.id), getRegionEventInfo(e.id), typeLabels()]);
   return (
     <>
       <PageHeader eyebrow={`督導區活動管理 · ${e.id}`} title="修改活動" desc={e.name} />
-      <RegionEventForm mode="edit" id={e.id} responses={responses}
+      <RegionEventForm mode="edit" types={types} id={e.id} responses={responses}
         templates={templates.map((t) => ({ id: t.id, name: t.name, description: t.description, active: t.active }))}
         initial={{ name: e.name, type: e.type, event_date: e.event_date, expected_count: e.expected_count, budget: e.budget,
           city: e.city, district: e.district, description: e.description, template_id: e.template_id,

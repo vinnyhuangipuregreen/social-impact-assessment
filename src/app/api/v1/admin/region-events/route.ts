@@ -1,6 +1,6 @@
 import { ok, fail } from '@/lib/api';
 import { regionEventZ } from '@/lib/validation';
-import { EVENT_TYPES } from '@/lib/types';
+import { isEventType } from '@/services/event-type-store';
 import { createEvent } from '@/services/events';
 import { saveRegionEventInfo } from '@/services/group-reg';
 import { audit } from '@/services/settings';
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   try {
     const b = regionEventZ.parse(await req.json());
-    if (!(EVENT_TYPES as readonly string[]).includes(b.type)) return fail(422, 'VALIDATION', '請選擇活動類型', { type: '請選擇活動類型' });
+    if (!(await isEventType(b.type))) return fail(422, 'VALIDATION', '請選擇活動類型', { type: '請選擇活動類型' });
     const image = parseImage(b.size_image);
     const id = await createEvent('', { name: b.name, type: b.type, event_date: b.event_date, expected_count: b.expected_count, budget: b.budget,
       city: b.city, district: b.district, description: b.description, template_id: b.template_id }, 'region');

@@ -5,10 +5,11 @@ import { cycleForEvent, getCycleMap } from './lifecycle';
 import { canonicalEventId, getEvent, getEventSchema } from './events';
 import { getTemplate } from './templates';
 import { templateIdForType } from './question-sets';
+import { isEventType } from './event-type-store';
 import { isValidLineUserId } from '@/lib/line';
 import { questionsFor } from '@/lib/scoring';
 import { DEFAULT_LIFECYCLE } from '@/lib/lifecycle';
-import { EVENT_TYPES, STAGES, type Answers, type Role, type Stage, type TemplateSchema } from '@/lib/types';
+import { STAGES, type Answers, type Role, type Stage, type TemplateSchema } from '@/lib/types';
 import { addDays, maskName, safeJson, shortId, taipeiMorningIso } from '@/lib/util';
 
 export class EventAdminError extends Error {
@@ -48,9 +49,9 @@ export async function updateEvent(id: string, input: EventUpdate, actor = 'admin
   let snapshot: string | null = null;
   input = { ...input, template_id: cur.template_id };
   if (input.type !== cur.type) {
-    if (!(EVENT_TYPES as readonly string[]).includes(input.type)) throw new EventAdminError('TYPE', '請選擇活動類型', 422, { type: '請選擇活動類型' });
+    if (!(await isEventType(input.type))) throw new EventAdminError('TYPE', '請選擇活動類型', 422, { type: '請選擇活動類型' });
     if (responses > 0) throw new EventAdminError('TYPE_LOCKED', '此活動已有填答，無法更換活動類型（問卷題目已鎖定）', 422, { type: '已有填答，活動類型已鎖定' });
-    const tpl = await getTemplate(templateIdForType(input.type) ?? '');
+    const tpl = await getTemplate((await templateIdForType(input.type)) ?? '');
     if (!tpl) throw new EventAdminError('TEMPLATE', '找不到此活動類型的問卷模板', 422, { type: '找不到問卷模板' });
     input = { ...input, template_id: tpl.id };
     snapshot = JSON.stringify(tpl.schema);

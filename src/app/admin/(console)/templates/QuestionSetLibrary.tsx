@@ -2,23 +2,23 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ClipboardList, Pencil, RotateCcw } from 'lucide-react';
-import { CYCLE_LABEL, EVENT_TYPE_LIST, ROLE_OPTIONS, type EventTypeKey } from '@/lib/event-types';
+import { CYCLE_LABEL, ROLE_OPTIONS } from '@/lib/event-types';
 import { STAGES, type Role, type Stage } from '@/lib/types';
 import { cn, fmtDateTime } from '@/lib/util';
 
 export interface SetCard {
-  id: string; event_type: EventTypeKey; stage: Stage; role: Role; count: number; scale: number; required: number;
+  id: string; event_type: string; stage: Stage; role: Role; count: number; scale: number; required: number;
   updated_at: string; updated_by: string; usage: number;
 }
 
 const STAGE_COLOR: Record<Stage, string> = { T0: '#8CC63F', T1: '#4F9A12', T2: '#2A7A22', T3: '#0B5D27' };
 
-export function QuestionSetLibrary({ sets }: { sets: SetCard[] }) {
-  const [type, setType] = useState<'' | EventTypeKey>('');
+export function QuestionSetLibrary({ sets, types: all, initialType = '' }: { sets: SetCard[]; types: { key: string; label: string }[]; initialType?: string }) {
+  const [type, setType] = useState(initialType);
   const [stage, setStage] = useState<'' | Stage | 'closed'>('');
   const [role, setRole] = useState<'' | Role>('');
 
-  const types = EVENT_TYPE_LIST.filter((t) => !type || t.key === type);
+  const types = all.filter((t) => !type || t.key === type);
   const stages = stage === 'closed' ? [] : STAGES.filter((s) => !stage || s === stage);
   const roles = ROLE_OPTIONS.filter((r) => !role || r.role === role);
   const shown = types.length * stages.length * roles.length;
@@ -28,9 +28,9 @@ export function QuestionSetLibrary({ sets }: { sets: SetCard[] }) {
       <div className="card grid gap-4 p-5 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
         <div>
           <label className="label" htmlFor="qs-type">活動類型</label>
-          <select id="qs-type" className="input min-h-[46px]" value={type} onChange={(e) => setType(e.target.value as '' | EventTypeKey)}>
-            <option value="">全部活動類型（{EVENT_TYPE_LIST.length}）</option>
-            {EVENT_TYPE_LIST.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+          <select id="qs-type" className="input min-h-[46px]" value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="">全部活動類型（{all.length}）</option>
+            {all.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
           </select>
         </div>
         <div>

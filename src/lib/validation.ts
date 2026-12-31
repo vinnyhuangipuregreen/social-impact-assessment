@@ -51,9 +51,8 @@ const eventBaseZ = z.object({
   template_id: z.string().default(''),
 });
 const geoOk = (v: { city: string; district: string }) => isValidDistrict(v.city, v.district);
-const typeOk = (v: { type: string }) => (EVENT_TYPES as readonly string[]).includes(v.type);
-export const eventCreateZ = eventBaseZ.refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] })
-  .refine(typeOk, { message: '請選擇活動類型', path: ['type'] });
+/** 活動類型是否存在改由伺服器依後台「參數設定」檢查（isEventType） */
+export const eventCreateZ = eventBaseZ.refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] });
 /** 後台新增／修改活動：可指定分會 */
 export const eventAdminZ = eventBaseZ.extend({ branch_id: z.string().min(1, '請選擇分會') })
   .refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] });

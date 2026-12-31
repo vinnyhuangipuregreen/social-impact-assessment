@@ -92,8 +92,8 @@ export function TitleManager({ initial }: { initial: Title[] }) {
                   <div className="flex flex-nowrap items-center gap-0 sm:gap-1">
                     <button type="button" className="rounded-lg p-1.5 sm:p-2 text-forest hover:bg-forest-50 disabled:opacity-30" aria-label={`將「${t.name}」上移`} title="上移" disabled={busy || i === 0} onClick={() => void move(i, -1)}><ArrowUp className="h-4 w-4" /></button>
                     <button type="button" className="rounded-lg p-1.5 sm:p-2 text-forest hover:bg-forest-50 disabled:opacity-30" aria-label={`將「${t.name}」下移`} title="下移" disabled={busy || i === titles.length - 1} onClick={() => void move(i, 1)}><ArrowDown className="h-4 w-4" /></button>
-                    <button type="button" className="btn-ghost btn-sm px-2 sm:px-3" disabled={busy} onClick={() => { setEditId(t.id); setEditName(t.name); setErr(null); setMsg(null); }}><Pencil className="h-4 w-4" /><span className="sr-only sm:not-sr-only">修改</span></button>
-                    <button type="button" className="btn-ghost btn-sm px-2 sm:px-3 text-red-700 hover:bg-red-50" disabled={busy || titles.length <= 1} onClick={() => void remove(t)}><Trash2 className="h-4 w-4" /><span className="sr-only sm:not-sr-only">刪除</span></button>
+                    <button type="button" className="btn-ghost btn-sm whitespace-nowrap px-2 sm:px-3" disabled={busy} onClick={() => { setEditId(t.id); setEditName(t.name); setErr(null); setMsg(null); }}><Pencil className="h-4 w-4" /><span className="sr-only sm:not-sr-only sm:whitespace-nowrap">修改</span></button>
+                    <button type="button" className="btn-ghost btn-sm whitespace-nowrap px-2 sm:px-3 text-red-700 hover:bg-red-50" disabled={busy || titles.length <= 1} onClick={() => void remove(t)}><Trash2 className="h-4 w-4" /><span className="sr-only sm:not-sr-only sm:whitespace-nowrap">刪除</span></button>
                   </div>
                 </td>
               </tr>
