@@ -111,7 +111,7 @@ export function SiteHeader({ branch = null, region = null }: { branch?: BranchId
 export function SiteFooter() {
   return (
     <footer className="no-print mt-16 border-t border-line bg-forest text-white">
-      <div className="container-page grid gap-6 py-10 sm:grid-cols-3">
+      <div className="container-page grid gap-6 py-10 sm:grid-cols-2 xl:grid-cols-[auto_auto_1fr] xl:gap-x-16">
         <div>
           <Logo size={56} light />
           <p className="mt-3 text-[15px] text-white/80">讓每一份善意，都被看見、被衡量、被延續。</p>
@@ -120,7 +120,7 @@ export function SiteFooter() {
           <div className="mb-2 font-bold text-gold">評估流程</div>
           {STAGES.map((s) => `${s} ${STAGE_META[s].short}`).join(' → ')}
         </div>
-        <div className="text-[15px] text-white/80">
+        <div className="text-[15px] text-white/80 xl:whitespace-nowrap">
           <div className="mb-2 font-bold text-gold">個資保護</div>
           手機號碼以 HMAC-SHA256 雜湊串聯，畫面一律遮罩顯示。
         </div>
