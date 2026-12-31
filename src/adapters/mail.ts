@@ -29,7 +29,7 @@ function getTransport() {
 export async function sendMail(m: MailInput): Promise<MailResult> {
   if (!mailConfigured()) return { ok: false, error: '尚未設定寄信帳號（MAIL_USER／MAIL_APP_PASSWORD）' };
   try {
-    const from = `"${(m.fromName || 'SIA 社會影響力評估').replace(/"/g, '')}" <${mailSender()}>`;
+    const from = `"${(m.fromName || '永續影響力評估').replace(/"/g, '')}" <${mailSender()}>`;
     const info = await getTransport().sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: m.html, replyTo: m.replyTo });
     return { ok: true, id: String(info.messageId ?? '') };
   } catch (e) {

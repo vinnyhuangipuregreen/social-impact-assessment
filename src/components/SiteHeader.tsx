@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Building2, LogOut, Menu, Network, X } from 'lucide-react';
 import { api } from '@/lib/client';
-import { Logo } from './Logo';
+import { Logo, WideLogo } from './Logo';
 import { cn } from '@/lib/util';
 import { STAGES, STAGE_META } from '@/lib/types';
 
@@ -75,7 +75,7 @@ export function SiteHeader({ branch = null, region = null }: { branch?: BranchId
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
       <div className="container-page flex h-[72px] items-center justify-between">
-        <Link href="/" aria-label="回到首頁" className="shrink-0"><Logo size={48} /></Link>
+        <Link href="/" aria-label="回到首頁" className="shrink-0"><WideLogo className="h-12 sm:h-14" /></Link>
         <div className="mx-3 flex min-w-0 flex-1 justify-end lg:mx-4">{shown && <IdentityBadge kind={shown.kind} id={shown.id} onLogout={() => logout(shown.kind)} busy={busy} />}</div>
         <nav className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1" aria-label="主選單">
           {NAV.map((n) => (
@@ -113,7 +113,7 @@ export function SiteFooter() {
     <footer className="no-print mt-16 border-t border-line bg-forest text-white">
       <div className="container-page grid gap-6 py-10 sm:grid-cols-3">
         <div>
-          <Logo size={44} light />
+          <Logo size={56} light />
           <p className="mt-3 text-[15px] text-white/80">讓每一份善意，都被看見、被衡量、被延續。</p>
         </div>
         <div className="text-[15px] text-white/80">
@@ -125,7 +125,7 @@ export function SiteFooter() {
           手機號碼以 HMAC-SHA256 雜湊串聯，畫面一律遮罩顯示。
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-[14px] text-white/60">© {new Date().getFullYear()} 綠色公益基金會 · SIA 社會影響力評估平台</div>
+      <div className="border-t border-white/10 py-4 text-center text-[14px] text-white/60">© {new Date().getFullYear()} 綠色公益基金會 · 永續影響力評估平台</div>
     </footer>
   );
 }

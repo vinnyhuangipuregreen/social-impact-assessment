@@ -17,7 +17,7 @@ export default async function PosterPage({ params }: { params: { id: string } })
       <div className="no-print mb-6 flex justify-center"><PrintButton /></div>
       <div className="mx-auto max-w-[640px] overflow-hidden rounded-3xl border-4 border-forest bg-white text-center">
         <div className="bg-forest px-8 py-6 text-white">
-          <div className="text-[16px] font-bold tracking-[0.3em] text-gold">SIA 社會影響力評估</div>
+          <div className="text-[16px] font-bold tracking-[0.3em] text-gold">永續影響力評估</div>
           <div className="mt-2 text-[30px] font-black">{e.name}</div>
           <div className="mt-1 text-white/80">{fmtDate(e.event_date)} · {e.branch_name}</div>
         </div>

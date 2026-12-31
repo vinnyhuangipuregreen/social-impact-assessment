@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { BellRing, Building2, CalendarDays, CalendarRange, ClipboardList, Home, Landmark, LayoutDashboard, LogOut, Menu, Network, SlidersHorizontal, CalendarClock, Send, X } from 'lucide-react';
-import { Logo } from '@/components/Logo';
+import { Logo, WideLogo } from '@/components/Logo';
 import { api } from '@/lib/client';
 import { cn } from '@/lib/util';
 
@@ -43,7 +43,7 @@ export function AdminNav({ dbMode }: { dbMode: string }) {
   return (
     <>
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-forest lg:flex">
-        <div className="m-3 rounded-xl bg-white px-4 py-3"><Logo size={42} /></div>
+        <div className="m-3 rounded-xl bg-white px-3 py-3"><WideLogo className="mx-auto h-auto w-full" /></div>
         <div className="flex-1 overflow-y-auto">{links}</div>
         <div className="p-4 text-[13px] text-white/60">資料庫：{dbMode === 'turso' ? 'Turso 雲端' : '本機 SQLite（Mock）'}</div>
       </aside>

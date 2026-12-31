@@ -7,9 +7,9 @@ import { DEFAULT_LIFECYCLE } from '@/lib/lifecycle';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SIA_PUBLIC_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')),
-  title: { default: 'SIA 社會影響力評估平台', template: '%s｜SIA 社會影響力評估' },
-  description: '綠色公益基金會 SIA 社會影響力評估平台：T0～T3 四階段追蹤、SROI 社會投資報酬率計算與影響力儀表板。',
-  openGraph: { title: 'SIA 社會影響力評估平台', images: ['/sia-logo.png'] },
+  title: { default: '永續影響力評估平台', template: '%s｜永續影響力評估' },
+  description: '綠色公益基金會 永續影響力評估平台：T0～T3 四階段追蹤、SROI 社會投資報酬率計算與影響力儀表板。',
+  openGraph: { title: '永續影響力評估平台', images: [{ url: '/og-image.png', width: 1200, height: 630 }] },
 };
 
 export const dynamic = 'force-dynamic';

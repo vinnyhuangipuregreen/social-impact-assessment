@@ -1,10 +1,9 @@
 'use client';
-import { useState } from 'react';
 
-/** SIA Logo：優先使用 /public/sia-mark.png（由 sia-logo.png 裁切），載入失敗時顯示內建 SVG */
+/** 舊版 SIA 圖示（SVG，保留備用） */
 export function LogoMark({ size = 44 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" role="img" aria-label="SIA 社會影響力評估">
+    <svg width={size} height={size} viewBox="0 0 120 120" role="img" aria-label="永續影響力評估">
       <ellipse cx="54" cy="78" rx="48" ry="17" fill="none" stroke="#C9A23F" strokeWidth="7" />
       <ellipse cx="54" cy="76" rx="32" ry="10.5" fill="none" stroke="#65B307" strokeWidth="6" />
       <ellipse cx="54" cy="74" rx="15" ry="5" fill="none" stroke="#0B5D27" strokeWidth="5" />
@@ -19,23 +18,18 @@ export function LogoMark({ size = 44 }: { size?: number }) {
   );
 }
 
-export function Logo({ size = 44, withText = true, light = false }: { size?: number; withText?: boolean; light?: boolean }) {
-  const [failed, setFailed] = useState(false);
+/** 深色底用：白色圓角小框＋橫式 Logo（頁尾、後台手機頂部） */
+export function Logo({ size = 44, light = false }: { size?: number; withText?: boolean; light?: boolean }) {
+  return light
+    ? <span className="inline-flex rounded-xl bg-white px-2.5 py-1.5"><WideLogo className="w-auto" style={{ height: size }} /></span>
+    : <WideLogo className="w-auto" style={{ height: size }} />;
+}
+
+/** 永續影響力評估（綠色公益基金會）橫式 Logo：前台頂部、後台側欄使用 */
+export function WideLogo({ className = 'h-12', style }: { className?: string; style?: React.CSSProperties }) {
   return (
-    <span className="inline-flex items-center gap-3">
-      {failed ? (
-        <LogoMark size={size} />
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src="/sia-mark.png" alt="SIA 社會影響力評估" width={size} height={size} onError={() => setFailed(true)}
-          className="object-contain" style={{ width: size, height: size }} />
-      )}
-      {withText && (
-        <span className="leading-tight">
-          <span className={`block text-[22px] font-black tracking-[0.12em] ${light ? 'text-white' : 'text-forest'}`}>SIA</span>
-          <span className={`block text-[13px] font-bold tracking-[0.2em] ${light ? 'text-white/80' : 'text-ink-soft'}`}>社會影響力評估</span>
-        </span>
-      )}
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/sia-logo-wide.webp" alt="綠色公益基金會 永續影響力評估 Sustainability Impact Assessment" width={787} height={240}
+      className={`block w-auto max-w-full object-contain ${className}`} style={style} />
   );
 }

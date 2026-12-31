@@ -26,7 +26,7 @@ export default async function HomePage() {
               讓每一份善意<br /><span className="text-forest">都被看見、被衡量</span>
             </h1>
             <p className="mt-5 max-w-xl text-[18px] text-ink-soft">
-              SIA 社會影響力評估平台以 <b className="text-ink">T0 → T1 → T2 → T3</b> 四階段問卷，追蹤每一場活動與每一位參加者的改變歷程，
+              永續影響力評估平台以 <b className="text-ink">T0 → T1 → T2 → T3</b> 四階段問卷，追蹤每一場活動與每一位參加者的改變歷程，
               並以 SROI（社會投資報酬率）呈現公益行動創造的社會價值。
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -37,7 +37,7 @@ export default async function HomePage() {
           </div>
           <div className="flex justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/sia-logo.png" alt="SIA 社會影響力評估 Logo" className="w-full max-w-[380px] mix-blend-multiply" />
+            <img src="/sia-logo-square.webp" alt="綠色公益基金會 永續影響力評估 Logo" width={760} height={745} className="h-auto w-full max-w-[380px]" />
           </div>
         </div>
       </section>

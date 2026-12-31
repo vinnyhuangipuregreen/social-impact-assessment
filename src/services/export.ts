@@ -63,7 +63,7 @@ export function toCsv(sheets: Sheet[]): string {
 export async function toXlsx(sheets: Sheet[]): Promise<Buffer> {
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'SIA 社會影響力評估平台';
+  wb.creator = '永續影響力評估平台';
   for (const s of sheets) {
     const ws = wb.addWorksheet(s.name.slice(0, 31));
     ws.addRow(s.header);
