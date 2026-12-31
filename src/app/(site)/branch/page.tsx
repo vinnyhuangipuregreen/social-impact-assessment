@@ -7,6 +7,7 @@ import { DEMO_BRANCHES } from '@/services/bootstrap';
 import { listEnabledBranchHints } from '@/services/branches';
 import { Empty, PageHeader, PhaseBadge, Progress, StageChip } from '@/components/ui';
 import { BranchLogin } from './BranchLogin';
+import { BranchEventActions } from '@/components/BranchEventActions';
 import { STAGES } from '@/lib/types';
 import { fmtDate } from '@/lib/util';
 
@@ -36,7 +37,8 @@ export default async function BranchPage() {
       ) : (
         <div className="grid gap-4">
           {events.map((e) => (
-            <Link key={e.id} href={`/branch/events/${e.id}`} className="card group block p-5 transition hover:border-sprout">
+            <div key={e.id} className="card group p-5 transition hover:border-sprout">
+              <Link href={`/branch/events/${e.id}`} className="block">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2"><PhaseBadge phase={e.phase} /><span className="text-[15px] text-ink-mute">{e.type} · {fmtDate(e.event_date)}</span></div>
@@ -55,7 +57,11 @@ export default async function BranchPage() {
                   );
                 })}
               </div>
-            </Link>
+              </Link>
+              <div className="mt-4 border-t border-line pt-4">
+                <BranchEventActions id={e.id} name={e.name} responses={STAGES.reduce((a, st) => a + e.counts[st], 0)} />
+              </div>
+            </div>
           ))}
         </div>
       )}

@@ -25,6 +25,8 @@ type Tab = 'all' | Stage;
 
 /** 重設 LINE 綁定完成後的回呼（顯示訊息並重新載入報表） */
 const ResetCtx = createContext<(m: { ok: boolean; text: string }) => void>(() => {});
+/** 前台分會報表不提供「解除 LINE 綁定」（後台專用） */
+const CanResetCtx = createContext(true);
 
 function BindBadge({ s }: { s: BindState }) {
   return <span className={cn('inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[13px] font-bold', BIND_TONE[s])}>{BIND_LABEL[s]}</span>;
@@ -42,7 +44,7 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
 
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : '—');
 
-export function ReportView({ report }: { report: EventReport }) {
+export function ReportView({ report, downloadBase, canReset = true }: { report: EventReport; downloadBase?: string; canReset?: boolean }) {
   const router = useRouter();
   const [resetMsg, setResetMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const onReset = (m: { ok: boolean; text: string }) => { setResetMsg(m); if (m.ok) router.refresh(); };
@@ -76,8 +78,8 @@ export function ReportView({ report }: { report: EventReport }) {
           {event.branch_code} {event.branch_name} · {fmtDate(event.event_date)} · 問卷週期 {event.lifecycle_version ? `第 ${event.lifecycle_version} 版` : '系統預設'}
         </p>
         <div className="flex gap-2">
-          <a href={`/api/v1/admin/events/${event.id}/report?format=xlsx`} className="btn-primary btn-sm"><FileSpreadsheet className="h-4 w-4" />下載 Excel</a>
-          <a href={`/api/v1/admin/events/${event.id}/report?format=csv`} className="btn-outline btn-sm"><Download className="h-4 w-4" />CSV</a>
+          <a href={`${downloadBase ?? `/api/v1/admin/events/${event.id}/report`}?format=xlsx`} className="btn-primary btn-sm"><FileSpreadsheet className="h-4 w-4" />下載 Excel</a>
+          <a href={`${downloadBase ?? `/api/v1/admin/events/${event.id}/report`}?format=csv`} className="btn-outline btn-sm"><Download className="h-4 w-4" />CSV</a>
         </div>
       </div>
 
@@ -177,11 +179,11 @@ export function ReportView({ report }: { report: EventReport }) {
         {filtered.length === 0 ? (
           <p className="rounded-xl bg-canvas p-8 text-center text-ink-mute">{total === 0 ? '這場活動還沒有任何填答。' : '沒有符合條件的填寫者。'}</p>
         ) : (
-          <ResetCtx.Provider value={onReset}>
+          <CanResetCtx.Provider value={canReset}><ResetCtx.Provider value={onReset}>
             {tab === 'all'
               ? <OverviewTable rows={filtered} cycleNotify={(s) => cycle.stages[s].notify} />
               : <StageTable stage={tab} rows={filtered} dims={dims} open={open} setOpen={setOpen} />}
-          </ResetCtx.Provider>
+          </ResetCtx.Provider></CanResetCtx.Provider>
         )}
       </section>
     </div>
@@ -194,6 +196,7 @@ function Who({ p }: { p: ReportParticipant }) {
 
 function BindCell({ p }: { p: ReportParticipant }) {
   const onReset = useContext(ResetCtx);
+  const canReset = useContext(CanResetCtx);
   return (
     <div className="space-y-1">
       <BindBadge s={p.bind.state} />
@@ -203,7 +206,7 @@ function BindCell({ p }: { p: ReportParticipant }) {
           {p.bind.used_at ? ` · ${fmtDateTime(p.bind.used_at)} 完成` : p.bind.expires_at ? ` · ${fmtDateTime(p.bind.expires_at)} 到期` : ''}
         </div>
       )}
-      {(p.bind.state === 'bound' || p.bind.state === 'demo') && (
+      {canReset && (p.bind.state === 'bound' || p.bind.state === 'demo') && (
         <ResetLineButton participantId={p.id} phone={p.phone} name={p.name} is_fgs={p.is_fgs} fgs_branch={p.fgs_branch} supervisor_area={p.supervisor_area} onDone={onReset} />
       )}
     </div>

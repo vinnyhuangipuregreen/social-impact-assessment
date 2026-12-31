@@ -9,10 +9,11 @@ import { STAGES, STAGE_META } from '@/lib/types';
 import { fmtDate, fmtMoney } from '@/lib/util';
 import { listRebindNeeded, rebindTarget } from '@/services/notifications';
 import { rebindNoticeText } from '@/lib/rebind';
+import { BranchEventActions } from '@/components/BranchEventActions';
 
 export const dynamic = 'force-dynamic';
 
-export default async function BranchEventPage({ params, searchParams }: { params: { id: string }; searchParams: { created?: string } }) {
+export default async function BranchEventPage({ params, searchParams }: { params: { id: string }; searchParams: { created?: string; saved?: string } }) {
   const s = await getBranchSession();
   const e = await getEvent(params.id);
   if (e && e.id !== params.id) redirect(`/branch/events/${e.id}`);
@@ -26,7 +27,11 @@ export default async function BranchEventPage({ params, searchParams }: { params
       <Link href="/branch" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到籌備專區</Link>
       <PageHeader eyebrow={e.id} title={e.name}
         desc={<span className="inline-flex flex-wrap items-center gap-2"><PhaseBadge phase={e.phase} />{e.branch_code} {e.branch_name}（{e.region_name}）· {e.type} · {fmtDate(e.event_date)} · {[e.city, e.district].filter(Boolean).join(' ') || e.location || '地點未填'} · 預估 {e.expected_count} 人 · 投入 {fmtMoney(e.budget)}</span>}
-        action={<Link href={`/branch/events/${e.id}/poster`} className="btn-gold"><Printer className="h-5 w-5" />列印 T1 現場海報</Link>} />
+        action={<div className="flex flex-col items-end gap-2">
+          <Link href={`/branch/events/${e.id}/poster`} className="btn-gold"><Printer className="h-5 w-5" />列印 T1 現場海報</Link>
+          <BranchEventActions id={e.id} name={e.name} responses={STAGES.reduce((a, st) => a + e.counts[st], 0)} view={false} redirect="/branch" />
+        </div>} />
+      {searchParams.saved && <div className="mb-6"><Notice tone="ok">修改已儲存。</Notice></div>}
       {searchParams.created && <div className="mb-6"><Notice tone="ok">🎉 活動申請成功！4 份問卷連結已產生，請將 T0 報名表連結分享給報名者。</Notice></div>}
       {rebind.length > 0 && rebindText && (
         <div className="mb-6">

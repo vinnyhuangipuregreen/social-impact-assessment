@@ -5,8 +5,10 @@ import { AlertTriangle, Trash2, X } from 'lucide-react';
 import { api } from '@/lib/client';
 
 /** 刪除活動確認視窗：需輸入活動代碼；刪除前系統會先完整封存 */
-export function DeleteEventDialog({ id, name, responses, onClose, redirect }: {
+export function DeleteEventDialog({ id, name, responses, onClose, redirect, apiUrl, branch = false }: {
   id: string; name: string; responses: number; onClose: () => void; redirect?: string;
+  /** 預設為後台 API；前台分會籌備專區傳入分會 API */
+  apiUrl?: string; branch?: boolean;
 }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState('');
@@ -17,7 +19,7 @@ export function DeleteEventDialog({ id, name, responses, onClose, redirect }: {
 
   async function del() {
     setBusy(true); setErr('');
-    const r = await api(`/api/v1/admin/events/${id}`, 'DELETE', { confirm, reason });
+    const r = await api(apiUrl ?? `/api/v1/admin/events/${id}`, 'DELETE', { confirm, reason });
     setBusy(false);
     if (!r.ok) return setErr(r.error.message);
     onClose();
@@ -35,7 +37,7 @@ export function DeleteEventDialog({ id, name, responses, onClose, redirect }: {
         <p className="text-[16px] text-ink">確定要刪除「<b>{name}</b>」？</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-[15px] text-ink-soft">
           <li>將一併移除 <b className="text-red-700">{responses} 份問卷填答</b>與所有待發送的 LINE 提醒，問卷連結會失效。</li>
-          <li>刪除前系統會<b>完整封存</b>這場活動的資料，日後可在「分會活動管理 → 封存區」一鍵復原。</li>
+          <li>刪除前系統會<b>完整封存</b>這場活動的資料，{branch ? '如需復原請聯繫總會。' : '日後可在「分會活動管理 → 封存區」一鍵復原。'}</li>
         </ul>
         <label className="label mt-5 text-[15px]" htmlFor="del-confirm">請輸入活動代碼 <code className="rounded bg-canvas px-1.5 font-mono text-forest">{id}</code> 以確認</label>
         <input id="del-confirm" className="input min-h-[46px] font-mono" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
