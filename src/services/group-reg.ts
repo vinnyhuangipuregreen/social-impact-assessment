@@ -1,6 +1,8 @@
 import { all, batch, one, run } from '@/adapters/db';
 import { titleNames } from './group-titles';
 import { listTypeSizes, sizesForType, type TypeSizes } from './type-sizes';
+import { feeForType, listTypeFees } from './group-fee';
+import type { GroupFee } from '@/lib/group-fee';
 import { ensureDb } from './bootstrap';
 import { audit } from './settings';
 import { listEvents, type EventWithStats } from './events';
@@ -16,11 +18,12 @@ export class GroupError extends Error {
 }
 
 // ───────────── 督導區活動的團報設定 ─────────────
-type InfoRow = { event_id: string; group_start: string; group_end: string; active: number; shuttle: string; notes: string; need_shirt: number | null };
-const INFO_COLS = 'event_id, group_start, group_end, active, shuttle, notes, need_shirt';
+type InfoRow = { event_id: string; group_start: string; group_end: string; active: number; shuttle: string; notes: string; need_shirt: number | null; need_fee: number | null };
+const INFO_COLS = 'event_id, group_start, group_end, active, shuttle, notes, need_shirt, need_fee';
 
 /** 活動服尺寸與參考圖跟著活動類型走（「參數設定」→「活動服尺寸」） */
-const toInfo = (r: InfoRow | null, ts: TypeSizes | null): RegionEventInfo => ({
+const toInfo = (r: InfoRow | null, ts: TypeSizes | null, fee: GroupFee | null): RegionEventInfo => ({
+  need_fee: r?.need_fee == null ? true : Number(r.need_fee) === 1, fee,
   group_start: r?.group_start ?? '', group_end: r?.group_end ?? '', active: r ? Number(r.active) === 1 : true,
   shuttle: r?.shuttle ?? '', notes: r?.notes ?? '', need_shirt: r?.need_shirt == null ? true : Number(r.need_shirt) === 1,
   sizes: ts?.sizes ?? [], has_image: !!ts?.has_image, sizes_configured: !!ts?.configured, type_key: ts?.key ?? '', image_v: (ts?.updated_at ?? '').replace(/\D/g, ''),
@@ -29,16 +32,16 @@ const toInfo = (r: InfoRow | null, ts: TypeSizes | null): RegionEventInfo => ({
 export async function getRegionEventInfo(eventId: string): Promise<RegionEventInfo> {
   await ensureDb();
   const ev = await one<{ type: string }>('SELECT type FROM sia_events WHERE id = ?', [eventId]);
-  const [r, ts] = await Promise.all([one<InfoRow>(`SELECT ${INFO_COLS} FROM sia_region_event_info WHERE event_id = ?`, [eventId]), ev ? sizesForType(ev.type) : null]);
-  return toInfo(r, ts);
+  const [r, ts, fee] = await Promise.all([one<InfoRow>(`SELECT ${INFO_COLS} FROM sia_region_event_info WHERE event_id = ?`, [eventId]), ev ? sizesForType(ev.type) : null, ev ? feeForType(ev.type) : null]);
+  return toInfo(r, ts, fee);
 }
 
-export async function saveRegionEventInfo(eventId: string, info: Pick<RegionEventInfo, 'group_start' | 'group_end' | 'active' | 'shuttle' | 'notes' | 'need_shirt'>) {
-  await run(`INSERT INTO sia_region_event_info (event_id, group_start, group_end, active, shuttle, notes, need_shirt, updated_at)
-             VALUES (?,?,?,?,?,?,?,datetime('now'))
+export async function saveRegionEventInfo(eventId: string, info: Pick<RegionEventInfo, 'group_start' | 'group_end' | 'active' | 'shuttle' | 'notes' | 'need_shirt' | 'need_fee'>) {
+  await run(`INSERT INTO sia_region_event_info (event_id, group_start, group_end, active, shuttle, notes, need_shirt, need_fee, updated_at)
+             VALUES (?,?,?,?,?,?,?,?,datetime('now'))
              ON CONFLICT(event_id) DO UPDATE SET group_start = excluded.group_start, group_end = excluded.group_end, active = excluded.active,
-               shuttle = excluded.shuttle, notes = excluded.notes, need_shirt = excluded.need_shirt, updated_at = excluded.updated_at`,
-    [eventId, info.group_start, info.group_end, info.active ? 1 : 0, info.shuttle.slice(0, 200), info.notes.slice(0, 4000), info.need_shirt ? 1 : 0]);
+               shuttle = excluded.shuttle, notes = excluded.notes, need_shirt = excluded.need_shirt, need_fee = excluded.need_fee, updated_at = excluded.updated_at`,
+    [eventId, info.group_start, info.group_end, info.active ? 1 : 0, info.shuttle.slice(0, 200), info.notes.slice(0, 4000), info.need_shirt ? 1 : 0, info.need_fee ? 1 : 0]);
 }
 
 /** 團報期間與狀態：前台只顯示「啟用」且今天落在團報期間內的活動 */
@@ -52,12 +55,13 @@ export interface RegionEventRow extends EventWithStats { info: RegionEventInfo; 
 export async function listRegionEvents(): Promise<RegionEventRow[]> {
   const events = await listEvents({ scope: 'region' });
   if (!events.length) return [];
-  const [infos, sizes] = await Promise.all([all<InfoRow>(`SELECT ${INFO_COLS} FROM sia_region_event_info`), listTypeSizes()]);
+  const [infos, sizes, fees] = await Promise.all([all<InfoRow>(`SELECT ${INFO_COLS} FROM sia_region_event_info`), listTypeSizes(), listTypeFees()]);
   const byLabel = new Map(sizes.map((s) => [s.label, s]));
+  const feeBy = new Map(fees.map((f) => [f.label, f.fee]));
   const stats = await all<{ event_id: string; regs: number; members: number }>(
     `SELECT g.event_id, COUNT(DISTINCT g.id) AS regs, COUNT(m.id) AS members FROM sia_group_regs g LEFT JOIN sia_group_members m ON m.reg_id = g.id GROUP BY g.event_id`);
   const im = new Map(infos.map((i) => [i.event_id, i])), sm = new Map(stats.map((s) => [s.event_id, s]));
-  return events.map((e) => ({ ...e, info: toInfo(im.get(e.id) ?? null, byLabel.get(e.type) ?? null), regs: Number(sm.get(e.id)?.regs ?? 0), members: Number(sm.get(e.id)?.members ?? 0) }));
+  return events.map((e) => ({ ...e, info: toInfo(im.get(e.id) ?? null, byLabel.get(e.type) ?? null, feeBy.get(e.type) ?? null), regs: Number(sm.get(e.id)?.regs ?? 0), members: Number(sm.get(e.id)?.members ?? 0) }));
 }
 
 /** 前台：目前可團報的活動 */

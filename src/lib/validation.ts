@@ -65,7 +65,9 @@ export const regionEventZ = eventBaseZ.extend({
   shuttle: z.string().trim().max(200).default(''),
   notes: z.string().trim().max(4000, '團報須知最多 4000 字').default(''),
   /** 是否需要活動服；尺寸改在「參數設定」→「活動服尺寸」依活動類型設定 */
-  need_shirt: z.boolean().default(true),
+  need_shirt: z.boolean({ required_error: '請選擇是否需要活動服', invalid_type_error: '請選擇是否需要活動服' }),
+  /** 是否需要功德金；帳號格式與金額在「參數設定」→「功德金」依活動類型設定 */
+  need_fee: z.boolean({ required_error: '請選擇是否需要功德金', invalid_type_error: '請選擇是否需要功德金' }),
 }).refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] })
   .refine((v) => v.group_start <= v.group_end, { message: '結束日期不可早於開始日期', path: ['group_end'] });
 

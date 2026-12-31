@@ -9,6 +9,7 @@ import { EventTypeManager } from './EventTypeManager';
 import { listEventTypes } from '@/services/event-types';
 import { SizeManager } from './SizeManager';
 import { listTypeSizes } from '@/services/type-sizes';
+import { listTypeFees } from '@/services/group-fee';
 
 export const metadata = { title: '參數設定' };
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,7 @@ export const dynamic = 'force-dynamic';
 const TABS = [
   { key: 'types', label: '活動類型', icon: Tags },
   { key: 'titles', label: '佛光會職稱', icon: IdCard },
-  { key: 'fee', label: '植樹功德金', icon: HandCoins },
+  { key: 'fee', label: '功德金', icon: HandCoins },
   { key: 'sizes', label: '活動服尺寸', icon: Shirt },
 ] as const;
 
@@ -25,9 +26,10 @@ export default async function ConfigPage({ searchParams }: { searchParams: { tab
   const titles = tab === 'titles' ? await listTitles() : [];
   const types = tab === 'types' ? await listEventTypes() : [];
   const sizes = tab === 'sizes' ? await listTypeSizes() : [];
+  const fees = tab === 'fee' ? await listTypeFees() : [];
   return (
     <>
-      <PageHeader title="參數設定" desc="活動類型、佛光會職稱選項，以及督導區團報專區的植樹功德金（匯款帳號格式、單筆金額）與各活動類型的活動服尺寸。" />
+      <PageHeader title="參數設定" desc="活動類型、佛光會職稱，以及各活動類型的功德金（匯款帳號格式、單筆金額）與活動服尺寸。" />
       <div role="tablist" aria-label="參數設定" className="mb-5 flex gap-1 overflow-x-auto border-b border-line sm:gap-2">
         {TABS.map(({ key, label, icon: Icon }) => (
           <Link key={key} role="tab" aria-selected={tab === key} href={`/admin/config?tab=${key}`} scroll={false}
@@ -37,7 +39,8 @@ export default async function ConfigPage({ searchParams }: { searchParams: { tab
           </Link>
         ))}
       </div>
-      {tab === 'types' ? <EventTypeManager initial={types} /> : tab === 'fee' ? <GroupFeePanel /> : tab === 'sizes'
+      {tab === 'types' ? <EventTypeManager initial={types} /> : tab === 'fee'
+        ? <GroupFeePanel types={fees.map((t) => ({ key: t.key, label: t.label, configured: !!t.fee }))} initialKey={fees.some((t) => t.key === searchParams.type) ? searchParams.type! : ''} /> : tab === 'sizes'
         ? <SizeManager types={sizes} initialKey={sizes.some((t) => t.key === searchParams.type) ? searchParams.type! : ''} /> : <TitleManager initial={titles} />}
     </>
   );

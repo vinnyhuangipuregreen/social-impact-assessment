@@ -9,23 +9,27 @@ import { STAGE_WINDOW } from '@/lib/timelock';
 import { dayText } from '@/lib/lifecycle';
 import { cn } from '@/lib/util';
 import { NO_SHIRT } from '@/lib/group';
+import { buildAccount } from '@/lib/group-fee';
 import { TypeTemplateInfo } from '@/components/TypeTemplateInfo';
 
 interface TplOpt { id: string; name: string; description: string; active: boolean }
 export interface RegionEventFormValue {
   name: string; type: string; event_date: string; expected_count: number; budget: number;
   city: string; district: string; description: string; template_id: string;
-  group_start: string; group_end: string; group_active: boolean; shuttle: string; notes: string; need_shirt: boolean;
+  group_start: string; group_end: string; group_active: boolean; shuttle: string; notes: string; need_fee: boolean; need_shirt: boolean;
 }
 /** 各活動類型的活動服尺寸設定（「參數設定」→「活動服尺寸」） */
+/** 各活動類型的功德金設定（「參數設定」→「功德金」；未設定為 null） */
+export interface TypeFeeOpt { key: string; label: string; fee: { format: string; unit: number } | null }
 export interface TypeSizeOpt { key: string; label: string; sizes: string[]; has_image: boolean; configured: boolean; updated_at: string }
 
 /** 後台新增／修改督導區活動：活動資訊＋團報期間、活動狀態、接駁地點、團報須知、活動服尺寸與參考圖 */
-export function RegionEventForm({ mode, id, initial, types, typeSizes, templates, responses = 0 }: {
+export function RegionEventForm({ mode, id, initial, types, typeSizes, typeFees, templates, responses = 0 }: {
   mode: 'create' | 'edit'; id?: string; initial?: RegionEventFormValue; templates: TplOpt[]; responses?: number;
   /** 活動類型（後台「參數設定」維護，依設定順序） */
   types: string[];
   typeSizes: TypeSizeOpt[];
+  typeFees: TypeFeeOpt[];
 }) {
   const router = useRouter();
   const known = types.includes(initial?.type ?? '');
@@ -38,7 +42,10 @@ export function RegionEventForm({ mode, id, initial, types, typeSizes, templates
     group_start: initial?.group_start ?? '', group_end: initial?.group_end ?? '', shuttle: initial?.shuttle ?? '', notes: initial?.notes ?? '',
   });
   const [active, setActive] = useState(initial?.group_active ?? true);
-  const [needShirt, setNeedShirt] = useState(initial?.need_shirt ?? true);
+  // 新增活動時兩個都要自己選（必填）
+  const [needFee, setNeedFee] = useState<boolean | null>(initial ? initial.need_fee : null);
+  const [needShirt, setNeedShirt] = useState<boolean | null>(initial ? initial.need_shirt : null);
+  const tf = typeFees.find((t) => t.label === f.type);
   const ts = typeSizes.find((t) => t.label === f.type);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
@@ -56,7 +63,7 @@ export function RegionEventForm({ mode, id, initial, types, typeSizes, templates
       name: f.name, type: f.type, event_date: f.event_date,
       expected_count: Number(f.expected_count), budget: Number(f.budget || 0), city: f.city, district: f.district,
       description: f.description, template_id: f.template_id,
-      group_start: f.group_start, group_end: f.group_end, group_active: active, shuttle: f.shuttle, notes: f.notes, need_shirt: needShirt,
+      group_start: f.group_start, group_end: f.group_end, group_active: active, shuttle: f.shuttle, notes: f.notes, need_fee: needFee, need_shirt: needShirt,
     };
     const r = mode === 'create'
       ? await api<{ id: string }>('/api/v1/admin/region-events', 'POST', body)
@@ -164,15 +171,42 @@ export function RegionEventForm({ mode, id, initial, types, typeSizes, templates
           <E k="notes" />
         </div>
         <div className="md:col-span-2">
-          <div className="label" id="need-shirt-label">是否需要活動服</div>
-          <div role="radiogroup" aria-labelledby="need-shirt-label" className="flex flex-wrap gap-6">
+          <div className="label" id="need-fee-label">是否需要功德金 *</div>
+          <div role="radiogroup" aria-labelledby="need-fee-label" aria-required="true" className="flex flex-wrap gap-6">
             {[{ v: true, t: '是' }, { v: false, t: '否' }].map((o) => (
               <label key={o.t} className="flex min-h-[44px] cursor-pointer items-center gap-2 text-[16px] font-bold">
-                <input type="radio" name="need_shirt" className="h-5 w-5 accent-forest" checked={needShirt === o.v} onChange={() => setNeedShirt(o.v)} />{o.t}
+                <input type="radio" name="need_fee" className="h-5 w-5 accent-forest" checked={needFee === o.v} onChange={() => { setNeedFee(o.v); setErrors((x) => ({ ...x, need_fee: '' })); }} />{o.t}
               </label>
             ))}
           </div>
-          {needShirt ? (ts?.configured ? (
+          {needFee === null ? null : needFee ? (tf?.fee ? (
+            <div className="mt-3 rounded-xl border border-line bg-canvas p-4">
+              <p className="text-[15px] text-ink-soft">依「參數設定」→「功德金」中「{f.type}」的設定：</p>
+              <dl className="mt-2 grid gap-2 sm:grid-cols-2">
+                <div><dt className="text-[14px] text-ink-mute">匯款帳號格式</dt><dd className="font-mono font-bold text-forest">{tf.fee.format}</dd></div>
+                <div><dt className="text-[14px] text-ink-mute">功德金（單筆）</dt><dd className="font-bold text-forest">NT$ {tf.fee.unit.toLocaleString('en-US')} 元／人</dd></div>
+              </dl>
+              {f.event_date && <p className="hint mt-2">範例（督導區 SZ070）：<span className="font-mono font-bold text-forest">{buildAccount(tf.fee.format, f.event_date, 'SZ070')}</span></p>}
+              <Link href={`/admin/config?tab=fee&type=${tf.key}`} className="btn-ghost btn-sm mt-3 inline-flex"><Settings2 className="h-4 w-4" />修改功德金設定</Link>
+            </div>
+          ) : (
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-gold/40 bg-amber-50 p-4 font-bold text-[#7A5A00]">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <p>請至「<Link href={`/admin/config?tab=fee${tf ? `&type=${tf.key}` : ''}`} className="underline">參數設定</Link>」的「功德金」完成「{f.type}」的功德金設定。</p>
+            </div>
+          )) : <p className="hint mt-1">前台團報不會顯示匯款資訊。</p>}
+          <E k="need_fee" />
+        </div>
+        <div className="md:col-span-2">
+          <div className="label" id="need-shirt-label">是否需要活動服 *</div>
+          <div role="radiogroup" aria-labelledby="need-shirt-label" aria-required="true" className="flex flex-wrap gap-6">
+            {[{ v: true, t: '是' }, { v: false, t: '否' }].map((o) => (
+              <label key={o.t} className="flex min-h-[44px] cursor-pointer items-center gap-2 text-[16px] font-bold">
+                <input type="radio" name="need_shirt" className="h-5 w-5 accent-forest" checked={needShirt === o.v} onChange={() => { setNeedShirt(o.v); setErrors((x) => ({ ...x, need_shirt: '' })); }} />{o.t}
+              </label>
+            ))}
+          </div>
+          {needShirt === null ? null : needShirt ? (ts?.configured ? (
             <div className="mt-3 rounded-xl border border-line bg-canvas p-4">
               <p className="text-[15px] text-ink-soft">依「參數設定」→「活動服尺寸」中「{f.type}」的設定：</p>
               <div className="mt-2 flex flex-wrap gap-1.5">{ts.sizes.map((s) => <span key={s} className="badge bg-forest-50 text-forest">{s}</span>)}</div>

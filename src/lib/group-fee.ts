@@ -1,4 +1,4 @@
-/** 督導區團報「植樹功德金」：匯款帳號格式與單筆金額（前後台共用） */
+/** 督導區團報「功德金」：匯款帳號格式與單筆金額（前後台共用） */
 export const FEE_DATE_TOKEN = '{活動日期}';
 export const FEE_REGION_TOKEN = '{督導區代碼}';
 export interface GroupFee { format: string; unit: number }
@@ -34,6 +34,6 @@ export function checkFeeFormat(format: string): string {
 }
 
 export function checkFeeUnit(unit: number): string {
-  if (!Number.isInteger(unit) || unit < 0 || unit > 1_000_000) return '植樹功德金（單筆）需為 0～1,000,000 的整數';
+  if (!Number.isInteger(unit) || unit < 0 || unit > 1_000_000) return '功德金（單筆）需為 0～1,000,000 的整數';
   return '';
 }

@@ -55,6 +55,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 22) await upgradeToV22();
   if (ver < 23) await upgradeToV23();
   if (ver < 24) await upgradeToV24();
+  if (ver < 25) await upgradeToV25();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -541,5 +542,27 @@ export async function upgradeToV24(): Promise<void> {
     if (!src) continue;
     await db.execute({ sql: 'INSERT INTO sia_type_sizes (event_type, sizes_json, size_image, size_image_type) VALUES (?,?,?,?)',
       args: [t.key, src.sizes_json, src.size_image ?? '', src.size_image_type ?? ''] });
+  }
+}
+
+/**
+ * v25：功德金改到「參數設定」依活動類型設定；督導區活動新增「是否需要功德金」。
+ * 已有督導區活動的活動類型，沿用原本的全站設定（帳號格式、單筆金額）與變更紀錄。
+ */
+export async function upgradeToV25(): Promise<void> {
+  const db = getDb();
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_type_fees (
+    event_type TEXT PRIMARY KEY, format TEXT NOT NULL, unit INTEGER NOT NULL, legacy INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  const cols = new Set((await db.execute('PRAGMA table_info(sia_region_event_info)')).rows.map((r) => String((r as unknown as { name: string }).name)));
+  if (!cols.has('need_fee')) await db.execute('ALTER TABLE sia_region_event_info ADD COLUMN need_fee INTEGER NOT NULL DEFAULT 1');
+  const { DEFAULT_GROUP_FEE } = await import('@/lib/group-fee');
+  const st = (await db.execute("SELECT key, value FROM sia_settings WHERE key IN ('group_fee_format','group_fee_unit')")).rows as unknown as { key: string; value: string }[];
+  const m = Object.fromEntries(st.map((r) => [r.key, r.value]));
+  const format = m.group_fee_format || DEFAULT_GROUP_FEE.format;
+  const unit = m.group_fee_unit != null && Number.isFinite(Number(m.group_fee_unit)) ? Number(m.group_fee_unit) : DEFAULT_GROUP_FEE.unit;
+  const types = (await db.execute(`SELECT DISTINCT t.key FROM sia_event_types t JOIN sia_events e ON e.type = t.label WHERE COALESCE(e.scope,'branch') = 'region'`)).rows as unknown as { key: string }[];
+  for (const t of types) {
+    await db.execute({ sql: 'INSERT OR IGNORE INTO sia_type_fees (event_type, format, unit, legacy) VALUES (?,?,?,1)', args: [t.key, format, unit] });
   }
 }

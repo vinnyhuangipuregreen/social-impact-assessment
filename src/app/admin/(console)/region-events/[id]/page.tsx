@@ -24,6 +24,7 @@ export default async function RegionEventDetail({ params, searchParams }: { para
     ['預估參加人數', `${fmtNum(e.expected_count)} 人`], ['投入資源', fmtMoney(e.budget)],
     ['團報期間', info.group_start ? `${fmtDate(info.group_start)}～${fmtDate(info.group_end)}` : '未設定'], ['活動狀態', info.active ? '啟用' : '停用（前台不顯示）'],
     ['接駁地點', info.shuttle || '—'],
+    ['功德金', !info.need_fee ? '不需要功德金' : info.fee ? `NT$ ${fmtNum(info.fee.unit)}／人（帳號格式 ${info.fee.format}）` : '尚未設定（請至「參數設定」→「功德金」設定）'],
     ['活動服尺寸', !info.need_shirt ? '不需要活動服' : info.sizes_configured ? info.sizes.join('、') : '尚未設定（請至「參數設定」→「活動服尺寸」設定）'],
   ];
   return (

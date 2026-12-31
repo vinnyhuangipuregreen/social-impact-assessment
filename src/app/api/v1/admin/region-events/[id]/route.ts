@@ -15,7 +15,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     const b = regionEventZ.parse(await req.json());
     const r = await updateEvent(params.id, { branch_id: '', name: b.name, type: b.type, event_date: b.event_date, expected_count: b.expected_count, budget: b.budget,
       city: b.city, district: b.district, description: b.description, template_id: b.template_id });
-    await saveRegionEventInfo(params.id, { group_start: b.group_start, group_end: b.group_end, active: b.group_active, shuttle: b.shuttle, notes: b.notes, need_shirt: b.need_shirt });
+    await saveRegionEventInfo(params.id, { group_start: b.group_start, group_end: b.group_end, active: b.group_active, shuttle: b.shuttle, notes: b.notes, need_shirt: b.need_shirt, need_fee: b.need_fee });
     return ok(r);
   } catch (e) {
     if (e instanceof EventAdminError) return fail(e.status, e.code, e.message, e.fields);

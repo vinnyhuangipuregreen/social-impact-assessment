@@ -1,3 +1,4 @@
+import type { GroupFee } from './group-fee';
 /** 督導區團報：共用常數與型別（前台、後台、伺服器共用；選項同「團報名單.xlsx」的下拉選單） */
 export const GROUP_TITLES = ['法師', '會長/團長', '副會長/團長', '秘書', '財務', '幹部', '會員', '佛光之友', '督導', '督導長'] as const;
 export const GROUP_SHUTTLE = ['需要', '不需要'] as const;
@@ -18,6 +19,8 @@ export interface GroupRegInput {
 export interface RegionEventInfo {
   group_start: string; group_end: string; active: boolean; shuttle: string; notes: string;
   /** 是否需要活動服；需要時尺寸與參考圖來自「參數設定」→「活動服尺寸」該活動類型的設定 */
+  /** 是否需要功德金；需要時帳號格式與單筆金額來自「參數設定」→「功德金」該活動類型的設定（未設定為 null） */
+  need_fee: boolean; fee: GroupFee | null;
   need_shirt: boolean; sizes: string[]; has_image: boolean; sizes_configured: boolean; type_key: string; image_v: string;
 }
 
