@@ -13,8 +13,8 @@ export const dynamic = 'force-dynamic';
 
 const TABS = [
   { key: 'types', label: '活動類型', icon: Tags },
-  { key: 'fee', label: '植樹功德金', icon: HandCoins },
   { key: 'titles', label: '佛光會職稱', icon: IdCard },
+  { key: 'fee', label: '植樹功德金', icon: HandCoins },
 ] as const;
 
 export default async function ConfigPage({ searchParams }: { searchParams: { tab?: string } }) {
@@ -23,7 +23,7 @@ export default async function ConfigPage({ searchParams }: { searchParams: { tab
   const types = tab === 'types' ? await listEventTypes() : [];
   return (
     <>
-      <PageHeader title="參數設定" desc="活動類型、督導區團報專區的植樹功德金（匯款帳號格式、單筆金額）與佛光會職稱選項。" />
+      <PageHeader title="參數設定" desc="活動類型、佛光會職稱選項，以及督導區團報專區的植樹功德金（匯款帳號格式、單筆金額）。" />
       <div role="tablist" aria-label="參數設定" className="mb-5 flex gap-1 overflow-x-auto border-b border-line sm:gap-2">
         {TABS.map(({ key, label, icon: Icon }) => (
           <Link key={key} role="tab" aria-selected={tab === key} href={`/admin/config?tab=${key}`} scroll={false}
