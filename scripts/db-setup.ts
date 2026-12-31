@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getDb, dbMode } from '../src/adapters/db';
 import { createSchema, dropSiaTables, seed, tableCounts } from '../src/services/bootstrap';
-import { upgradeToV8, upgradeToV10, upgradeToV12, upgradeToV13, upgradeToV14, upgradeToV15, upgradeToV16, upgradeToV17, upgradeToV18, upgradeToV19, upgradeToV20, upgradeToV21 } from '../src/services/migrations';
+import { upgradeToV8, upgradeToV10, upgradeToV12, upgradeToV13, upgradeToV14, upgradeToV15, upgradeToV16, upgradeToV17, upgradeToV18, upgradeToV19, upgradeToV20, upgradeToV21, upgradeToV22 } from '../src/services/migrations';
 
 const mode = process.argv.includes('--replace') ? 'replace' : process.argv.includes('--reset') ? 'reset' : 'setup';
 
@@ -65,6 +65,7 @@ async function main() {
     await upgradeToV19(); // 督導區活動與團報
     await upgradeToV20(); // 團體管理
     await upgradeToV21(); // 平台更名
+    await upgradeToV22(); // 佛光會職稱設定
     console.log(`✔ 已寫入示範資料：${r.participants} 位參加者、${r.responses} 份問卷`);
   } else {
     console.log('• 已有資料，略過示範資料寫入');

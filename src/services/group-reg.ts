@@ -1,10 +1,11 @@
 import { all, batch, one, run } from '@/adapters/db';
+import { titleNames } from './group-titles';
 import { ensureDb } from './bootstrap';
 import { audit } from './settings';
 import { listEvents, type EventWithStats } from './events';
 import { shortId, normalizePhone, taipeiDate } from '@/lib/util';
 import {
-  DEFAULT_SIZES, GROUP_SHUTTLE, GROUP_TITLES, MAX_MEMBERS, NO_SHIRT, isBlankMember, missingFields, missingMessage, streetOf,
+  DEFAULT_SIZES, GROUP_SHUTTLE, MAX_MEMBERS, NO_SHIRT, isBlankMember, missingFields, missingMessage, streetOf,
   type GroupMember, type GroupRegInput, type RegionEventInfo, type TempleOption,
 } from '@/lib/group';
 import { TW_CITIES } from '@/lib/tw-geo';
@@ -162,6 +163,11 @@ export async function validateRegistration(eventId: string, regionId: string, in
     else Object.assign(head, { temple_city: g.city, temple_district: g.district, temple_address: streetOf(g) });
   }
 
+  // 佛光會職稱：後台「參數設定」的職稱，以及這份團報原本已存的職稱（職稱刪除後，舊資料仍可原樣保存）
+  const titles = new Set(await titleNames());
+  const keep = await all<{ title: string }>(
+    'SELECT DISTINCT m.title FROM sia_group_members m JOIN sia_group_regs r ON r.id = m.reg_id WHERE r.event_id = ? AND r.region_id = ?', [eventId, regionId]);
+  keep.forEach((k) => k.title && titles.add(k.title));
   const rowErrors: string[] = [];
   const members: GroupMember[] = [];
   const phones = new Map<string, number>();
@@ -185,7 +191,7 @@ export async function validateRegistration(eventId: string, regionId: string, in
       if (!p) errs.push('手機號碼需為 09 開頭的 10 碼');
       else { m.phone = p; if (phones.has(p)) errs.push(`手機號碼與序號${phones.get(p)}重複`); else phones.set(p, n); }
     }
-    if (m.title && !(GROUP_TITLES as readonly string[]).includes(m.title)) errs.push(`佛光會職稱「${m.title}」不在選項中`);
+    if (m.title && !titles.has(m.title)) errs.push(`佛光會職稱「${m.title}」不在選項中`);
     if (m.shirt_size && !sizes.includes(m.shirt_size)) errs.push(`活動服尺寸「${m.shirt_size}」不在選項中`);
     if (m.shuttle && !(GROUP_SHUTTLE as readonly string[]).includes(m.shuttle)) errs.push(`是否需要接駁「${m.shuttle}」不在選項中`);
     if (errs.length) rowErrors.push(`序號${n}：${errs.join('、')}`);

@@ -1,0 +1,35 @@
+import Link from 'next/link';
+import { HandCoins, IdCard } from 'lucide-react';
+import { PageHeader } from '@/components/ui';
+import { cn } from '@/lib/util';
+import { listTitles } from '@/services/group-titles';
+import { GroupFeePanel } from './GroupFeePanel';
+import { TitleManager } from './TitleManager';
+
+export const metadata = { title: '參數設定' };
+export const dynamic = 'force-dynamic';
+
+const TABS = [
+  { key: 'fee', label: '植樹功德金設定', icon: HandCoins },
+  { key: 'titles', label: '佛光會職稱設定', icon: IdCard },
+] as const;
+
+export default async function ConfigPage({ searchParams }: { searchParams: { tab?: string } }) {
+  const tab = TABS.some((t) => t.key === searchParams.tab) ? searchParams.tab : 'fee';
+  const titles = tab === 'titles' ? await listTitles() : [];
+  return (
+    <>
+      <PageHeader title="參數設定" desc="督導區團報專區使用的參數：植樹功德金（匯款帳號格式、單筆金額）與佛光會職稱選項。" />
+      <div role="tablist" aria-label="參數設定" className="mb-5 flex gap-1 overflow-x-auto border-b border-line sm:gap-2">
+        {TABS.map(({ key, label, icon: Icon }) => (
+          <Link key={key} role="tab" aria-selected={tab === key} href={`/admin/config?tab=${key}`} scroll={false}
+            className={cn('-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-[3px] px-3 py-3 sm:px-4 text-[16px] font-bold transition',
+              tab === key ? 'border-forest text-forest' : 'border-transparent text-ink-mute hover:text-forest')}>
+            <Icon className="h-5 w-5" />{label}
+          </Link>
+        ))}
+      </div>
+      {tab === 'fee' ? <GroupFeePanel /> : <TitleManager initial={titles} />}
+    </>
+  );
+}

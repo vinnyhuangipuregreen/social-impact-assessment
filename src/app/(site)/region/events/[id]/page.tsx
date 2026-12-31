@@ -8,6 +8,7 @@ import { one } from '@/adapters/db';
 import { PageHeader } from '@/components/ui';
 import { GroupRegForm } from '@/components/group/GroupRegForm';
 import { getGroupFee } from '@/services/group-fee';
+import { titleNames } from '@/services/group-titles';
 import { fmtDate } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
@@ -30,12 +31,12 @@ export default async function RegionEventPage({ params }: { params: { id: string
       </div>
     );
   }
-  const [branches, reg, temples, fee] = await Promise.all([regionBranches(region.id), getRegistration(ev.id, region.id), templeOptions(region.id), getGroupFee()]);
+  const [branches, reg, temples, fee, titles] = await Promise.all([regionBranches(region.id), getRegistration(ev.id, region.id), templeOptions(region.id), getGroupFee(), titleNames()]);
   return (
     <div className="container-page py-10">
       <Link href="/region" className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回督導區團報專區</Link>
       <PageHeader eyebrow="督導區團報" title={ev.name} desc={`活動日期 ${fmtDate(ev.event_date)}・${ev.location}・團報期間 ${fmtDate(info.group_start)}～${fmtDate(info.group_end)}`} />
-      <GroupRegForm mode="region" eventId={ev.id} eventName={ev.name} description={ev.description} region={region} branches={branches} temples={temples} fee={fee} eventDate={ev.event_date} info={info} initial={reg}
+      <GroupRegForm mode="region" eventId={ev.id} eventName={ev.name} description={ev.description} region={region} branches={branches} temples={temples} titles={titles} fee={fee} eventDate={ev.event_date} info={info} initial={reg}
         saveUrl={`/api/v1/region/events/${ev.id}/registration`} templateUrl={`/api/v1/region/events/${ev.id}/template`} parseUrl={`/api/v1/region/events/${ev.id}/parse`}
         backHref="/region" doneHref="/region" />
     </div>

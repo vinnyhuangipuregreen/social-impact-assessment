@@ -2,7 +2,8 @@ import { clean } from './branch-import';
 import { one } from '@/adapters/db';
 import { taipeiDate } from '@/lib/util';
 import { getRegionEventInfo, regionBranches } from './group-reg';
-import { DEFAULT_ROWS, GROUP_SHUTTLE, GROUP_TITLES, MAX_MEMBERS, NO_SHIRT, emptyMember, isBlankMember, type GroupMember } from '@/lib/group';
+import { titleNames } from './group-titles';
+import { DEFAULT_ROWS, GROUP_SHUTTLE, MAX_MEMBERS, NO_SHIRT, emptyMember, isBlankMember, type GroupMember } from '@/lib/group';
 
 /** 範例檔名：區協會_督導區代號_督導區名稱_團報名單_YYYYMMDD.xlsx（沒有督導區時為 團報名單_YYYYMMDD.xlsx） */
 export async function groupTemplateName(regionId?: string): Promise<string> {
@@ -26,6 +27,7 @@ export async function buildGroupTemplate(eventId: string, regionId?: string): Pr
   const ExcelJS = (await import('exceljs')).default;
   const info = await getRegionEventInfo(eventId);
   const branches = regionId ? await regionBranches(regionId) : [];
+  const titles = await titleNames();
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('團報名單', { views: [{ state: 'frozen', ySplit: 1 }] });
   ws.columns = GROUP_COLUMNS.map((h) => ({ header: h, width: h === '分會名稱' ? 22 : h === '活動服尺寸' ? 22 : h === '佛光會職稱' ? 14 : h === '手機號碼' ? 14 : 10 }));
@@ -37,6 +39,10 @@ export async function buildGroupTemplate(eventId: string, regionId?: string): Pr
     ref.columns = [{ header: '分會代號', width: 10 }, { header: '分會名稱', width: 24 }];
     branches.forEach((b) => ref.addRow([b.code, b.name]));
   }
+  // 佛光會職稱依後台「參數設定」，放在「職稱清單」工作表（選項多也不受 Excel 255 字元限制）
+  const tws = wb.addWorksheet('職稱清單');
+  tws.columns = [{ header: '佛光會職稱', width: 16 }];
+  titles.forEach((t) => tws.addRow([t]));
   for (let r = 2; r <= ROWS + 1; r++) {
     const row = ws.getRow(r);
     if (r - 1 <= DEFAULT_ROWS) row.getCell(1).value = r - 1;
@@ -44,7 +50,7 @@ export async function buildGroupTemplate(eventId: string, regionId?: string): Pr
       ws.getCell(`B${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: [`分會清單!$A$2:$A$${branches.length + 1}`] };
       ws.getCell(`C${r}`).value = { formula: `IF(B${r}="","",IFERROR(VLOOKUP(B${r},分會清單!$A:$B,2,FALSE),""))` };
     }
-    ws.getCell(`G${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: list(GROUP_TITLES) };
+    ws.getCell(`G${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: [`職稱清單!$A$2:$A$${titles.length + 1}`] };
     ws.getCell(`H${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: list([...info.sizes, NO_SHIRT]) };
     ws.getCell(`I${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: list(GROUP_SHUTTLE) };
     ws.getCell(`F${r}`).numFmt = '@';

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { BellRing, Building2, CalendarDays, CalendarRange, ClipboardList, Home, Landmark, LayoutDashboard, LogOut, Menu, Network, SlidersHorizontal, CalendarClock, Send, X } from 'lucide-react';
+import { BellRing, Building2, CalendarDays, CalendarRange, ClipboardList, Home, Landmark, LayoutDashboard, LogOut, Menu, Network, SlidersHorizontal, CalendarClock, Send, Settings2, X } from 'lucide-react';
 import { Logo, WideLogo } from '@/components/Logo';
 import { api } from '@/lib/client';
 import { cn } from '@/lib/util';
@@ -19,6 +19,7 @@ const NAV = [
   { href: '/admin/parameters', label: 'SROI 參數中心', icon: SlidersHorizontal },
   { href: '/admin/notifications', label: '推播發送排程', icon: Send },
   { href: '/admin/settings', label: '推播系統設定', icon: BellRing },
+  { href: '/admin/config', label: '參數設定', icon: Settings2 },
 ];
 
 export function AdminNav({ dbMode }: { dbMode: string }) {

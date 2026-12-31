@@ -7,7 +7,7 @@ import { AlertTriangle, ArrowLeft, Banknote, Bus, Check, Copy, Download, Clipboa
 import { api } from '@/lib/client';
 import { cn, fmtDateTime, fmtNum } from '@/lib/util';
 import { type GroupFee, buildAccount } from '@/lib/group-fee';
-import { DEFAULT_ROWS, GROUP_SHUTTLE, GROUP_TITLES, emptyMember, isBlankMember, missingFields, missingMessage, sizeOptions, streetOf, type GroupMember, type GroupRegInput, type TempleOption } from '@/lib/group';
+import { DEFAULT_ROWS, GROUP_SHUTTLE, emptyMember, isBlankMember, missingFields, missingMessage, sizeOptions, streetOf, type GroupMember, type GroupRegInput, type TempleOption } from '@/lib/group';
 
 export interface GroupFormProps {
   eventId: string; eventName: string; description?: string;
@@ -18,6 +18,8 @@ export interface GroupFormProps {
   /** region：督導區團報專區；admin：後台代為新增／修改 */
   mode: 'region' | 'admin';
   temples: TempleOption[];
+  /** 佛光會職稱選項（後台「參數設定」維護，依設定順序） */
+  titles: string[];
   /** 植樹功德金設定（帳號格式、單筆金額）與活動日期，用來算匯款帳號與金額 */
   fee: GroupFee; eventDate: string;
   readOnly?: boolean;
@@ -257,7 +259,7 @@ export function GroupRegForm(p: GroupFormProps) {
                         className={cn('input min-h-[40px] py-1 text-[15px]', bad(i, k === 'title' ? '佛光會職稱' : k === 'shirt_size' ? '活動服尺寸' : '是否需要接駁'))}
                         value={m[k]} onChange={(e) => setRow(i, { [k]: e.target.value })}>
                         <option value="">請選擇</option>
-                        {(k === 'title' ? GROUP_TITLES : k === 'shirt_size' ? sizes : GROUP_SHUTTLE).map((o) => <option key={o}>{o}</option>)}
+                        {(k === 'title' ? (m.title && !p.titles.includes(m.title) ? [...p.titles, m.title] : p.titles) : k === 'shirt_size' ? sizes : GROUP_SHUTTLE).map((o) => <option key={o}>{o}</option>)}
                       </select>)}</td>
                   ))}
                   {!ro && <td><button type="button" className="rounded-lg p-2 text-ink-mute hover:bg-red-50 hover:text-red-700" aria-label={`刪除第 ${i + 1} 列`}
