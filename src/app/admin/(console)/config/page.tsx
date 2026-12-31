@@ -10,8 +10,8 @@ export const metadata = { title: '參數設定' };
 export const dynamic = 'force-dynamic';
 
 const TABS = [
-  { key: 'fee', label: '植樹功德金設定', icon: HandCoins },
-  { key: 'titles', label: '佛光會職稱設定', icon: IdCard },
+  { key: 'fee', label: '植樹功德金', icon: HandCoins },
+  { key: 'titles', label: '佛光會職稱', icon: IdCard },
 ] as const;
 
 export default async function ConfigPage({ searchParams }: { searchParams: { tab?: string } }) {
