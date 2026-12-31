@@ -39,8 +39,8 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     });
   }
   await audit('admin', 'event.report', event.id, format);
-  const filename = `SIA-${event.id}-報表-${taipeiDate()}.${format}`;
-  const disp = `attachment; filename="${encodeURIComponent(filename)}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
+  const filename = `永續影響力評估-${event.id}-報表-${taipeiDate()}.${format}`;
+  const disp = `attachment; filename="impact-${event.id}-report-${taipeiDate()}.${format}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
   if (format === 'xlsx') {
     const buf = await toXlsx(sheets);
     return new Response(new Uint8Array(buf), { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': disp } });

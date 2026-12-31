@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   for (const ev of events) {
     const userId = ev.source?.userId;
     if (ev.type === 'follow') {
-      await reply(token, ev.replyToken, `感謝您加入 SIA 社會影響力評估！\n填寫完活動問卷後，點選「綁定 LINE」即可在${STAGE_META.T2.short}、${STAGE_META.T3.short}追蹤問卷開放時收到提醒。`);
+      await reply(token, ev.replyToken, `感謝您加入永續影響力評估！\n填寫完活動問卷後，點選「綁定 LINE」即可在${STAGE_META.T2.short}、${STAGE_META.T3.short}追蹤問卷開放時收到提醒。`);
       continue;
     }
     if (ev.type !== 'message' || ev.message?.type !== 'text' || !userId || !isValidLineUserId(userId)) continue;

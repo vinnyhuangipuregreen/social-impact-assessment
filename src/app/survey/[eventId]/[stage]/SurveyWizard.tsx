@@ -146,7 +146,7 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
       </div>
       <section aria-label="官方 LINE 設定說明">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/api/v1/public/line-guide" alt="LINE 追蹤提醒：01 加入官方 LINE 好友，搜尋 LINE ID @570jblgr；02 保持通知開啟，請勿關閉通知，以免錯過重要提醒。完成設定後，即可接收 SIA 後續追蹤通知。"
+        <img src="/api/v1/public/line-guide" alt="LINE 追蹤提醒：01 加入官方 LINE 好友，搜尋 LINE ID @570jblgr；02 保持通知開啟，請勿關閉通知，以免錯過重要提醒。完成設定後，即可接收 永續影響力評估後續追蹤通知。"
           className="mx-auto h-auto w-full rounded-2xl border border-line shadow-card" loading="lazy" />
       </section>
       </div>
@@ -385,7 +385,7 @@ export function SurveyWizard({ eventId, stage, form, directory, invite: invitePr
           {isT0 && (
             <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-canvas p-4">
               <input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-forest" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span className="text-[16px]">我同意綠色公益基金會蒐集本問卷資料，僅用於社會影響力評估與後續{STAGE_META.T2.short}、{STAGE_META.T3.short}追蹤提醒；手機號碼將加密處理。</span>
+              <span className="text-[16px]">我同意綠色公益基金會蒐集本問卷資料，僅用於永續影響力評估與後續{STAGE_META.T2.short}、{STAGE_META.T3.short}追蹤提醒；手機號碼將加密處理。</span>
             </label>
           )}
           {errors.consent && <p className="err">{errors.consent}</p>}

@@ -11,7 +11,7 @@ export function buildFlexMessage(msg: NotifyMessage) {
       header: {
         type: 'box', layout: 'vertical', backgroundColor: '#0B5D27', paddingAll: '16px',
         contents: [
-          { type: 'text', text: 'SIA 社會影響力評估', color: '#C9A23F', size: 'xs', weight: 'bold' },
+          { type: 'text', text: '永續影響力評估', color: '#C9A23F', size: 'xs', weight: 'bold' },
           { type: 'text', text: msg.stageLabel, color: '#FFFFFF', size: 'lg', weight: 'bold', margin: 'sm' },
         ],
       },

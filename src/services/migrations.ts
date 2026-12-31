@@ -51,6 +51,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 18) await upgradeToV18();
   if (ver < 19) await upgradeToV19();
   if (ver < 20) await upgradeToV20();
+  if (ver < 21) await upgradeToV21();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -477,4 +478,10 @@ export async function upgradeToV20(): Promise<void> {
     await db.execute({ sql: 'INSERT OR IGNORE INTO sia_groups (id, name, zip, city, district, address) VALUES (?,?,?,?,?,?)',
       args: [groupId(g.name), g.name, g.zip, g.city, g.district, g.address] });
   }
+}
+
+/** v21：平台更名為「永續影響力評估」：已存的寄件者名稱一併更新（後台自訂的其他名稱不動） */
+export async function upgradeToV21(): Promise<void> {
+  await getDb().execute(`UPDATE sia_settings SET value = REPLACE(value, 'SIA 社會影響力評估', '永續影響力評估'), updated_at = datetime('now')
+    WHERE key IN ('mail_from_name', 'region_mail_from_name') AND value LIKE '%SIA 社會影響力評估%'`);
 }

@@ -1,6 +1,6 @@
 'use client';
 
-/** 舊版 SIA 圖示（SVG，保留備用） */
+/** 舊版圖示（SVG，保留備用） */
 export function LogoMark({ size = 44 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" role="img" aria-label="永續影響力評估">

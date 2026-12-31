@@ -11,8 +11,8 @@ export async function GET(req: Request) {
   const format = u.searchParams.get('format') === 'xlsx' ? 'xlsx' : 'csv';
   const sheets = await buildReport(kind);
   await audit('admin', 'export', `${kind}.${format}`);
-  const filename = `SIA-${kind}-${taipeiDate()}.${format}`;
-  const disp = `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
+  const filename = `永續影響力評估-${kind}-${taipeiDate()}.${format}`;
+  const disp = `attachment; filename="impact-${kind}-${taipeiDate()}.${format}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
   if (format === 'xlsx') {
     const buf = await toXlsx(sheets);
     return new Response(new Uint8Array(buf), { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': disp } });
