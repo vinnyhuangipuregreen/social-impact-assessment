@@ -23,7 +23,8 @@ export default async function RegionEventDetail({ params, searchParams }: { para
     ['活動代碼', e.id], ['活動類型', e.type], ['活動日期', fmtDate(e.event_date)], ['活動地點', [e.city, e.district].filter(Boolean).join(' ') || '未填'],
     ['預估參加人數', `${fmtNum(e.expected_count)} 人`], ['投入資源', fmtMoney(e.budget)],
     ['團報期間', info.group_start ? `${fmtDate(info.group_start)}～${fmtDate(info.group_end)}` : '未設定'], ['活動狀態', info.active ? '啟用' : '停用（前台不顯示）'],
-    ['接駁地點', info.shuttle || '—'], ['活動服尺寸', info.sizes.join('、')],
+    ['接駁地點', info.shuttle || '—'],
+    ['活動服尺寸', !info.need_shirt ? '不需要活動服' : info.sizes_configured ? info.sizes.join('、') : '尚未設定（請至「參數設定」→「活動服尺寸」設定）'],
   ];
   return (
     <>
@@ -49,9 +50,9 @@ export default async function RegionEventDetail({ params, searchParams }: { para
         </Card>
         <Card title="團報須知">
           {info.notes ? <p className="whitespace-pre-line leading-relaxed text-ink-soft">{info.notes}</p> : <p className="text-ink-mute">尚未填寫團報須知。</p>}
-          {info.has_image && (
+          {info.need_shirt && info.has_image && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/v1/region-events/${e.id}/size-image`} alt="活動服尺寸參考圖" className="mt-4 max-h-[240px] rounded-xl border border-line object-contain" />
+            <img src={`/api/v1/region-events/${e.id}/size-image?v=${info.image_v}`} alt="活動服尺寸參考圖" className="mt-4 max-h-[240px] rounded-xl border border-line object-contain" />
           )}
         </Card>
       </div>

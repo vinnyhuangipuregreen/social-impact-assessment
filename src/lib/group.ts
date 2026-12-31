@@ -16,7 +16,9 @@ export interface GroupRegInput {
   temple_city: string; temple_district: string; temple_address: string; members: GroupMember[];
 }
 export interface RegionEventInfo {
-  group_start: string; group_end: string; active: boolean; shuttle: string; notes: string; sizes: string[]; has_image: boolean;
+  group_start: string; group_end: string; active: boolean; shuttle: string; notes: string;
+  /** 是否需要活動服；需要時尺寸與參考圖來自「參數設定」→「活動服尺寸」該活動類型的設定 */
+  need_shirt: boolean; sizes: string[]; has_image: boolean; sizes_configured: boolean; type_key: string; image_v: string;
 }
 
 export const emptyMember = (): GroupMember => ({ branch_id: '', branch_code: '', branch_name: '', name: '', age: null, phone: '', title: '', shirt_size: '', shuttle: '' });
@@ -47,7 +49,8 @@ const filledField = (m: GroupMember, k: keyof GroupMember): boolean => {
   return !!String(m[k] ?? '').trim();
 };
 /** 有填寫但尚未填完的欄位名稱 */
-export const missingFields = (m: GroupMember): string[] => (isBlankMember(m) ? [] : MEMBER_FIELDS.filter((f) => !filledField(m, f.key)).map((f) => f.label));
-export const isCompleteMember = (m: GroupMember): boolean => !isBlankMember(m) && missingFields(m).length === 0;
+/** 尚未填寫的欄位；不需要活動服的活動不檢查「活動服尺寸」 */
+export const missingFields = (m: GroupMember, shirt = true): string[] => (isBlankMember(m) ? [] : MEMBER_FIELDS.filter((f) => (shirt || f.key !== 'shirt_size') && !filledField(m, f.key)).map((f) => f.label));
+export const isCompleteMember = (m: GroupMember, shirt = true): boolean => !isBlankMember(m) && missingFields(m, shirt).length === 0;
 /** 檢核提示：序號3的「姓名、年齡」欄位尚未填寫 */
 export const missingMessage = (seq: number, fields: string[]) => `序號${seq}的「${fields.join('、')}」欄位尚未填寫`;

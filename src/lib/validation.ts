@@ -64,9 +64,8 @@ export const regionEventZ = eventBaseZ.extend({
   group_active: z.boolean().default(true),
   shuttle: z.string().trim().max(200).default(''),
   notes: z.string().trim().max(4000, '團報須知最多 4000 字').default(''),
-  sizes: z.array(z.string().trim().min(1).max(20)).min(1, '請至少保留一個活動服尺寸').max(30),
-  /** 活動服尺寸參考圖：data URL（JPG／PNG／WebP，2 MB 以內）；'remove' 表示刪除 */
-  size_image: z.string().max(3_000_000).optional(),
+  /** 是否需要活動服；尺寸改在「參數設定」→「活動服尺寸」依活動類型設定 */
+  need_shirt: z.boolean().default(true),
 }).refine(geoOk, { message: '地區不屬於所選縣市', path: ['district'] })
   .refine((v) => v.group_start <= v.group_end, { message: '結束日期不可早於開始日期', path: ['group_end'] });
 

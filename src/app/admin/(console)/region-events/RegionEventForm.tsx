@@ -2,27 +2,30 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, GripVertical, ImagePlus, Lock, Plus, Save, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Lock, Save, Settings2 } from 'lucide-react';
 import { api } from '@/lib/client';
 import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { STAGE_WINDOW } from '@/lib/timelock';
 import { dayText } from '@/lib/lifecycle';
 import { cn } from '@/lib/util';
-import { DEFAULT_SIZES, NO_SHIRT } from '@/lib/group';
+import { NO_SHIRT } from '@/lib/group';
 import { TypeTemplateInfo } from '@/components/TypeTemplateInfo';
 
 interface TplOpt { id: string; name: string; description: string; active: boolean }
 export interface RegionEventFormValue {
   name: string; type: string; event_date: string; expected_count: number; budget: number;
   city: string; district: string; description: string; template_id: string;
-  group_start: string; group_end: string; group_active: boolean; shuttle: string; notes: string; sizes: string[]; has_image: boolean;
+  group_start: string; group_end: string; group_active: boolean; shuttle: string; notes: string; need_shirt: boolean;
 }
+/** 各活動類型的活動服尺寸設定（「參數設定」→「活動服尺寸」） */
+export interface TypeSizeOpt { key: string; label: string; sizes: string[]; has_image: boolean; configured: boolean; updated_at: string }
 
 /** 後台新增／修改督導區活動：活動資訊＋團報期間、活動狀態、接駁地點、團報須知、活動服尺寸與參考圖 */
-export function RegionEventForm({ mode, id, initial, types, templates, responses = 0 }: {
+export function RegionEventForm({ mode, id, initial, types, typeSizes, templates, responses = 0 }: {
   mode: 'create' | 'edit'; id?: string; initial?: RegionEventFormValue; templates: TplOpt[]; responses?: number;
   /** 活動類型（後台「參數設定」維護，依設定順序） */
   types: string[];
+  typeSizes: TypeSizeOpt[];
 }) {
   const router = useRouter();
   const known = types.includes(initial?.type ?? '');
@@ -35,23 +38,8 @@ export function RegionEventForm({ mode, id, initial, types, templates, responses
     group_start: initial?.group_start ?? '', group_end: initial?.group_end ?? '', shuttle: initial?.shuttle ?? '', notes: initial?.notes ?? '',
   });
   const [active, setActive] = useState(initial?.group_active ?? true);
-  const [sizes, setSizes] = useState<string[]>(initial?.sizes?.length ? initial.sizes : [...DEFAULT_SIZES]);
-  const [newSize, setNewSize] = useState('');
-  // 參考圖：null＝不變、'remove'＝刪除、data URL＝新上傳
-  const [image, setImage] = useState<string | null>(null);
-  const hasImage = image ? image !== 'remove' : !!initial?.has_image;
-  const [dragIdx, setDragIdx] = useState<number | null>(null);
-  const moveSize = (from: number, to: number) => {
-    if (to < 0 || to >= sizes.length || from === to) return;
-    const next = [...sizes]; const [v] = next.splice(from, 1); next.splice(to, 0, v); setSizes(next);
-  };
-  const addSize = () => { const v = newSize.trim(); if (v && v !== NO_SHIRT && !sizes.includes(v)) setSizes([...sizes, v]); setNewSize(''); };
-  function pickImage(file: File | undefined) {
-    if (!file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { setErrors((x) => ({ ...x, size_image: '只接受 JPG、PNG 或 WebP' })); return; }
-    if (file.size > 2 * 1024 * 1024) { setErrors((x) => ({ ...x, size_image: '圖片需在 2 MB 以內' })); return; }
-    const rd = new FileReader(); rd.onload = () => { setImage(String(rd.result)); setErrors((x) => ({ ...x, size_image: '' })); }; rd.readAsDataURL(file);
-  }
+  const [needShirt, setNeedShirt] = useState(initial?.need_shirt ?? true);
+  const ts = typeSizes.find((t) => t.label === f.type);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -68,8 +56,7 @@ export function RegionEventForm({ mode, id, initial, types, templates, responses
       name: f.name, type: f.type, event_date: f.event_date,
       expected_count: Number(f.expected_count), budget: Number(f.budget || 0), city: f.city, district: f.district,
       description: f.description, template_id: f.template_id,
-      group_start: f.group_start, group_end: f.group_end, group_active: active, shuttle: f.shuttle, notes: f.notes, sizes,
-      ...(image ? { size_image: image } : {}),
+      group_start: f.group_start, group_end: f.group_end, group_active: active, shuttle: f.shuttle, notes: f.notes, need_shirt: needShirt,
     };
     const r = mode === 'create'
       ? await api<{ id: string }>('/api/v1/admin/region-events', 'POST', body)
@@ -177,42 +164,32 @@ export function RegionEventForm({ mode, id, initial, types, templates, responses
           <E k="notes" />
         </div>
         <div className="md:col-span-2">
-          <div className="label">活動服尺寸</div>
-          <div className="flex flex-wrap items-center gap-2">
-            {sizes.map((s, i) => (
-              <span key={s} draggable
-                onDragStart={(e) => { setDragIdx(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', s); }}
-                onDragOver={(e) => { e.preventDefault(); if (dragIdx !== null && dragIdx !== i) { moveSize(dragIdx, i); setDragIdx(i); } }}
-                onDrop={(e) => e.preventDefault()} onDragEnd={() => setDragIdx(null)}
-                title="拖曳可調整順序"
-                className={cn('inline-flex cursor-grab items-center gap-0.5 rounded-full border border-forest/30 bg-forest-50 py-1 pl-1 pr-1 font-bold text-forest active:cursor-grabbing',
-                  dragIdx === i && 'opacity-50 ring-2 ring-sprout')}>
-                <GripVertical className="h-3.5 w-3.5 text-forest/40" aria-hidden />
-                <button type="button" aria-label={`${s} 往前移`} className="rounded-full p-0.5 hover:bg-white disabled:opacity-25" onClick={() => moveSize(i, i - 1)} disabled={i === 0}><ChevronLeft className="h-3.5 w-3.5" /></button>
-                <span className="px-1">{s}</span>
-                <button type="button" aria-label={`${s} 往後移`} className="rounded-full p-0.5 hover:bg-white disabled:opacity-25" onClick={() => moveSize(i, i + 1)} disabled={i === sizes.length - 1}><ChevronRight className="h-3.5 w-3.5" /></button>
-                <button type="button" aria-label={`移除 ${s}`} className="rounded-full p-1 hover:bg-white" onClick={() => setSizes(sizes.filter((x) => x !== s))} disabled={sizes.length <= 1}><X className="h-3.5 w-3.5" /></button></span>
+          <div className="label" id="need-shirt-label">是否需要活動服</div>
+          <div role="radiogroup" aria-labelledby="need-shirt-label" className="flex flex-wrap gap-6">
+            {[{ v: true, t: '是' }, { v: false, t: '否' }].map((o) => (
+              <label key={o.t} className="flex min-h-[44px] cursor-pointer items-center gap-2 text-[16px] font-bold">
+                <input type="radio" name="need_shirt" className="h-5 w-5 accent-forest" checked={needShirt === o.v} onChange={() => setNeedShirt(o.v)} />{o.t}
+              </label>
             ))}
-            <span className="inline-flex items-center gap-1">
-              <input aria-label="新增尺寸" className="input min-h-[40px] w-28 py-1" placeholder="如 6L" value={newSize} maxLength={20}
-                onChange={(e) => setNewSize(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSize(); } }} />
-              <button type="button" className="btn-ghost btn-sm" onClick={addSize} disabled={!newSize.trim()}><Plus className="h-4 w-4" />新增尺寸</button>
-            </span>
           </div>
-          <p className="hint">目前順序：{sizes.join('、')}（共 {sizes.length} 種）。可增減，拖曳或按 ‹ › 調整順序；團報名單的尺寸選單依此順序排列，並在最後加上「{NO_SHIRT}」。</p>
-          <E k="sizes" />
-          <div className="mt-4 flex flex-wrap items-start gap-3">
-            <label className="btn-outline btn-sm cursor-pointer"><ImagePlus className="h-4 w-4" />{hasImage ? '更換尺寸參考圖片' : '上傳活動服尺寸參考圖片'}
-              <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ''; }} /></label>
-            {hasImage && <button type="button" className="btn-ghost btn-sm text-red-700" onClick={() => setImage('remove')}><X className="h-4 w-4" />移除圖片</button>}
-            <span className="hint mt-2">JPG、PNG 或 WebP，2 MB 以內</span>
-          </div>
-          {hasImage && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img alt="活動服尺寸參考圖" className="mt-3 max-h-[260px] rounded-xl border border-line object-contain"
-              src={image && image !== 'remove' ? image : `/api/v1/region-events/${id}/size-image?v=${Date.now() % 100000}`} />
-          )}
-          <E k="size_image" />
+          {needShirt ? (ts?.configured ? (
+            <div className="mt-3 rounded-xl border border-line bg-canvas p-4">
+              <p className="text-[15px] text-ink-soft">依「參數設定」→「活動服尺寸」中「{f.type}」的設定：</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">{ts.sizes.map((s) => <span key={s} className="badge bg-forest-50 text-forest">{s}</span>)}</div>
+              <p className="hint mt-2">團報名單的尺寸選單依此順序排列，並在最後加上「{NO_SHIRT}」。</p>
+              {ts.has_image
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img alt="活動服尺寸參考圖" className="mt-3 max-h-[260px] rounded-xl border border-line object-contain" src={`/api/v1/event-types/${ts.key}/size-image?v=${ts.updated_at.replace(/\D/g, '')}`} />
+                : <p className="hint mt-2">此活動類型尚未上傳尺寸參考圖。</p>}
+              <Link href={`/admin/config?tab=sizes&type=${ts.key}`} className="btn-ghost btn-sm mt-3 inline-flex"><Settings2 className="h-4 w-4" />修改活動服尺寸設定</Link>
+            </div>
+          ) : (
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-gold/40 bg-amber-50 p-4 font-bold text-[#7A5A00]">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <p>請至「<Link href={`/admin/config?tab=sizes${ts ? `&type=${ts.key}` : ''}`} className="underline">參數設定</Link>」的「活動服尺寸」完成「{f.type}」的活動服尺寸設定。</p>
+            </div>
+          )) : <p className="hint mt-1">前台團報名單不會出現「活動服尺寸」欄位。</p>}
+          <E k="need_shirt" />
         </div>
       </section>
 

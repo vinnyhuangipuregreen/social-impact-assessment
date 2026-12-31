@@ -1,11 +1,12 @@
 import { all, batch, one, run } from '@/adapters/db';
 import { titleNames } from './group-titles';
+import { listTypeSizes, sizesForType, type TypeSizes } from './type-sizes';
 import { ensureDb } from './bootstrap';
 import { audit } from './settings';
 import { listEvents, type EventWithStats } from './events';
 import { shortId, normalizePhone, taipeiDate } from '@/lib/util';
 import {
-  DEFAULT_SIZES, GROUP_SHUTTLE, MAX_MEMBERS, NO_SHIRT, isBlankMember, missingFields, missingMessage, streetOf,
+  GROUP_SHUTTLE, MAX_MEMBERS, NO_SHIRT, isBlankMember, missingFields, missingMessage, streetOf,
   type GroupMember, type GroupRegInput, type RegionEventInfo, type TempleOption,
 } from '@/lib/group';
 import { TW_CITIES } from '@/lib/tw-geo';
@@ -15,38 +16,29 @@ export class GroupError extends Error {
 }
 
 // ───────────── 督導區活動的團報設定 ─────────────
-type InfoRow = { event_id: string; group_start: string; group_end: string; active: number; shuttle: string; notes: string; sizes_json: string; size_image: string; size_image_type: string };
+type InfoRow = { event_id: string; group_start: string; group_end: string; active: number; shuttle: string; notes: string; need_shirt: number | null };
+const INFO_COLS = 'event_id, group_start, group_end, active, shuttle, notes, need_shirt';
 
-const toInfo = (r: InfoRow | null): RegionEventInfo => {
-  let sizes: string[] = [];
-  try { sizes = JSON.parse(r?.sizes_json ?? '[]'); } catch { sizes = []; }
-  return {
-    group_start: r?.group_start ?? '', group_end: r?.group_end ?? '', active: r ? Number(r.active) === 1 : true,
-    shuttle: r?.shuttle ?? '', notes: r?.notes ?? '', sizes: sizes.length ? sizes : [...DEFAULT_SIZES], has_image: !!r?.size_image,
-  };
-};
+/** 活動服尺寸與參考圖跟著活動類型走（「參數設定」→「活動服尺寸」） */
+const toInfo = (r: InfoRow | null, ts: TypeSizes | null): RegionEventInfo => ({
+  group_start: r?.group_start ?? '', group_end: r?.group_end ?? '', active: r ? Number(r.active) === 1 : true,
+  shuttle: r?.shuttle ?? '', notes: r?.notes ?? '', need_shirt: r?.need_shirt == null ? true : Number(r.need_shirt) === 1,
+  sizes: ts?.sizes ?? [], has_image: !!ts?.has_image, sizes_configured: !!ts?.configured, type_key: ts?.key ?? '', image_v: (ts?.updated_at ?? '').replace(/\D/g, ''),
+});
 
 export async function getRegionEventInfo(eventId: string): Promise<RegionEventInfo> {
   await ensureDb();
-  return toInfo(await one<InfoRow>('SELECT * FROM sia_region_event_info WHERE event_id = ?', [eventId]));
+  const ev = await one<{ type: string }>('SELECT type FROM sia_events WHERE id = ?', [eventId]);
+  const [r, ts] = await Promise.all([one<InfoRow>(`SELECT ${INFO_COLS} FROM sia_region_event_info WHERE event_id = ?`, [eventId]), ev ? sizesForType(ev.type) : null]);
+  return toInfo(r, ts);
 }
 
-export async function getSizeImage(eventId: string): Promise<{ data: Buffer; type: string } | null> {
-  const r = await one<{ size_image: string; size_image_type: string }>('SELECT size_image, size_image_type FROM sia_region_event_info WHERE event_id = ?', [eventId]);
-  if (!r?.size_image) return null;
-  return { data: Buffer.from(r.size_image, 'base64'), type: r.size_image_type || 'image/jpeg' };
-}
-
-export async function saveRegionEventInfo(eventId: string, info: Omit<RegionEventInfo, 'has_image'>, image?: { data: string; type: string } | 'remove') {
-  const sizes = [...new Set(info.sizes.map((s) => s.trim()).filter((s) => s && s !== NO_SHIRT))].slice(0, 30);
-  if (!sizes.length) throw new GroupError('請至少保留一個活動服尺寸', 422, { sizes: '請至少保留一個活動服尺寸' });
-  await run(`INSERT INTO sia_region_event_info (event_id, group_start, group_end, active, shuttle, notes, sizes_json, updated_at)
+export async function saveRegionEventInfo(eventId: string, info: Pick<RegionEventInfo, 'group_start' | 'group_end' | 'active' | 'shuttle' | 'notes' | 'need_shirt'>) {
+  await run(`INSERT INTO sia_region_event_info (event_id, group_start, group_end, active, shuttle, notes, need_shirt, updated_at)
              VALUES (?,?,?,?,?,?,?,datetime('now'))
              ON CONFLICT(event_id) DO UPDATE SET group_start = excluded.group_start, group_end = excluded.group_end, active = excluded.active,
-               shuttle = excluded.shuttle, notes = excluded.notes, sizes_json = excluded.sizes_json, updated_at = excluded.updated_at`,
-    [eventId, info.group_start, info.group_end, info.active ? 1 : 0, info.shuttle.slice(0, 200), info.notes.slice(0, 4000), JSON.stringify(sizes)]);
-  if (image === 'remove') await run(`UPDATE sia_region_event_info SET size_image = '', size_image_type = '' WHERE event_id = ?`, [eventId]);
-  else if (image) await run('UPDATE sia_region_event_info SET size_image = ?, size_image_type = ? WHERE event_id = ?', [image.data, image.type, eventId]);
+               shuttle = excluded.shuttle, notes = excluded.notes, need_shirt = excluded.need_shirt, updated_at = excluded.updated_at`,
+    [eventId, info.group_start, info.group_end, info.active ? 1 : 0, info.shuttle.slice(0, 200), info.notes.slice(0, 4000), info.need_shirt ? 1 : 0]);
 }
 
 /** 團報期間與狀態：前台只顯示「啟用」且今天落在團報期間內的活動 */
@@ -60,11 +52,12 @@ export interface RegionEventRow extends EventWithStats { info: RegionEventInfo; 
 export async function listRegionEvents(): Promise<RegionEventRow[]> {
   const events = await listEvents({ scope: 'region' });
   if (!events.length) return [];
-  const infos = await all<InfoRow>(`SELECT * FROM sia_region_event_info`);
+  const [infos, sizes] = await Promise.all([all<InfoRow>(`SELECT ${INFO_COLS} FROM sia_region_event_info`), listTypeSizes()]);
+  const byLabel = new Map(sizes.map((s) => [s.label, s]));
   const stats = await all<{ event_id: string; regs: number; members: number }>(
     `SELECT g.event_id, COUNT(DISTINCT g.id) AS regs, COUNT(m.id) AS members FROM sia_group_regs g LEFT JOIN sia_group_members m ON m.reg_id = g.id GROUP BY g.event_id`);
   const im = new Map(infos.map((i) => [i.event_id, i])), sm = new Map(stats.map((s) => [s.event_id, s]));
-  return events.map((e) => ({ ...e, info: toInfo(im.get(e.id) ?? null), regs: Number(sm.get(e.id)?.regs ?? 0), members: Number(sm.get(e.id)?.members ?? 0) }));
+  return events.map((e) => ({ ...e, info: toInfo(im.get(e.id) ?? null, byLabel.get(e.type) ?? null), regs: Number(sm.get(e.id)?.regs ?? 0), members: Number(sm.get(e.id)?.members ?? 0) }));
 }
 
 /** 前台：目前可團報的活動 */
@@ -140,6 +133,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function validateRegistration(eventId: string, regionId: string, input: GroupRegInput) {
   const info = await getRegionEventInfo(eventId);
   const sizes = [...info.sizes, NO_SHIRT];
+  const shirt = info.need_shirt;
   const branches = await regionBranches(regionId);
   const byId = new Map(branches.map((b) => [b.id, b])), byCode = new Map(branches.map((b) => [b.code.toUpperCase(), b]));
   const fields: Record<string, string> = {};
@@ -176,10 +170,11 @@ export async function validateRegistration(eventId: string, regionId: string, in
       branch_id: t(raw.branch_id, 40), branch_code: t(raw.branch_code, 10).toUpperCase(), branch_name: t(raw.branch_name, 40), name: t(raw.name, 30),
       age: raw.age == null || (raw.age as unknown) === '' ? null : Number(raw.age), phone: t(raw.phone, 20), title: t(raw.title, 20), shirt_size: t(raw.shirt_size, 30), shuttle: t(raw.shuttle, 10),
     };
+    if (!shirt) m.shirt_size = ''; // 不需要活動服的活動不收尺寸
     if (isBlankMember(m)) return;
     const n = i + 1, errs: string[] = [];
     // 7 個欄位（分會、姓名、年齡、手機號碼、佛光會職稱、活動服尺寸、是否需要接駁）有填任一欄就要全部填寫
-    const missing = missingFields(m);
+    const missing = missingFields(m, shirt);
     if (missing.length) rowErrors.push(missingMessage(n, missing));
     const b = (m.branch_id && byId.get(m.branch_id)) || (m.branch_code && byCode.get(m.branch_code)) || null;
     if (!b) { if (m.branch_code || m.branch_id) errs.push(`分會「${m.branch_code || m.branch_name}」不在本督導區`); }

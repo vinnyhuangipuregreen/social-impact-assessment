@@ -92,6 +92,7 @@ export async function deleteEventType(key: string, actor = 'admin'): Promise<Eve
     { sql: 'DELETE FROM sia_event_types WHERE key = ?', args: [key] },
     { sql: 'DELETE FROM sia_question_sets WHERE event_type = ?', args: [key] },
     { sql: 'DELETE FROM sia_templates WHERE id = ?', args: [cur.template_id] },
+    { sql: 'DELETE FROM sia_type_sizes WHERE event_type = ?', args: [key] },
   ];
   await batch(stmts);
   await audit(actor, 'event_type.delete', key, cur.label);

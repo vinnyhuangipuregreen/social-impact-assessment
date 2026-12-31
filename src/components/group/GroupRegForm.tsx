@@ -13,7 +13,7 @@ export interface GroupFormProps {
   eventId: string; eventName: string; description?: string;
   region: { id: string; code: string; name: string; area: string };
   branches: { id: string; code: string; name: string }[];
-  info: { shuttle: string; notes: string; sizes: string[]; has_image: boolean; group_start: string; group_end: string };
+  info: { shuttle: string; notes: string; need_shirt: boolean; sizes: string[]; has_image: boolean; sizes_configured: boolean; image_v: string; group_start: string; group_end: string };
   initial: (Omit<GroupRegInput, 'members'> & { members: GroupMember[]; updated_at?: string; updated_by?: string }) | null;
   /** region：督導區團報專區；admin：後台代為新增／修改 */
   mode: 'region' | 'admin';
@@ -68,10 +68,12 @@ export function GroupRegForm(p: GroupFormProps) {
   const [busy, setBusy] = useState('');
   const [zoom, setZoom] = useState(false);
   const ro = !!p.readOnly;
+  const shirt = p.info.need_shirt;
   const sizes = sizeOptions(p.info.sizes);
+  const imgSrc = `/api/v1/region-events/${p.eventId}/size-image?v=${p.info.image_v}`;
   const filled = rows.filter((m) => !isBlankMember(m)).length;
   // 7 個欄位都填寫才算完整名單，列入人數與金額；有填但沒填完的列提示缺哪些欄位
-  const missing = rows.map(missingFields);
+  const missing = rows.map((m) => missingFields(m, shirt));
   const complete = rows.filter((m, i) => !isBlankMember(m) && missing[i].length === 0).length;
   const incomplete = missing.map((f, i) => ({ seq: i + 1, f })).filter((x) => x.f.length > 0);
   const [checked, setChecked] = useState(false);
@@ -212,14 +214,18 @@ export function GroupRegForm(p: GroupFormProps) {
         </div>
         <div>
           <div className="label flex items-center gap-1.5"><Shirt className="h-4 w-4 text-forest" />活動服尺寸</div>
-          <div className="flex flex-wrap gap-1.5">{p.info.sizes.map((s) => <span key={s} className="badge bg-forest-50 text-forest">{s}</span>)}</div>
+          {!shirt ? <p className="text-[16px] text-ink-soft">本活動不提供活動服，團報名單不需填寫活動服尺寸。</p> : <>
+          {p.info.sizes_configured
+            ? <div className="flex flex-wrap gap-1.5">{p.info.sizes.map((s) => <span key={s} className="badge bg-forest-50 text-forest">{s}</span>)}</div>
+            : <p className="text-[15px] text-ink-mute">活動服尺寸尚未設定，如需協助請聯繫總會。</p>}
           {p.info.has_image ? (
             <button type="button" onClick={() => setZoom(true)} className="mt-3 block cursor-zoom-in text-left" aria-label="放大活動服尺寸參考圖">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/v1/region-events/${p.eventId}/size-image`} alt="活動服尺寸參考圖" className="max-h-[320px] rounded-xl border border-line object-contain" />
+              <img src={imgSrc} alt="活動服尺寸參考圖" className="max-h-[320px] rounded-xl border border-line object-contain" />
               <span className="mt-1 flex items-center gap-1 text-[14px] text-forest"><ImageIcon className="h-4 w-4" />點圖片可放大</span>
             </button>
           ) : <p className="mt-2 text-[14px] text-ink-mute">尚未提供尺寸參考圖</p>}
+          </>}
         </div>
       </section>
 
@@ -236,9 +242,9 @@ export function GroupRegForm(p: GroupFormProps) {
         </div>
         {!ro && <p className="mb-3 flex items-start gap-1.5 text-[14px] text-ink-mute"><FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0" />可直接在下表填寫，或下載範例檔填好後上傳（上傳會取代目前名單）。空白列不會送出。</p>}
         <div className="rtable-wrap overflow-x-auto">
-          <table className="table-base rtable rtable-form min-w-[1200px]">
+          <table className={cn('table-base rtable rtable-form', shirt ? 'min-w-[1200px]' : 'min-w-[1010px]')}>
             <thead><tr><th className="w-12">序號</th><th className="w-[230px]">分會</th><th>姓名</th><th className="w-20">年齡</th><th className="w-[140px]">手機號碼</th>
-              <th className="w-[140px]">佛光會職稱</th><th className="w-[190px]">活動服尺寸</th><th className="w-[140px]">是否需要接駁</th>{!ro && <th className="w-12"></th>}</tr></thead>
+              <th className="w-[140px]">佛光會職稱</th>{shirt && <th className="w-[190px]">活動服尺寸</th>}<th className="w-[140px]">是否需要接駁</th>{!ro && <th className="w-12"></th>}</tr></thead>
             <tbody>
               {rows.map((m, i) => (
                 <tr key={i}>
@@ -253,7 +259,7 @@ export function GroupRegForm(p: GroupFormProps) {
                     onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 3); setRow(i, { age: v ? Number(v) : null }); }} />}</td>
                   <td>{ro ? m.phone : <input aria-label={`第 ${i + 1} 列手機號碼`} className={cn('input min-h-[40px] py-1 text-[15px]', bad(i, '手機號碼'))} inputMode="tel" value={m.phone} maxLength={12}
                     placeholder="0912345678" onChange={(e) => setRow(i, { phone: e.target.value.replace(/[^\d]/g, '') })} />}</td>
-                  {(['title', 'shirt_size', 'shuttle'] as const).map((k) => (
+                  {((shirt ? ['title', 'shirt_size', 'shuttle'] : ['title', 'shuttle']) as ('title' | 'shirt_size' | 'shuttle')[]).map((k) => (
                     <td key={k}>{ro ? m[k] : (
                       <select aria-label={`第 ${i + 1} 列${k === 'title' ? '佛光會職稱' : k === 'shirt_size' ? '活動服尺寸' : '是否需要接駁'}`}
                         className={cn('input min-h-[40px] py-1 text-[15px]', bad(i, k === 'title' ? '佛光會職稱' : k === 'shirt_size' ? '活動服尺寸' : '是否需要接駁'))}
@@ -288,7 +294,7 @@ export function GroupRegForm(p: GroupFormProps) {
         </div>
       </div>
       {filled === 0 && !ro && <p className="flex items-center gap-1.5 text-[14px] text-gold-700"><AlertTriangle className="h-4 w-4" />請至少填寫 1 位團報名單</p>}
-      {zoom && <ImageModal src={`/api/v1/region-events/${p.eventId}/size-image`} onClose={() => setZoom(false)} />}
+      {zoom && <ImageModal src={imgSrc} onClose={() => setZoom(false)} />}
     </div>
   );
 }

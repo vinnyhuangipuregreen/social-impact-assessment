@@ -30,7 +30,10 @@ export async function buildGroupTemplate(eventId: string, regionId?: string): Pr
   const titles = await titleNames();
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('團報名單', { views: [{ state: 'frozen', ySplit: 1 }] });
-  ws.columns = GROUP_COLUMNS.map((h) => ({ header: h, width: h === '分會名稱' ? 22 : h === '活動服尺寸' ? 22 : h === '佛光會職稱' ? 14 : h === '手機號碼' ? 14 : 10 }));
+  // 不需要活動服的活動，範例檔不放「活動服尺寸」欄
+  const cols = GROUP_COLUMNS.filter((h) => info.need_shirt || h !== '活動服尺寸');
+  const col = (h: string) => String.fromCharCode(65 + cols.indexOf(h as (typeof cols)[number]));
+  ws.columns = cols.map((h) => ({ header: h, width: h === '分會名稱' ? 22 : h === '活動服尺寸' ? 22 : h === '佛光會職稱' ? 14 : h === '手機號碼' ? 14 : 10 }));
   ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
   ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B5D27' } };
   const list = (items: readonly string[]) => [`"${items.join(',')}"`];
@@ -50,9 +53,9 @@ export async function buildGroupTemplate(eventId: string, regionId?: string): Pr
       ws.getCell(`B${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: [`分會清單!$A$2:$A$${branches.length + 1}`] };
       ws.getCell(`C${r}`).value = { formula: `IF(B${r}="","",IFERROR(VLOOKUP(B${r},分會清單!$A:$B,2,FALSE),""))` };
     }
-    ws.getCell(`G${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: [`職稱清單!$A$2:$A$${titles.length + 1}`] };
-    ws.getCell(`H${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: list([...info.sizes, NO_SHIRT]) };
-    ws.getCell(`I${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: list(GROUP_SHUTTLE) };
+    ws.getCell(`${col('佛光會職稱')}${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: [`職稱清單!$A$2:$A$${titles.length + 1}`] };
+    if (info.need_shirt) ws.getCell(`${col('活動服尺寸')}${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: list([...info.sizes, NO_SHIRT]) };
+    ws.getCell(`${col('是否需要接駁')}${r}`).dataValidation = { type: 'list', allowBlank: true, formulae: list(GROUP_SHUTTLE) };
     ws.getCell(`F${r}`).numFmt = '@';
   }
   return Buffer.from(await wb.xlsx.writeBuffer());

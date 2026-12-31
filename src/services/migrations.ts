@@ -54,6 +54,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 21) await upgradeToV21();
   if (ver < 22) await upgradeToV22();
   if (ver < 23) await upgradeToV23();
+  if (ver < 24) await upgradeToV24();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -517,5 +518,28 @@ export async function upgradeToV23(): Promise<void> {
   for (const t of EVENT_TYPE_LIST) {
     i++;
     await db.execute({ sql: 'INSERT OR IGNORE INTO sia_event_types (key, label, template_id, base_key, sort_order) VALUES (?,?,?,?,?)', args: [t.key, t.label, t.templateId, t.key, i * 10] });
+  }
+}
+
+/**
+ * v24：活動服尺寸改到「參數設定」依活動類型設定；督導區活動只設定「是否需要活動服」。
+ * 各活動類型先沿用該類型最近修改的督導區活動的尺寸與參考圖。
+ */
+export async function upgradeToV24(): Promise<void> {
+  const db = getDb();
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_type_sizes (
+    event_type TEXT PRIMARY KEY, sizes_json TEXT NOT NULL DEFAULT '[]', size_image TEXT NOT NULL DEFAULT '', size_image_type TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  const cols = new Set((await db.execute('PRAGMA table_info(sia_region_event_info)')).rows.map((r) => String((r as unknown as { name: string }).name)));
+  if (!cols.has('need_shirt')) await db.execute('ALTER TABLE sia_region_event_info ADD COLUMN need_shirt INTEGER NOT NULL DEFAULT 1');
+  const types = (await db.execute('SELECT key, label FROM sia_event_types')).rows as unknown as { key: string; label: string }[];
+  for (const t of types) {
+    const has = await db.execute({ sql: 'SELECT 1 FROM sia_type_sizes WHERE event_type = ?', args: [t.key] });
+    if (has.rows.length) continue;
+    const src = (await db.execute({ sql: `SELECT i.sizes_json, i.size_image, i.size_image_type FROM sia_region_event_info i JOIN sia_events e ON e.id = i.event_id
+      WHERE e.type = ? AND i.sizes_json <> '[]' ORDER BY i.updated_at DESC LIMIT 1`, args: [t.label] })).rows[0] as unknown as { sizes_json: string; size_image: string; size_image_type: string } | undefined;
+    if (!src) continue;
+    await db.execute({ sql: 'INSERT INTO sia_type_sizes (event_type, sizes_json, size_image, size_image_type) VALUES (?,?,?,?)',
+      args: [t.key, src.sizes_json, src.size_image ?? '', src.size_image_type ?? ''] });
   }
 }
