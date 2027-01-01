@@ -1,8 +1,7 @@
-import Link from 'next/link';
-import { ArrowRight, BarChart3, BellRing, ClipboardList, LayoutDashboard, QrCode, ShieldCheck, Sprout, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, BellRing, ClipboardList, QrCode, ShieldCheck, Sprout, Users } from 'lucide-react';
 import { getDashboard } from '@/services/analytics';
 import { STAGE_META, STAGES } from '@/lib/types';
-import { fmtMoney, fmtNum, fmtPct } from '@/lib/util';
+import { fmtMoney, fmtNum } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,33 +28,11 @@ export default async function HomePage() {
               永續影響力評估平台以 <b className="text-ink">T0 → T1 → T2 → T3</b> 四階段問卷，追蹤每一場活動與每一位參加者的改變歷程，
               並以 SROI（社會投資報酬率）呈現公益行動創造的社會價值。
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/branch" className="btn-primary"><ClipboardList className="h-5 w-5" />分會申請活動</Link>
-              <Link href="/impact" className="btn-outline"><BarChart3 className="h-5 w-5" />查看影響力儀表板</Link>
-              <Link href="/admin" className="btn-ghost"><LayoutDashboard className="h-5 w-5" />進入管理後台</Link>
-            </div>
           </div>
           <div className="flex justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/sia-logo-square.webp" alt="綠色公益基金會 永續影響力評估 Logo" width={760} height={745} className="h-auto w-full max-w-[380px]" />
           </div>
-        </div>
-      </section>
-
-      {/* KPI */}
-      <section className="border-y border-line bg-forest">
-        <div className="container-page grid grid-cols-2 gap-px bg-forest md:grid-cols-4">
-          {[
-            ['累計場次', `${fmtNum(d.kpi.events)} 場`],
-            ['有效參加人次', `${fmtNum(d.kpi.participants)} 人`],
-            ['平均回收率', fmtPct(d.kpi.avgRate)],
-            ['SROI 社會投資報酬', `1 : ${d.kpi.sroi.toFixed(2)}`],
-          ].map(([k, v]) => (
-            <div key={k} className="bg-forest px-4 py-7 text-center">
-              <div className="text-[15px] font-bold text-white/70">{k}</div>
-              <div className="mt-1 text-[28px] font-black text-white sm:text-[32px]">{v}</div>
-            </div>
-          ))}
         </div>
       </section>
 
