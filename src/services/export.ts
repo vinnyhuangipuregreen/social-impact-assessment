@@ -1,12 +1,12 @@
 import { all } from '@/adapters/db';
-import { getDashboard } from './analytics';
+import { getDashboard, type DashScope } from './analytics';
 import { PHASE_LABEL, ROLE_LABEL, STAGE_META, type Role, type Stage } from '@/lib/types';
 import { fmtDate, safeJson } from '@/lib/util';
 
 export type Sheet = { name: string; header: string[]; rows: (string | number)[][] };
 
-export async function buildReport(kind: 'summary' | 'events' | 'sroi' | 'responses' | 'all', branchId?: string): Promise<Sheet[]> {
-  const d = await getDashboard({ branchId });
+export async function buildReport(kind: 'summary' | 'events' | 'sroi' | 'responses' | 'all', branchId?: string, scope?: DashScope): Promise<Sheet[]> {
+  const d = await getDashboard({ branchId, scope });
   const sheets: Sheet[] = [];
   if (kind === 'summary' || kind === 'all') {
     sheets.push({
