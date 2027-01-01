@@ -11,7 +11,7 @@ export default async function AdminEvents({ searchParams }: { searchParams: { re
   const [events, regions, archived] = await Promise.all([listEvents({ scope: 'branch' }), listOrgRegions(), archiveCount()]);
   return (
     <>
-      <PageHeader title="分會活動管理" desc="各分會申請的所有活動與 T0～T3 問卷時間鎖狀態。可依督導區、分會代碼、分會名稱、縣市、地區篩選。" />
+      <PageHeader title="分會活動管理" />
       <EventsBrowser archived={archived} events={events} regions={regions.filter((r) => r.active > 0).map((r) => r.name)}
         initial={{ region: searchParams.region ?? '', code: searchParams.code ?? '', name: searchParams.name ?? '', city: searchParams.city ?? '', district: searchParams.district ?? '', phase: searchParams.phase ?? '' }} />
     </>
