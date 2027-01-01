@@ -56,6 +56,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 23) await upgradeToV23();
   if (ver < 24) await upgradeToV24();
   if (ver < 25) await upgradeToV25();
+  if (ver < 26) await upgradeToV26();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -565,4 +566,16 @@ export async function upgradeToV25(): Promise<void> {
   for (const t of types) {
     await db.execute({ sql: 'INSERT OR IGNORE INTO sia_type_fees (event_type, format, unit, legacy) VALUES (?,?,?,1)', args: [t.key, format, unit] });
   }
+}
+
+/**
+ * v26：問卷模板的「預設版本」改存在資料庫（default_json / default_description）。
+ * 升級當下的模板內容（已審核版本）即為預設，「還原預設」會還原成這個版本。
+ */
+export async function upgradeToV26(): Promise<void> {
+  const db = getDb();
+  const cols = new Set((await db.execute('PRAGMA table_info(sia_question_sets)')).rows.map((r) => String((r as unknown as { name: string }).name)));
+  if (!cols.has('default_json')) await db.execute('ALTER TABLE sia_question_sets ADD COLUMN default_json TEXT');
+  if (!cols.has('default_description')) await db.execute('ALTER TABLE sia_question_sets ADD COLUMN default_description TEXT');
+  await db.execute('UPDATE sia_question_sets SET default_json = questions_json, default_description = description WHERE default_json IS NULL');
 }

@@ -13,9 +13,9 @@ export interface QuestionSet {
   id: string; event_type: string; stage: Stage; role: Role; name: string; description: string;
   questions: Question[]; updated_by: string; updated_at: string;
 }
-interface Row { id: string; event_type: string; stage: Stage; role: Role; name: string; description: string; questions_json: string; updated_by: string; updated_at: string }
+interface Row { id: string; event_type: string; stage: Stage; role: Role; name: string; description: string; questions_json: string; updated_by: string; updated_at: string; default_json?: string | null; default_description?: string | null }
 
-const toSet = (r: Row): QuestionSet => ({ ...r, questions: safeJson<Question[]>(r.questions_json, []) });
+const toSet = ({ default_json: _d, default_description: _dd, ...r }: Row): QuestionSet => ({ ...r, questions: safeJson<Question[]>(r.questions_json, []) });
 const roleLabel = (r: Role) => ROLE_OPTIONS.find((o) => o.role === r)!.label;
 export const setId = (t: string, s: Stage, r: Role) => `QS-${t.toUpperCase()}-${s}-${r === 'cadre' ? 'C' : 'G'}`;
 export const setName = (label: string, s: Stage, r: Role) => `${label}｜${CYCLE_LABEL[s]}｜${roleLabel(r)}`;
@@ -65,8 +65,9 @@ export async function seedQuestionSets(): Promise<number> {
         const id = setId(t.key, s, r);
         const has = await one<{ id: string }>('SELECT id FROM sia_question_sets WHERE id = ?', [id]);
         if (has) continue;
-        await run(`INSERT INTO sia_question_sets (id, event_type, stage, role, name, questions_json) VALUES (?,?,?,?,?,?)`,
-          [id, t.key, s, r, setName(t.label, s, r), JSON.stringify(defaultQuestions(t.base_key as EventTypeKey, s, r))]);
+        const qs = JSON.stringify(defaultQuestions(t.base_key as EventTypeKey, s, r));
+        await run(`INSERT INTO sia_question_sets (id, event_type, stage, role, name, questions_json, default_json, default_description) VALUES (?,?,?,?,?,?,?,'')`,
+          [id, t.key, s, r, setName(t.label, s, r), qs, qs]);
         created++;
       }
     }
@@ -108,16 +109,21 @@ export async function updateQuestionSet(id: string, input: { description: string
   return { ok: true };
 }
 
-/** 還原成系統預設題目 */
+/** 還原成預設版本（資料庫中記錄的已審核版本；沒有記錄時才用系統內建題目） */
 export async function resetQuestionSet(id: string, actor = 'admin') {
-  const cur = await getQuestionSet(id);
-  if (!cur) throw new QuestionSetError({ id: '找不到這份模板' });
-  // 新增的活動類型沒有自己的預設題目：還原成建立時複製來源類型的預設題目
-  const base = ((await typeByKeyDb(cur.event_type))?.base_key ?? cur.event_type) as EventTypeKey;
-  await run(`UPDATE sia_question_sets SET questions_json = ?, updated_by = ?, updated_at = datetime('now') WHERE id = ?`,
-    [JSON.stringify(defaultQuestions(base, cur.stage, cur.role)), actor, id]);
+  await ensureDb();
+  const row = await one<Row>('SELECT * FROM sia_question_sets WHERE id = ?', [id]);
+  if (!row) throw new QuestionSetError({ id: '找不到這份模板' });
+  const cur = toSet(row);
+  let json = row.default_json;
+  if (!json) {
+    const base = ((await typeByKeyDb(cur.event_type))?.base_key ?? cur.event_type) as EventTypeKey;
+    json = JSON.stringify(defaultQuestions(base, cur.stage, cur.role));
+  }
+  await run(`UPDATE sia_question_sets SET questions_json = ?, description = ?, updated_by = ?, updated_at = datetime('now') WHERE id = ?`,
+    [json, row.default_description ?? cur.description, actor, id]);
   await syncTypeTemplate(cur.event_type);
-  await audit(actor, 'question_set.reset', id, `${cur.name}：還原預設題目`);
+  await audit(actor, 'question_set.reset', id, `${cur.name}：還原預設版本`);
   return { ok: true };
 }
 

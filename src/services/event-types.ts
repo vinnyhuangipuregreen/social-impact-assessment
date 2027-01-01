@@ -43,15 +43,16 @@ export async function createEventType(rawLabel: string, copyFrom: string, actor 
   const key = `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`;
   const templateId = `TPL-${key.toUpperCase()}`;
   const max = await one<{ m: number | null }>('SELECT MAX(sort_order) AS m FROM sia_event_types');
-  const sets = await all<{ stage: string; role: Role; description: string; questions_json: string }>(
-    'SELECT stage, role, description, questions_json FROM sia_question_sets WHERE event_type = ?', [src.key]);
+  const sets = await all<{ stage: string; role: Role; description: string; questions_json: string; default_json: string | null; default_description: string | null }>(
+    'SELECT stage, role, description, questions_json, default_json, default_description FROM sia_question_sets WHERE event_type = ?', [src.key]);
   const stmts: { sql: string; args: (string | number)[] }[] = [
     { sql: 'INSERT INTO sia_event_types (key, label, template_id, base_key, sort_order) VALUES (?,?,?,?,?)', args: [key, label, templateId, src.base_key, Number(max?.m ?? 0) + 10] },
   ];
   for (const s of STAGES) for (const r of ROLES) {
     const from = sets.find((x) => x.stage === s && x.role === r);
-    stmts.push({ sql: 'INSERT INTO sia_question_sets (id, event_type, stage, role, name, description, questions_json, updated_by) VALUES (?,?,?,?,?,?,?,?)',
-      args: [setId(key, s, r), key, s, r, setName(label, s, r), from?.description ?? '', from?.questions_json ?? '[]', actor] });
+    stmts.push({ sql: 'INSERT INTO sia_question_sets (id, event_type, stage, role, name, description, questions_json, updated_by, default_json, default_description) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      args: [setId(key, s, r), key, s, r, setName(label, s, r), from?.description ?? '', from?.questions_json ?? '[]', actor,
+        from?.default_json ?? from?.questions_json ?? '[]', from?.default_description ?? from?.description ?? ''] });
   }
   await batch(stmts);
   await syncTypeTemplate(key);

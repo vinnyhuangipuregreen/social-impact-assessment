@@ -6,10 +6,10 @@ import { ArrowDown, ArrowLeft, ArrowUp, Braces, Eye, Plus, RotateCcw, Save, Tras
 import { api } from '@/lib/client';
 import { QUESTION_TYPE_LABEL, type Question, type QuestionType } from '@/lib/types';
 import { DIMENSIONS } from '@/lib/default-template';
-import { cn } from '@/lib/util';
+import { cn, fmtDateTime } from '@/lib/util';
 
-export function SetEditor({ id, title, chips, description, initial, prefix }: {
-  id: string; title: string; chips: string[]; description: string; initial: Question[]; prefix: string;
+export function SetEditor({ id, title, chips, description, initial, prefix, updatedAt }: {
+  id: string; title: string; chips: string[]; description: string; initial: Question[]; prefix: string; updatedAt: string;
 }) {
   const router = useRouter();
   const [list, setList] = useState<Question[]>(initial);
@@ -38,12 +38,12 @@ export function SetEditor({ id, title, chips, description, initial, prefix }: {
     router.refresh();
   }
   async function reset() {
-    if (!window.confirm('確定要把這份模板還原成系統預設題目嗎？目前的修改會被覆蓋。')) return;
+    if (!window.confirm('確定要把這份模板還原成預設版本嗎？目前的修改會被覆蓋。')) return;
     setBusy(true);
     const r = await api<unknown>(`/api/v1/admin/question-sets/${id}`, 'POST', {});
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, text: r.error.message });
-    setMsg({ ok: true, text: '已還原成系統預設題目。' });
+    setMsg({ ok: true, text: '已還原成預設版本。' });
     router.refresh();
     window.location.reload();
   }
@@ -60,7 +60,8 @@ export function SetEditor({ id, title, chips, description, initial, prefix }: {
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[15px] text-ink-mute">共 {list.length} 題。量表題選擇「影響力向度」後會計入 SROI 與前後測比較。</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[14px] text-ink-mute">最後修改：{fmtDateTime(updatedAt)}</span>
           <button className="btn-outline btn-sm" onClick={reset} disabled={busy}><RotateCcw className="h-4 w-4" />還原預設</button>
           <button className="btn-outline btn-sm" onClick={() => {
             if (json === null) setJson(JSON.stringify(list, null, 2));
