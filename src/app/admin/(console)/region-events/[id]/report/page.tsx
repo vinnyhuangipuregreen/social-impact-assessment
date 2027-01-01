@@ -21,7 +21,7 @@ export default async function RegionEventReportPage({ params }: { params: { id: 
       <Link href={`/admin/region-events/${e.id}`} className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回活動內容</Link>
       <PageHeader eyebrow={`活動報表 · ${e.id}`} title={<span className="flex flex-wrap items-center gap-3">{e.name}<PhaseBadge phase={e.phase} /></span>}
         action={<EventActions id={e.id} name={e.name} responses={STAGES.reduce((a, s) => a + e.counts[s], 0)} report={false}
-          editHref={`/admin/region-events/${e.id}/edit`} redirect="/admin/region-events" region />} />
+          editHref={`/admin/region-events/${e.id}/edit`} regsHref={`/admin/region-events/${e.id}/regs`} redirect="/admin/region-events" region />} />
       <ReportView report={report} />
     </>
   );

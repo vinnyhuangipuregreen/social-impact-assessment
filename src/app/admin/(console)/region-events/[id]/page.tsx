@@ -3,21 +3,19 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Card, LockBadge, PageHeader, PhaseBadge, Progress } from '@/components/ui';
 import { getEvent } from '@/services/events';
-import { getRegionEventInfo, listRegistrations } from '@/services/group-reg';
-import { listRegionAccounts } from '@/services/region-accounts';
+import { getRegionEventInfo } from '@/services/group-reg';
 import { STAGES, STAGE_META } from '@/lib/types';
 import { fmtDate, fmtMoney, fmtNum } from '@/lib/util';
 import { EventActions } from '../../events/[id]/EventActions';
-import { RegistrationTable } from './RegistrationTable';
 
-export const metadata = { title: '督導區活動' };
+export const metadata = { title: '督導區活動資訊' };
 export const dynamic = 'force-dynamic';
 
 export default async function RegionEventDetail({ params, searchParams }: { params: { id: string }; searchParams: { created?: string; saved?: string } }) {
   const e = await getEvent(params.id);
   if (!e) notFound();
   if (e.scope !== 'region') redirect(`/admin/events/${e.id}`);
-  const [info, regs, regions] = await Promise.all([getRegionEventInfo(e.id), listRegistrations(e.id), listRegionAccounts()]);
+  const info = await getRegionEventInfo(e.id);
   const responses = STAGES.reduce((a, s) => a + e.counts[s], 0);
   const facts: [string, string][] = [
     ['活動代碼', e.id], ['活動類型', e.type], ['活動日期', fmtDate(e.event_date)], ['活動地點', [e.city, e.district].filter(Boolean).join(' ') || '未填'],
@@ -31,17 +29,15 @@ export default async function RegionEventDetail({ params, searchParams }: { para
     <>
       <Link href="/admin/region-events" className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回督導區活動管理</Link>
       <PageHeader eyebrow={e.id} title={<span className="flex flex-wrap items-center gap-3">{e.name}<PhaseBadge phase={e.phase} /></span>}
-        action={<EventActions id={e.id} name={e.name} responses={responses} editHref={`/admin/region-events/${e.id}/edit`} reportHref={`/admin/region-events/${e.id}/report`} redirect="/admin/region-events" region />} />
+        action={<EventActions id={e.id} name={e.name} responses={responses} editHref={`/admin/region-events/${e.id}/edit`} regsHref={`/admin/region-events/${e.id}/regs`} reportHref={`/admin/region-events/${e.id}/report`} redirect="/admin/region-events" region />} />
       {(searchParams.created || searchParams.saved) && (
         <div className="mb-5 flex items-center gap-2 rounded-2xl bg-sprout-50 px-5 py-3 font-bold text-forest">
-          <CheckCircle2 className="h-5 w-5" />{searchParams.created ? '活動已建立，T0～T3 問卷連結已產生。' : searchParams.saved && searchParams.saved !== '1' ? `團報已儲存（${searchParams.saved} 位）。` : '修改已儲存。'}
+          <CheckCircle2 className="h-5 w-5" />{searchParams.created ? '活動已建立，T0～T3 問卷連結已產生。' : '修改已儲存。'}
         </div>
       )}
 
-      <h2 className="mb-3 text-[21px]">團報狀況</h2>
-      <RegistrationTable eventId={e.id} regs={regs} regions={regions.filter((r) => r.active).map((r) => ({ id: r.id, code: r.code, name: r.name, area: r.area }))} />
-
-      <div className="mt-8 grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+      {e.description && <Card title="活動內容" className="mb-5"><p className="whitespace-pre-line leading-relaxed text-ink-soft">{e.description}</p></Card>}
+      <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
         <Card title="活動與團報設定">
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {facts.map(([k, v]) => (

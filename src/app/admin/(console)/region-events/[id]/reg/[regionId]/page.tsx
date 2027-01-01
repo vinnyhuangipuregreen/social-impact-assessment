@@ -19,10 +19,10 @@ export default async function AdminGroupReg({ params, searchParams }: { params: 
   if (!region) notFound();
   const [info, branches, reg, temples, titles] = await Promise.all([getRegionEventInfo(ev.id), regionBranches(region.id), getRegistration(ev.id, region.id), templeOptions(region.id), titleNames()]);
   const view = !!searchParams.view && !!reg;
-  const back = `/admin/region-events/${ev.id}`;
+  const back = `/admin/region-events/${ev.id}/regs`;
   return (
     <>
-      <Link href={back} className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回團報狀況</Link>
+      <Link href={back} className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回團報名單</Link>
       <PageHeader eyebrow={`${ev.name}・${fmtDate(ev.event_date)}`} title={`${region.code} ${region.name}｜${view ? '檢視團報' : reg ? '修改團報' : '新增團報'}`} />
       <GroupRegForm mode="admin" readOnly={view} eventId={ev.id} eventName={ev.name} description={ev.description} region={region} branches={branches} temples={temples} titles={titles} fee={info.need_fee ? info.fee : null} eventDate={ev.event_date} info={info} initial={reg}
         saveUrl={`/api/v1/admin/region-events/${ev.id}/registrations/${region.id}`} templateUrl={`/api/v1/admin/region-events/${ev.id}/template?region=${region.id}`}

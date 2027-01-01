@@ -121,6 +121,7 @@ export function RegionEventsBrowser({ events, initial, archived = 0 }: { events:
               <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
                 <Link href={`/admin/region-events/${e.id}`} className="btn-outline btn-sm"><Eye className="h-4 w-4" />瀏覽</Link>
                 <Link href={`/admin/region-events/${e.id}/edit`} className="btn-outline btn-sm"><Pencil className="h-4 w-4" />修改</Link>
+                <Link href={`/admin/region-events/${e.id}/regs`} className="btn-outline btn-sm"><Users className="h-4 w-4" />團報名單</Link>
                 <Link href={`/admin/region-events/${e.id}/report`} className="btn-primary btn-sm"><BarChart3 className="h-4 w-4" />報表</Link>
                 <button type="button" onClick={() => setDel(e)} className="btn-outline btn-sm border-red-300 text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" />刪除</button>
               </div>
