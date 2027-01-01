@@ -24,7 +24,7 @@ export default async function BranchEventPage({ params, searchParams }: { params
   const rebindText = rt.stage ? rebindNoticeText({ eventName: e.name, url: `${origin}/survey/${e.id}/${rt.stage}`, opensOn: rt.opensOn }) : '';
   return (
     <div className="container-page py-10">
-      <Link href="/branch" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到籌備專區</Link>
+      <Link href="/branch" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到分會籌備專區</Link>
       <PageHeader eyebrow={e.id} title={e.name}
         desc={<span className="inline-flex flex-wrap items-center gap-2"><PhaseBadge phase={e.phase} />{e.branch_code} {e.branch_name}（{e.region_name}）· {e.type} · {fmtDate(e.event_date)} · {[e.city, e.district].filter(Boolean).join(' ') || e.location || '地點未填'} · 預估 {e.expected_count} 人 · 投入 {fmtMoney(e.budget)}</span>}
         action={<div className="flex flex-col items-end gap-2">
