@@ -8,7 +8,7 @@ import { api } from '@/lib/client';
 import { cn } from '@/lib/util';
 
 const NAV = [
-  { href: '/admin', label: '總覽 Dashboard', icon: LayoutDashboard },
+  { href: '/admin', label: '影響力總覽', icon: LayoutDashboard },
   { href: '/admin/region-events', label: '督導區活動管理', icon: CalendarRange },
   { href: '/admin/events', label: '分會活動管理', icon: CalendarDays },
   { href: '/admin/templates', label: '問卷模板庫', icon: ClipboardList },

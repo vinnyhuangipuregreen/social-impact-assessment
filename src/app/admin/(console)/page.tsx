@@ -10,7 +10,7 @@ import { RegionTable } from '@/components/RegionTable';
 import { DimTrendTable } from '@/components/DimTrendTable';
 import { StageCards } from '@/components/StageCards';
 
-export const metadata = { title: '總覽 Dashboard' };
+export const metadata = { title: '影響力總覽' };
 
 export default async function AdminDashboard({ searchParams }: { searchParams: { scope?: string } }) {
   const scope = asDashScope(searchParams.scope);
@@ -18,7 +18,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: {
   const [d, n] = await Promise.all([getDashboard({ scope }), notificationStats()]);
   return (
     <>
-      <PageHeader eyebrow="ADMIN CONSOLE" title="影響力總覽" desc={`SROI 依目前參數即時計算；${d.params.note}`}
+      <PageHeader title="影響力總覽"
         action={<>
           <a href={`/api/v1/admin/export?kind=all&format=xlsx${q}`} className="btn-primary btn-sm"><FileSpreadsheet className="h-4 w-4" />匯出 Excel</a>
           <a href={`/api/v1/admin/export?kind=all&format=csv${q}`} className="btn-outline btn-sm"><FileText className="h-4 w-4" />匯出 CSV</a>
