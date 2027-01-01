@@ -7,6 +7,7 @@ import { cn, fmtDate, fmtDateTime } from '@/lib/util';
 import { ParticipantCell } from '@/components/admin/ParticipantCell';
 import { ResetLineButton } from '@/components/admin/ResetLineButton';
 import type { BindState, EventReport, ReportParticipant } from '@/services/event-admin';
+import { SroiPanel } from './SroiPanel';
 
 const COLOR: Record<Stage, string> = { T0: '#8CC63F', T1: '#4F9A12', T2: '#2A7A22', T3: '#0B5D27' };
 const BIND_LABEL: Record<BindState, string> = {
@@ -44,7 +45,7 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
 
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : '—');
 
-export function ReportView({ report, downloadBase, canReset = true }: { report: EventReport; downloadBase?: string; canReset?: boolean }) {
+export function ReportView({ report, downloadBase, canReset = true, sroiSaveUrl }: { report: EventReport; downloadBase?: string; canReset?: boolean; sroiSaveUrl?: string }) {
   const router = useRouter();
   const [resetMsg, setResetMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const onReset = (m: { ok: boolean; text: string }) => { setResetMsg(m); if (m.ok) router.refresh(); };
@@ -67,6 +68,7 @@ export function ReportView({ report, downloadBase, canReset = true }: { report: 
     return true;
   }), [participants, tab, q, role, bind]);
 
+  const who = useMemo(() => new Map(participants.map((p) => [p.id, [p.name, p.phone].filter(Boolean).join(' ')])), [participants]);
   const maxCount = Math.max(1, event.expected_count, ...STAGES.map((s) => stageSummary[s].count));
   const dims = schema.dimensions;
 
@@ -144,6 +146,8 @@ export function ReportView({ report, downloadBase, canReset = true }: { report: 
           <p className="hint mt-3">顏色越深代表分數越高；同一向度由 T0 往右看，即可看出參與者的改變。</p>
         </section>
       </div>
+
+      <SroiPanel sroi={report.sroi} who={who} saveUrl={sroiSaveUrl ?? `/api/v1/admin/events/${event.id}/sroi`} />
 
       {/* 明細 */}
       <section className="card p-5 sm:p-6">
@@ -295,6 +299,12 @@ function StageTable({ stage, rows, dims, open, setOpen }: {
                           <li key={a.id} className="rounded-xl bg-white p-3">
                             <div className="text-[14px] text-ink-mute">{i + 1}. {a.label}</div>
                             <div className={cn('mt-1 whitespace-pre-line text-[16px] font-bold', a.value === '—' ? 'text-ink-mute' : 'text-ink')}>{a.value}</div>
+                            {a.rules && a.rules.length > 0 && (
+                              <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[12px]">
+                                {a.rules.map((x) => <span key={x} className="rounded-md bg-sprout-50 px-1.5 py-0.5 font-bold text-forest">{x}</span>)}
+                                <span className="text-ink-mute">標準值 {a.std === '' || a.std === undefined ? '缺答' : a.std}</span>
+                              </div>
+                            )}
                           </li>
                         ))}
                       </ol>

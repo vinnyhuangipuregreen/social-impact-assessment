@@ -4,6 +4,7 @@ import { SurveyError } from '@/services/survey';
 import { LifecycleError } from '@/services/lifecycle';
 import { EventAdminError } from '@/services/event-admin';
 import { QuestionSetError } from '@/services/question-sets';
+import { SroiConfigError } from '@/services/sroi';
 
 export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json({ ok: true, data }, init);
@@ -16,6 +17,7 @@ export function fail(status: number, code: string, message: string, fields?: Rec
 export function handleError(e: unknown) {
   if (e instanceof SurveyError) return fail(e.status, e.code, e.message, e.fields);
   if (e instanceof QuestionSetError) return fail(422, 'VALIDATION', e.message, e.fields);
+  if (e instanceof SroiConfigError) return fail(422, 'VALIDATION', e.message, e.fields);
   if (e instanceof EventAdminError) return fail(e.status, e.code, e.message, e.fields);
   if (e instanceof LifecycleError) return fail(422, 'VALIDATION', e.message, e.fields);
   if (e instanceof ZodError) {

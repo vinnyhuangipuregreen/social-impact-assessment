@@ -30,15 +30,15 @@ export default async function AdminDashboard({ searchParams }: { searchParams: {
         <Kpi icon={<Users />} tone="sprout" label="有效參加人次" value={`${fmtNum(d.kpi.participants)} 人`} hint={`總問卷 ${fmtNum(d.kpi.responses)} 份`} />
         <Kpi icon={<BarChart3 />} tone="sprout" label="平均回收率（T0～T3）" value={`${fmtNum(d.kpi.avgRate * 100, 1)}%`}
           hint={d.funnel.map((f) => `${f.stage} ${fmtPct(f.rate)}`).join(' · ')} />
-        <Kpi icon={<Coins />} tone="gold" label="SROI 倍數" value={`1 : ${d.kpi.sroi.toFixed(2)}`}
+        <Kpi icon={<Coins />} tone="gold" label="第 1 年 SROI" value={`1 : ${d.kpi.sroi.toFixed(2)}`}
           hint={`價值 ${fmtMoney(d.kpi.totalValue)} ／ 投入 ${fmtMoney(d.kpi.totalInvestment)}`} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card title="各階段回收漏斗"><FunnelChart data={d.funnel} /></Card>
         <Card title="活動類型影響力" subtitle="淨社會價值（萬元）與 SROI 倍數"><TypeImpactChart data={d.byType} /></Card>
         <Card title="月度回收趨勢" subtitle="近 12 個月"><MonthlyTrendChart data={d.monthly} /></Card>
-        <Card title="各向度淨社會價值" subtitle={`追蹤配對 ${d.sroi.pairs} 筆；${fmtNum(d.sroi.confirmedShare * 100)}% 來自 T2/T3 確認數據`}
-          action={<Link href="/admin/parameters" className="btn-ghost btn-sm">調整參數</Link>}>
+        <Card title="計價成果第 1 年社會價值" subtitle={`有效配對 ${d.sroi.pairs} 筆；${fmtNum(d.sroi.confirmedShare * 100)}% 來自達網站公開門檻的活動${d.sroi.provisional ? '；折減率暫定' : ''}`}
+          action={<Link href="/admin/parameters" className="btn-ghost btn-sm">問卷參數設定</Link>}>
           <SroiDimChart data={d.sroi.dims} />
         </Card>
         <Card title="五大向度平均分數變化" className="xl:col-span-2"><DimensionTrendChart data={d.dimTrend} /><DimTrendTable rows={d.dimTrend} /></Card>
@@ -62,7 +62,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: {
                   <td><div className="text-[13px] text-ink-mute">{e.region_name}</div>{e.branch_code} {e.branch_name}</td><td className="whitespace-nowrap">{fmtDate(e.event_date)}</td><td><PhaseBadge phase={e.phase} /></td>
                   {(['T0', 'T1', 'T2', 'T3'] as const).map((s) => <td key={s} className="text-right tabular-nums">{e.counts[s]}</td>)}
                   <td className="text-right tabular-nums">{fmtMoney(e.value)}</td>
-                  <td className="text-right font-bold tabular-nums">{e.sroi ? e.sroi.toFixed(2) : '—'}{!e.confirmed && e.sroi > 0 && <span className="ml-1 text-[12px] font-normal text-gold-700">預估</span>}</td>
+                  <td className="text-right font-bold tabular-nums">{e.sroi ? e.sroi.toFixed(2) : '—'}{!e.confirmed && e.sroi > 0 && <span className="ml-1 text-[12px] font-normal text-gold-700">樣本不足</span>}</td>
                 </tr>
               ))}
             </tbody>

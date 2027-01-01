@@ -23,7 +23,7 @@ export default async function BranchEventReport({ params }: { params: { id: stri
       <Link href={`/branch/events/${e.id}`} className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到活動內容</Link>
       <PageHeader eyebrow={`活動報表 · ${e.id}`} title={<span className="flex flex-wrap items-center gap-3">{e.name}<PhaseBadge phase={e.phase} /></span>}
         action={<BranchEventActions id={e.id} name={e.name} responses={STAGES.reduce((a, st) => a + e.counts[st], 0)} report={false} redirect="/branch" />} />
-      <ReportView report={report} downloadBase={`/api/v1/branch/events/${e.id}/report`} canReset={false} />
+      <ReportView report={report} downloadBase={`/api/v1/branch/events/${e.id}/report`} canReset={false} sroiSaveUrl={`/api/v1/branch/events/${e.id}/sroi`} />
     </div>
   );
 }

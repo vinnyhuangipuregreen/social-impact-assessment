@@ -16,7 +16,7 @@ const NAV = [
   { href: '/admin/groups', label: '團體管理', icon: Landmark },
   { href: '/admin/lifecycle', label: '問卷週期設定', icon: CalendarClock },
   { href: '/admin/templates', label: '問卷模板管理', icon: ClipboardList },
-  { href: '/admin/parameters', label: 'SROI 參數中心', icon: SlidersHorizontal },
+  { href: '/admin/parameters', label: '問卷參數設定', icon: SlidersHorizontal },
   { href: '/admin/notifications', label: '推播發送排程', icon: Send },
   { href: '/admin/settings', label: '推播系統設定', icon: BellRing },
   { href: '/admin/config', label: '參數設定', icon: Settings2 },

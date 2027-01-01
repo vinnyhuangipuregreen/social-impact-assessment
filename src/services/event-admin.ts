@@ -5,7 +5,10 @@ import { cycleForEvent, getCycleMap } from './lifecycle';
 import { canonicalEventId, getEvent, getEventSchema } from './events';
 import { getTemplate } from './templates';
 import { templateIdForType } from './question-sets';
-import { isEventType } from './event-type-store';
+import { isEventType, typeByLabelDb } from './event-type-store';
+import { computeEvent, eventSroiHistory, getEventSroiInput, getSroiVersion } from './sroi';
+import { enabledFor, normalize, resolveQuestion } from '@/lib/sroi-engine';
+import { setId as questionSetId } from './question-sets';
 import { isValidLineUserId } from '@/lib/line';
 import { questionsFor } from '@/lib/scoring';
 import { DEFAULT_LIFECYCLE } from '@/lib/lifecycle';
@@ -103,8 +106,9 @@ export async function deleteEvent(id: string, confirmId: string, reason: string,
   const groupInfo = await all('SELECT * FROM sia_region_event_info WHERE event_id = ?', [id]);
   const groupRegs = await all('SELECT * FROM sia_group_regs WHERE event_id = ?', [id]);
   const groupMembers = await all('SELECT m.* FROM sia_group_members m JOIN sia_group_regs g ON g.id = m.reg_id WHERE g.event_id = ?', [id]);
+  const sroiInputs = await all('SELECT * FROM sia_event_sroi WHERE event_id = ?', [id]);
   await run(`INSERT INTO sia_event_archive (id, event_id, event_name, branch_code, payload_json, responses, reason, deleted_by) VALUES (?,?,?,?,?,?,?,?)`,
-    [shortId('AR', 10), id, String(ev.name), String(ev.branch_code ?? ''), JSON.stringify({ event: ev, responses, notifications, cycles, groupInfo, groupRegs, groupMembers }),
+    [shortId('AR', 10), id, String(ev.name), String(ev.branch_code ?? ''), JSON.stringify({ event: ev, responses, notifications, cycles, groupInfo, groupRegs, groupMembers, sroiInputs }),
      responses.length, reason.slice(0, 200), actor]);
   await run('DELETE FROM sia_notifications WHERE event_id = ?', [id]);
   await run('DELETE FROM sia_responses WHERE event_id = ?', [id]);
@@ -112,6 +116,7 @@ export async function deleteEvent(id: string, confirmId: string, reason: string,
   await run('DELETE FROM sia_group_members WHERE reg_id IN (SELECT id FROM sia_group_regs WHERE event_id = ?)', [id]);
   await run('DELETE FROM sia_group_regs WHERE event_id = ?', [id]);
   await run('DELETE FROM sia_region_event_info WHERE event_id = ?', [id]);
+  await run('DELETE FROM sia_event_sroi WHERE event_id = ?', [id]);
   await run('DELETE FROM sia_events WHERE id = ?', [id]);
   await audit(actor, 'event.delete', id, `${ev.name}（已封存 ${responses.length} 份填答、${notifications.length} 筆推播）${reason ? `｜原因：${reason}` : ''}`);
   return { archived: true, responses: responses.length };
@@ -124,7 +129,7 @@ export const BIND_LABEL: Record<BindState, string> = {
   bound: '已綁定 LINE', demo: '示範帳號（不可推播）', pending: '綁定碼待傳送', expired: '綁定碼已過期', none: '未綁定',
 };
 
-export interface ReportAnswer { id: string; label: string; type: string; value: string; dimension?: string }
+export interface ReportAnswer { id: string; label: string; type: string; value: string; dimension?: string; rules?: string[]; std?: string }
 export interface ReportResponse { stage: Stage; role: Role; submitted_at: string; dims: Record<string, number>; answers: ReportAnswer[] }
 export interface ReportParticipant {
   id: string; phone: string; name: string; is_fgs: boolean; supervisor_area: string; fgs_branch: string;
@@ -169,6 +174,13 @@ export async function getEventReport(id: string) {
       `SELECT participant_id, stage, status, scheduled_at, sent_at, error FROM sia_notifications WHERE event_id = ?`, [id])
     : [];
 
+  // 問卷參數設定：每份填答的題目 → 成果指標與標準值
+  const sroiVer = await getSroiVersion();
+  const typeKey = (await typeByLabelDb(event.type))?.key ?? event.type;
+  const sroiInput = await getEventSroiInput(id);
+  const enabled = enabledFor(sroiVer.config, typeKey, sroiInput.disabled);
+  const stdText = (v: number | null | undefined) => (v === undefined ? '' : v === null ? '排除' : String(Math.round(v * 10000) / 10000));
+
   const map = new Map<string, ReportParticipant>();
   for (const r of rows) {
     let p = map.get(r.pid);
@@ -190,7 +202,12 @@ export async function getEventReport(id: string) {
     p.role = p.role ?? r.role;
     p.responses[r.stage] = {
       stage: r.stage, role: r.role, submitted_at: r.submitted_at, dims: safeJson<Record<string, number>>(r.dim_scores_json, {}),
-      answers: questionsFor(schema, r.stage, r.role).map((q) => ({ id: q.id, label: q.label, type: q.type, dimension: q.dimension, value: answerText(answers[q.id], q.unit) })),
+      answers: questionsFor(schema, r.stage, r.role).map((q) => {
+        const rq = resolveQuestion(sroiVer.config, questionSetId(typeKey, r.stage, r.role), { id: q.id, type: q.type, options: q.options, min: q.min, max: q.max }, enabled);
+        const rules = rq.rules.filter((x) => x !== 'NONE' && enabled.includes(x));
+        return { id: q.id, label: q.label, type: q.type, dimension: q.dimension, value: answerText(answers[q.id], q.unit),
+          rules, std: rules.length ? stdText(normalize(rq, answers[q.id])) : undefined };
+      }),
     };
   }
   for (const n of notes) {
@@ -208,7 +225,16 @@ export async function getEventReport(id: string) {
     return [s, { count: list.length, cadre: list.filter((p) => p.responses[s]!.role === 'cadre').length, dimAvg }];
   })) as Record<Stage, { count: number; cadre: number; dimAvg: Record<string, number> }>;
   const bindCount = Object.fromEntries((Object.keys(BIND_LABEL) as BindState[]).map((k) => [k, participants.filter((p) => p.bind.state === k).length])) as Record<BindState, number>;
-  return { event, schema, cycle, participants, stageSummary, bindCount };
+  const [result, history] = await Promise.all([computeEvent({ id, name: event.name, type: event.type, budget: event.budget }), eventSroiHistory(id)]);
+  const cfg = sroiVer.config;
+  const sroi = {
+    version: sroiVer.id, versionAt: sroiVer.created_at, result, input: sroiInput, history,
+    global: cfg.global,
+    indicators: cfg.indicators.map((i) => ({ id: i.id, name: i.name, unit: i.unit, method: i.method, treatment: i.treatment, price: i.price,
+      deadweight: i.deadweight, attribution: i.attribution, displacement: i.displacement, dropoff: i.dropoff, rateStatus: i.rateStatus, system: !!i.system, description: i.description })),
+    typeIndicators: cfg.types[typeKey]?.indicators ?? [],
+  };
+  return { event, schema, cycle, participants, stageSummary, bindCount, sroi };
 }
 
 export type EventReport = NonNullable<Awaited<ReturnType<typeof getEventReport>>>;

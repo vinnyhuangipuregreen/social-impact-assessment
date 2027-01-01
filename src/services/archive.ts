@@ -17,6 +17,8 @@ interface ArchivePayload {
   groupInfo?: Record<string, unknown>[];
   groupRegs?: Record<string, unknown>[];
   groupMembers?: Record<string, unknown>[];
+  /** SROI 填報（實際參加人數、補登時數、人工成果） */
+  sroiInputs?: Record<string, unknown>[];
 }
 
 /** 封存區分開：分會活動管理／督導區活動管理各自的封存區 */
@@ -140,6 +142,7 @@ export async function restoreArchive(id: string, actor = 'admin') {
     }
     for (const m of a.payload.groupMembers ?? []) if (keep.has(String(m.reg_id))) await insertRow('sia_group_members', m).catch(() => undefined);
   }
+  for (const s of a.payload.sroiInputs ?? []) await insertRow('sia_event_sroi', s, { event_id: eventId }).catch(() => undefined);
   await run(`UPDATE sia_event_archive SET restored_at = datetime('now'), restored_by = ?, restored_event_id = ? WHERE id = ?`, [actor, eventId, id]);
   await audit(actor, 'event.restore', eventId,
     `${a.event_name}：復原 ${responses} 份填答、${notifications} 筆推播${regs ? `、${regs} 筆團報` : ''}${skipped ? `、略過 ${skipped} 筆（參加者或督導區帳號已不存在）` : ''}${eventId !== a.event_id ? `；原代碼 ${a.event_id} 已被使用，改為 ${eventId}` : ''}`);

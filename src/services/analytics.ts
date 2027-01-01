@@ -1,37 +1,54 @@
 import { all, one } from '@/adapters/db';
 import { ensureDb } from './bootstrap';
 import { listEvents, type EventWithStats } from './events';
-import { getSroiParams } from './settings';
-import { computeSroi, type SroiEventInput, type SroiResult } from '@/lib/sroi';
-import type { SroiParams, Stage } from '@/lib/types';
+import { computeEvents, getSroiConfig } from './sroi';
+import type { EventSroiResult } from '@/lib/sroi-engine';
+import { DIMENSIONS } from '@/lib/default-template';
+import type { Stage } from '@/lib/types';
 import { STAGES } from '@/lib/types';
 import { safeJson } from '@/lib/util';
 
 interface RespLite { event_id: string; participant_id: string; stage: Stage; dim_scores_json: string; submitted_at: string }
 
-export async function buildSroiInputs(events: EventWithStats[]): Promise<SroiEventInput[]> {
-  const ids = events.map((e) => e.id);
-  if (!ids.length) return [];
-  const rows = await all<RespLite>(
-    `SELECT event_id, participant_id, stage, dim_scores_json, submitted_at FROM sia_responses WHERE event_id IN (${ids.map(() => '?').join(',')})`, ids);
-  const byEvent = new Map<string, Map<string, Partial<Record<Stage, Record<string, number>>>>>();
-  for (const r of rows) {
-    const m = byEvent.get(r.event_id) ?? new Map();
-    const p = m.get(r.participant_id) ?? {};
-    p[r.stage] = safeJson<Record<string, number>>(r.dim_scores_json, {});
-    m.set(r.participant_id, p);
-    byEvent.set(r.event_id, m);
-  }
-  return events.map((e) => {
-    const pairs: SroiEventInput['pairs'] = [];
-    for (const p of byEvent.get(e.id)?.values() ?? []) {
-      if (!p.T0) continue;
-      const latest: Stage | undefined = p.T3 ? 'T3' : p.T2 ? 'T2' : p.T1 ? 'T1' : undefined;
-      if (!latest) continue;
-      pairs.push({ d0: p.T0, dl: p[latest]!, latest });
+export interface SroiDimResult { key: string; label: string; improved: number; measured: number; avgDelta: number; gross: number; net: number }
+export interface SroiEventResult { id: string; name: string; type: string; investment: number; value: number; ratio: number; confirmed: boolean; pairs: number }
+export interface SroiResult {
+  ratio: number; totalValue: number; totalInvestment: number; grossValue: number;
+  dims: SroiDimResult[]; events: SroiEventResult[]; confirmedShare: number; pairs: number;
+  /** 計價指標折減率仍為暫定 */
+  provisional: boolean;
+}
+
+/** 彙總各活動的第 1 年 SROI（依問卷參數設定即時重算） */
+export async function aggregateSroi(events: EventWithStats[]): Promise<{ sroi: SroiResult; results: Map<string, EventSroiResult> }> {
+  const cfg = await getSroiConfig();
+  const results = await computeEvents(events, cfg);
+  const valued = cfg.indicators.filter((i) => i.active && i.treatment === 'value');
+  const dims: SroiDimResult[] = valued.map((i) => ({ key: i.id, label: i.name, improved: 0, measured: 0, avgDelta: 0, gross: 0, net: 0 }));
+  const sumDelta = new Map<string, number>();
+  let totalValue = 0, totalInv = 0, pairs = 0, okPairs = 0, provisional = false;
+  const evs: SroiEventResult[] = [];
+  for (const e of events) {
+    const r = results.get(e.id);
+    if (!r) continue;
+    totalValue += r.v1; totalInv += r.investment.total; pairs += r.M;
+    if (r.thresholds.webOk) okPairs += r.M;
+    if (r.provisional) provisional = true;
+    for (const d of dims) {
+      const x = r.indicators.find((i) => i.id === d.key);
+      if (!x) continue;
+      d.measured += x.n; d.improved += x.up ?? 0; d.net += x.v1 ?? 0;
+      d.gross += (x.up ?? 0) * Number(cfg.indicators.find((i) => i.id === d.key)?.price ?? 0);
+      sumDelta.set(d.key, (sumDelta.get(d.key) ?? 0) + (x.avgDelta ?? 0) * x.n);
     }
-    return { id: e.id, name: e.name, type: e.type, budget: e.budget, t0Count: e.counts.T0, pairs };
-  });
+    evs.push({ id: e.id, name: e.name, type: e.type, investment: r.investment.total, value: r.v1, ratio: r.sroi1 ?? 0, confirmed: r.thresholds.webOk, pairs: r.M });
+  }
+  for (const d of dims) d.avgDelta = d.measured ? (sumDelta.get(d.key) ?? 0) / d.measured : 0;
+  return {
+    results,
+    sroi: { ratio: totalInv > 0 ? totalValue / totalInv : 0, totalValue, totalInvestment: totalInv, grossValue: dims.reduce((a, d) => a + d.gross, 0),
+      dims, events: evs, confirmedShare: pairs ? okPairs / pairs : 0, pairs, provisional },
+  };
 }
 
 export interface FunnelItem { stage: Stage; count: number; eligible: number; rate: number }
@@ -56,8 +73,6 @@ export interface Dashboard {
   dimTrend: { dimension: string; T0: number; T1: number; T2: number; T3: number }[];
   events: (EventWithStats & { sroi: number; value: number; confirmed: boolean })[];
   sroi: SroiResult;
-  params: SroiParams;
-  sroiInputs: SroiEventInput[];
 }
 
 /** 儀表板範圍：all 全部專區、region 督導區團報專區（督導區聯合活動）、branch 分會籌備專區（分會活動） */
@@ -70,9 +85,7 @@ export const asDashScope = (v?: string | string[]): DashScope => (v === 'region'
 export async function getDashboard(filter: { branchId?: string; scope?: DashScope } = {}): Promise<Dashboard> {
   await ensureDb();
   const events = await listEvents({ branchId: filter.branchId, scope: filter.scope && filter.scope !== 'all' ? filter.scope : undefined });
-  const params = await getSroiParams();
-  const inputs = await buildSroiInputs(events);
-  const sroi = computeSroi(inputs, params);
+  const { sroi } = await aggregateSroi(events);
   const ids = events.map((e) => e.id);
   const rows = ids.length
     ? await all<RespLite>(`SELECT event_id, participant_id, stage, dim_scores_json, submitted_at FROM sia_responses WHERE event_id IN (${ids.map(() => '?').join(',')})`, ids)
@@ -97,12 +110,12 @@ export async function getDashboard(filter: { branchId?: string; scope?: DashScop
 
   // 向度平均分數變化
   const sums: Record<string, Record<Stage, { t: number; n: number }>> = {};
-  for (const d of params.dimensions) sums[d.key] = { T0: { t: 0, n: 0 }, T1: { t: 0, n: 0 }, T2: { t: 0, n: 0 }, T3: { t: 0, n: 0 } };
+  for (const d of DIMENSIONS) sums[d.key] = { T0: { t: 0, n: 0 }, T1: { t: 0, n: 0 }, T2: { t: 0, n: 0 }, T3: { t: 0, n: 0 } };
   for (const r of rows) {
     const ds = safeJson<Record<string, number>>(r.dim_scores_json, {});
     for (const [k, v] of Object.entries(ds)) if (sums[k]) { sums[k][r.stage].t += v; sums[k][r.stage].n++; }
   }
-  const dimTrend = params.dimensions.map((d) => {
+  const dimTrend = DIMENSIONS.map((d) => {
     const s = sums[d.key];
     const avg = (st: Stage) => (s[st].n ? Math.round((s[st].t / s[st].n) * 100) / 100 : 0);
     return { dimension: d.label, T0: avg('T0'), T1: avg('T1'), T2: avg('T2'), T3: avg('T3') };
@@ -154,6 +167,6 @@ export async function getDashboard(filter: { branchId?: string; scope?: DashScop
       const r = sroi.events.find((x) => x.id === e.id);
       return { ...e, sroi: r?.ratio ?? 0, value: r?.value ?? 0, confirmed: r?.confirmed ?? false };
     }),
-    sroi, params, sroiInputs: inputs,
+    sroi,
   };
 }

@@ -57,6 +57,7 @@ export async function upgradeSchema(): Promise<void> {
   if (ver < 24) await upgradeToV24();
   if (ver < 25) await upgradeToV25();
   if (ver < 26) await upgradeToV26();
+  if (ver < 27) await upgradeToV27();
   await run(`INSERT INTO sia_settings (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(SCHEMA_VERSION)]);
 }
 
@@ -578,4 +579,27 @@ export async function upgradeToV26(): Promise<void> {
   if (!cols.has('default_json')) await db.execute('ALTER TABLE sia_question_sets ADD COLUMN default_json TEXT');
   if (!cols.has('default_description')) await db.execute('ALTER TABLE sia_question_sets ADD COLUMN default_description TEXT');
   await db.execute('UPDATE sia_question_sets SET default_json = questions_json, default_description = description WHERE default_json IS NULL');
+}
+
+/**
+ * v27：問卷參數設定（SROI 運算設定）改為版本化，並新增活動的 SROI 填報資料。
+ * 第 1 版依《問卷參數設定_SROI選項運算邏輯_20270101.xlsx》建立：成果指標、活動類型勾選與年限上限、1,028 筆選項對應。
+ */
+export async function upgradeToV27(): Promise<void> {
+  const db = getDb();
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_sroi_versions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, config_json TEXT NOT NULL, actor TEXT NOT NULL DEFAULT 'system',
+    reason TEXT NOT NULL DEFAULT '', changes_json TEXT NOT NULL DEFAULT '[]', affected_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  await db.execute(`CREATE TABLE IF NOT EXISTS sia_event_sroi (
+    event_id TEXT PRIMARY KEY, actual_count INTEGER, extra_cadre_hours REAL NOT NULL DEFAULT 0,
+    manual_json TEXT NOT NULL DEFAULT '{}', disabled_json TEXT NOT NULL DEFAULT '[]',
+    updated_by TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  const has = (await db.execute('SELECT COUNT(*) AS c FROM sia_sroi_versions')).rows[0] as unknown as { c: number };
+  if (Number(has.c) > 0) return;
+  const { defaultSroiConfig } = await import('./sroi-defaults');
+  const types = (await db.execute('SELECT key, base_key FROM sia_event_types')).rows as unknown as { key: string; base_key: string }[];
+  const cfg = defaultSroiConfig(types);
+  await db.execute({ sql: `INSERT INTO sia_sroi_versions (config_json, actor, reason, changes_json) VALUES (?, 'system', ?, '[]')`,
+    args: [JSON.stringify(cfg), '初始設定：依《問卷參數設定_SROI選項運算邏輯_20270101.xlsx》建立成果指標、活動類型設定與 1,028 筆選項對應'] });
 }

@@ -1,19 +1,7 @@
-import { ok, handleError } from '@/lib/api';
-import { sroiParamsZ } from '@/lib/validation';
-import { audit, getSroiParams, saveSroiParams } from '@/services/settings';
-import type { SroiParams } from '@/lib/types';
+import { fail } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  return ok(await getSroiParams());
-}
-
-export async function PUT(req: Request) {
-  try {
-    const p = sroiParamsZ.parse(await req.json()) as SroiParams;
-    await saveSroiParams(p);
-    await audit('admin', 'parameters.update', 'sroi', JSON.stringify({ dw: p.deadweight, dp: p.displacement, at: p.attribution }));
-    return ok(p);
-  } catch (e) { return handleError(e); }
-}
+/** 舊版 SROI 參數 API 已停用：改用「問卷參數設定」/api/v1/admin/sroi（版本化、含變更歷程） */
+export async function GET() { return fail(410, 'GONE', '已改用 /api/v1/admin/sroi'); }
+export async function PUT() { return fail(410, 'GONE', '已改用 /api/v1/admin/sroi'); }

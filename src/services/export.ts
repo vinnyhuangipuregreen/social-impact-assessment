@@ -2,6 +2,7 @@ import { all } from '@/adapters/db';
 import { getDashboard, type DashScope } from './analytics';
 import { PHASE_LABEL, ROLE_LABEL, STAGE_META, type Role, type Stage } from '@/lib/types';
 import { fmtDate, safeJson } from '@/lib/util';
+import { DIMENSIONS } from '@/lib/default-template';
 
 export type Sheet = { name: string; header: string[]; rows: (string | number)[][] };
 
@@ -12,7 +13,7 @@ export async function buildReport(kind: 'summary' | 'events' | 'sroi' | 'respons
     sheets.push({
       name: '總覽', header: ['指標', '數值'], rows: [
         ['累計場次', d.kpi.events], ['有效參加人次（T0）', d.kpi.participants], ['問卷總份數', d.kpi.responses],
-        ['平均回收率', `${(d.kpi.avgRate * 100).toFixed(1)}%`], ['SROI 倍數', d.kpi.sroi.toFixed(2)],
+        ['平均回收率', `${(d.kpi.avgRate * 100).toFixed(1)}%`], ['第 1 年 SROI 倍數', d.kpi.sroi.toFixed(2)],
         ['預估社會價值（NT$）', Math.round(d.kpi.totalValue)], ['總投入（NT$）', Math.round(d.kpi.totalInvestment)],
         ...d.funnel.map((f) => [`${STAGE_META[f.stage].label} 回收率`, `${(f.rate * 100).toFixed(1)}%（${f.count}/${f.eligible}）`] as (string | number)[]),
       ],
@@ -28,9 +29,9 @@ export async function buildReport(kind: 'summary' | 'events' | 'sroi' | 'respons
   }
   if (kind === 'sroi' || kind === 'all') {
     sheets.push({
-      name: 'SROI 向度',
-      header: ['向度', '量測人次', '有成效人次', '平均提升分數', '毛價值（NT$）', '淨價值（NT$）'],
-      rows: d.sroi.dims.map((x) => [x.label, x.measured, x.improved, Number(x.avgDelta.toFixed(2)), Math.round(x.gross), Math.round(x.net)]),
+      name: 'SROI 成果指標',
+      header: ['成果指標', '有效配對人次', '進步人次', '平均變化', '第 1 年社會價值（NT$）'],
+      rows: d.sroi.dims.map((x) => [x.label, x.measured, x.improved, Number(x.avgDelta.toFixed(2)), Math.round(x.net)]),
     });
   }
   if (kind === 'responses' || kind === 'all') {
@@ -39,7 +40,7 @@ export async function buildReport(kind: 'summary' | 'events' | 'sroi' | 'respons
       `SELECT r.event_id, e.name AS event_name, p.phone_masked, r.stage, r.role, r.dim_scores_json, r.submitted_at, p.is_fgs
        FROM sia_responses r JOIN sia_events e ON e.id = r.event_id JOIN sia_participants p ON p.id = r.participant_id
        WHERE r.event_id IN (${ids.map(() => '?').join(',')}) ORDER BY r.event_id, r.stage, r.submitted_at`, ids) : [];
-    const dims = d.params.dimensions;
+    const dims = DIMENSIONS;
     sheets.push({
       name: '填答紀錄（已遮罩）',
       header: ['活動代碼', '活動名稱', '手機（遮罩）', '階段', '身分', '佛光人', ...dims.map((x) => x.label), '填寫時間'],
