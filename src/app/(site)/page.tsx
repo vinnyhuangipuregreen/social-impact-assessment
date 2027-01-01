@@ -19,7 +19,7 @@ export default function HomePage() {
       <div className="pointer-events-none absolute -right-16 -top-16 h-[340px] w-[340px] rounded-full border-[20px] border-sprout/10" aria-hidden />
       <div className="pointer-events-none absolute -bottom-40 -left-40 h-[420px] w-[420px] rounded-full bg-sprout/5 blur-3xl" aria-hidden />
 
-      <div className="container-page relative flex flex-col gap-8 py-10 sm:py-12 lg:min-h-[calc(100svh-72px)] lg:justify-center lg:gap-8 lg:py-6 2xl:gap-10">
+      <div className="container-page relative flex flex-col gap-6 py-8 sm:py-10 lg:min-h-[calc(100svh-129px)] lg:justify-center lg:py-6">
         {/* 主視覺 */}
         <div className="grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12">
           <div>

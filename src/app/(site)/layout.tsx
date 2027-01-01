@@ -25,10 +25,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   if (isEmbed()) return <main className="bg-canvas">{children}<EmbedResizer /></main>;
   const [branch, region] = await Promise.all([currentBranch(), currentRegion()]);
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <SiteHeader branch={branch} region={region} />
-      <main className="min-h-[60vh]">{children}</main>
+      <main className="min-h-[60vh] flex-1">{children}</main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
