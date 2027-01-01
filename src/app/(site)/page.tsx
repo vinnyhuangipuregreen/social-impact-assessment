@@ -38,9 +38,8 @@ export default async function HomePage() {
         <div className="mb-10 text-center">
           <div className="text-[14px] font-bold tracking-[0.25em] text-gold-700">FOUR-STAGE TRACKING</div>
           <h2 className="mt-2 text-[28px]">四階段影響力追蹤生命週期</h2>
-          <p className="mx-auto mt-2 max-w-2xl text-ink-soft">分會建立活動時，系統一鍵產生 4 份綁定同一活動代碼與時間鎖的問卷連結，到期自動解鎖並推播提醒。</p>
         </div>
-        <StageCards funnel={d.funnel} />
+        <StageCards funnel={d.funnel} showCount={false} />
       </section>
 
       {/* 特色 */}
