@@ -1,7 +1,6 @@
 import { all } from '@/adapters/db';
 import { PageHeader } from '@/components/ui';
 import { isOpenForGroup, listRegionEvents } from '@/services/group-reg';
-import { listRegionAccounts } from '@/services/region-accounts';
 import { archiveCount } from '@/services/archive';
 import { taipeiDate } from '@/lib/util';
 import { RegionEventsBrowser, type RegionEventItem } from './RegionEventsBrowser';
@@ -9,9 +8,9 @@ import { RegionEventsBrowser, type RegionEventItem } from './RegionEventsBrowser
 export const metadata = { title: '督導區活動管理' };
 export const dynamic = 'force-dynamic';
 
-export default async function RegionEventsPage({ searchParams }: { searchParams: { region?: string; phase?: string; city?: string; district?: string } }) {
-  const [events, regions, archived, regRows] = await Promise.all([
-    listRegionEvents(), listRegionAccounts(), archiveCount('region'),
+export default async function RegionEventsPage({ searchParams }: { searchParams: { phase?: string; city?: string; district?: string } }) {
+  const [events, archived, regRows] = await Promise.all([
+    listRegionEvents(), archiveCount('region'),
     all<{ event_id: string; name: string }>('SELECT g.event_id, r.name FROM sia_group_regs g JOIN sia_regions r ON r.id = g.region_id ORDER BY r.code'),
   ]);
   const today = taipeiDate();
@@ -26,8 +25,8 @@ export default async function RegionEventsPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader title="督導區活動管理" />
-      <RegionEventsBrowser events={items} archived={archived} regions={regions.filter((r) => r.active).map((r) => r.name)}
-        initial={{ region: searchParams.region ?? '', phase: searchParams.phase ?? '', city: searchParams.city ?? '', district: searchParams.district ?? '' }} />
+      <RegionEventsBrowser events={items} archived={archived}
+        initial={{ city: searchParams.city ?? '', district: searchParams.district ?? '', phase: searchParams.phase ?? '' }} />
     </>
   );
 }

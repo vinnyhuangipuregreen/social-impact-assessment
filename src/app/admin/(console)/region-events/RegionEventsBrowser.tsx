@@ -11,11 +11,11 @@ import { TW_CITIES, districtsOf } from '@/lib/tw-geo';
 import { PHASE_CYCLE_OPTIONS } from '@/lib/event-types';
 import type { RegionEventRow } from '@/services/group-reg';
 
-type F = { region: string; phase: string; city: string; district: string };
+type F = { city: string; district: string; phase: string };
 export type RegionEventItem = RegionEventRow & { status: [string, string]; regNames: string[] };
 
-/** 督導區活動管理：查詢（督導區、活動狀態、縣市、地區）＋瀏覽／修改／報表／刪除（同分會活動管理） */
-export function RegionEventsBrowser({ events, regions, initial, archived = 0 }: { events: RegionEventItem[]; regions: string[]; initial: F; archived?: number }) {
+/** 督導區活動管理：查詢（縣市、地區、活動狀態）＋瀏覽／修改／報表／刪除（同分會活動管理） */
+export function RegionEventsBrowser({ events, initial, archived = 0 }: { events: RegionEventItem[]; initial: F; archived?: number }) {
   const router = useRouter();
   const path = usePathname();
   const [f, setF] = useState<F>(initial);
@@ -28,13 +28,6 @@ export function RegionEventsBrowser({ events, regions, initial, archived = 0 }: 
     router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
   }, [f, path, router]);
 
-  // 督導區：已團報的督導區標示場次
-  const regionCount = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const e of events) for (const r of e.regNames) m.set(r, (m.get(r) ?? 0) + 1);
-    return m;
-  }, [events]);
-  const regionOptions = useMemo(() => [...new Set([...regions, ...regionCount.keys()])], [regions, regionCount]);
   const cityCount = useMemo(() => {
     const m = new Map<string, number>();
     for (const e of events) if (e.city) m.set(e.city, (m.get(e.city) ?? 0) + 1);
@@ -47,7 +40,6 @@ export function RegionEventsBrowser({ events, regions, initial, archived = 0 }: 
   }, [events, f.city]);
 
   const filtered = useMemo(() => events.filter((e) =>
-    (!f.region || e.regNames.includes(f.region)) &&
     (!f.phase || e.phase === f.phase) &&
     (!f.city || e.city === f.city) &&
     (!f.district || e.district === f.district)), [events, f]);
@@ -63,21 +55,7 @@ export function RegionEventsBrowser({ events, regions, initial, archived = 0 }: 
         <span className="flex items-center gap-2"><Filter className="h-4 w-4" />篩選條件{activeCount ? `（已套用 ${activeCount} 項）` : ''}</span>
         <span className="text-[14px] text-ink-mute">{showFilters ? '收合 ▲' : '展開 ▼'}</span>
       </button>
-      <div className={cn('card gap-3 p-4 sm:grid-cols-2 md:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]', showFilters ? 'grid' : 'hidden')}>
-        <div>
-          <label className="label" htmlFor="rf-region">督導區</label>
-          <select id="rf-region" className="input min-h-[46px]" value={f.region} onChange={set('region')}>
-            <option value="">全部督導區</option>
-            {regionOptions.map((r) => <option key={r} value={r}>{r}{regionCount.get(r) ? `（${regionCount.get(r)}）` : ''}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="label" htmlFor="rf-phase">活動狀態（問卷週期）</label>
-          <select id="rf-phase" className="input min-h-[46px]" value={f.phase} onChange={set('phase')}>
-            <option value="">全部狀態</option>
-            {PHASE_CYCLE_OPTIONS.map((o) => <option key={o.phase} value={o.phase}>{o.label}</option>)}
-          </select>
-        </div>
+      <div className={cn('card gap-3 p-4 sm:grid-cols-2 md:grid lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]', showFilters ? 'grid' : 'hidden')}>
         <div>
           <label className="label" htmlFor="rf-city">縣市</label>
           <select id="rf-city" className="input min-h-[46px]" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value, district: '' })}>
@@ -92,8 +70,15 @@ export function RegionEventsBrowser({ events, regions, initial, archived = 0 }: 
             {districtsOf(f.city).map((d) => <option key={d} value={d}>{d}{districtCount.get(d) ? `（${districtCount.get(d)}）` : ''}</option>)}
           </select>
         </div>
+        <div>
+          <label className="label" htmlFor="rf-phase">活動狀態（問卷週期）</label>
+          <select id="rf-phase" className="input min-h-[46px]" value={f.phase} onChange={set('phase')}>
+            <option value="">全部狀態</option>
+            {PHASE_CYCLE_OPTIONS.map((o) => <option key={o.phase} value={o.phase}>{o.label}</option>)}
+          </select>
+        </div>
         <div className="flex items-end sm:col-span-2 lg:col-span-1">
-          <button className="btn-outline btn-sm min-h-[46px] w-full lg:w-auto lg:px-5" disabled={!active} onClick={() => setF({ region: '', phase: '', city: '', district: '' })}><RotateCcw className="h-4 w-4" />清除</button>
+          <button className="btn-outline btn-sm min-h-[46px] w-full lg:w-auto lg:px-5" disabled={!active} onClick={() => setF({ city: '', district: '', phase: '' })}><RotateCcw className="h-4 w-4" />清除</button>
         </div>
       </div>
 
@@ -109,7 +94,7 @@ export function RegionEventsBrowser({ events, regions, initial, archived = 0 }: 
         <Empty title="尚未建立督導區活動" desc="建立活動並設定團報期間後，督導區即可在前台「督導區團報專區」登入團報。"
           action={<Link href="/admin/region-events/new" className="btn-primary">新增第一場督導區活動</Link>} />
       ) : filtered.length === 0 ? (
-        <Empty title="沒有符合條件的活動" desc="請調整督導區、活動狀態、縣市或地區的篩選條件。" />
+        <Empty title="沒有符合條件的活動" desc="請調整縣市、地區或活動狀態的篩選條件。" />
       ) : (
         <div className="grid gap-4">
           {filtered.map((e) => (
