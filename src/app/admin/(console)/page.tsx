@@ -8,6 +8,7 @@ import { DimensionTrendChart, FunnelChart, MonthlyTrendChart, SroiDimChart, Type
 import { fmtDate, fmtMoney, fmtNum, fmtPct } from '@/lib/util';
 import { RegionTable } from '@/components/RegionTable';
 import { DimTrendTable } from '@/components/DimTrendTable';
+import { StageCards } from '@/components/StageCards';
 
 export const metadata = { title: '總覽 Dashboard' };
 
@@ -46,6 +47,10 @@ export default async function AdminDashboard({ searchParams }: { searchParams: {
           <RegionTable rows={d.byRegion} />
         </Card>
       </div>
+      <section className="mt-6" aria-label="四階段問卷回收">
+        <h2 className="mb-3 text-[19px]">四階段問卷回收</h2>
+        <StageCards funnel={d.funnel} />
+      </section>
       <Card title="活動影響力明細" className="mt-6" action={<a href={`/api/v1/admin/export?kind=events&format=xlsx${q}`} className="btn-ghost btn-sm"><FileSpreadsheet className="h-4 w-4" />匯出</a>}>
         <div className="rtable-wrap -mx-5 overflow-x-auto sm:-mx-6">
           <table className="table-base rtable min-w-[900px]">

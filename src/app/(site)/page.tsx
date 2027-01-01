@@ -1,12 +1,9 @@
-import { ArrowRight, BarChart3, BellRing, ClipboardList, QrCode, ShieldCheck, Sprout, Users } from 'lucide-react';
+import { StageCards } from '@/components/StageCards';
+import { BarChart3, ShieldCheck, Sprout, Users } from 'lucide-react';
 import { getDashboard } from '@/services/analytics';
-import { STAGE_META, STAGES } from '@/lib/types';
-import { fmtMoney, fmtNum } from '@/lib/util';
+import { fmtMoney } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
-
-const STAGE_ICON = [ClipboardList, QrCode, BellRing, BellRing];
-const STAGE_TONE = ['bg-gold', 'bg-sprout', 'bg-forest', 'bg-forest-900'];
 
 export default async function HomePage() {
   const d = await getDashboard();
@@ -43,24 +40,7 @@ export default async function HomePage() {
           <h2 className="mt-2 text-[28px]">四階段影響力追蹤生命週期</h2>
           <p className="mx-auto mt-2 max-w-2xl text-ink-soft">分會建立活動時，系統一鍵產生 4 份綁定同一活動代碼與時間鎖的問卷連結，到期自動解鎖並推播提醒。</p>
         </div>
-        <ol className="grid gap-4 md:grid-cols-4">
-          {STAGES.map((s, i) => {
-            const Icon = STAGE_ICON[i];
-            const f = d.funnel[i];
-            return (
-              <li key={s} className="card relative p-6">
-                <div className={`mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl text-white ${STAGE_TONE[i]}`}>
-                  <Icon className="h-7 w-7" />
-                </div>
-                <div className="text-[15px] font-black tracking-widest text-gold-700">{s}</div>
-                <h3 className="mt-1 text-[20px]">{STAGE_META[s].label.replace(`${s} `, '')}</h3>
-                <p className="mt-2 text-[16px] text-ink-soft">{STAGE_META[s].desc}</p>
-                <div className="mt-4 border-t border-line pt-3 text-[15px] text-ink-mute">累計回收 <b className="text-forest">{fmtNum(f.count)}</b> 份</div>
-                {i < 3 && <ArrowRight className="absolute -right-5 top-1/2 z-10 hidden h-7 w-7 -translate-y-1/2 rounded-full bg-white p-1 text-sprout shadow md:block" />}
-              </li>
-            );
-          })}
-        </ol>
+        <StageCards funnel={d.funnel} />
       </section>
 
       {/* 特色 */}
