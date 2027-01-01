@@ -26,7 +26,8 @@ function Modal({ title, tone, children, onClose }: { title: string; tone: 'green
   );
 }
 
-export function ArchiveManager({ rows }: { rows: ArchiveRow[] }) {
+export function ArchiveManager({ rows, base = '/admin/events' }: { rows: ArchiveRow[]; base?: '/admin/events' | '/admin/region-events' }) {
+  const region = base === '/admin/region-events';
   const router = useRouter();
   const [q, setQ] = useState('');
   const [show, setShow] = useState<'archived' | 'restored' | 'all'>('archived');
@@ -52,15 +53,15 @@ export function ArchiveManager({ rows }: { rows: ArchiveRow[] }) {
     if (!dlg) return;
     setBusy(true); setErr('');
     const r = dlg.kind === 'restore'
-      ? await api<{ eventId: string; responses: number; notifications: number; skipped: number; renamed: boolean }>(`/api/v1/admin/archive/${dlg.row.id}/restore`, 'POST', {})
+      ? await api<{ eventId: string; responses: number; notifications: number; skipped: number; renamed: boolean; regs?: number }>(`/api/v1/admin/archive/${dlg.row.id}/restore`, 'POST', {})
       : await api(`/api/v1/admin/archive/${dlg.row.id}`, 'DELETE', { confirm });
     setBusy(false);
     if (!r.ok) return setErr(r.error.message);
     if (dlg.kind === 'restore') {
-      const d = r.data as { eventId: string; responses: number; notifications: number; skipped: number; renamed: boolean };
+      const d = r.data as { eventId: string; responses: number; notifications: number; skipped: number; renamed: boolean; regs?: number };
       setDone({
-        text: `已復原「${dlg.row.event_name}」：${d.responses} 份填答、${d.notifications} 筆推播${d.skipped ? `（${d.skipped} 筆因參加者已不存在而略過）` : ''}。${d.renamed ? `原代碼已被使用，活動代碼改為 ${d.eventId}（原代碼仍可開啟）。` : ''}`,
-        href: `/admin/events/${d.eventId}`,
+        text: `已復原「${dlg.row.event_name}」：${d.responses} 份填答、${d.notifications} 筆推播${d.regs ? `、${d.regs} 筆團報` : ''}${d.skipped ? `（${d.skipped} 筆因參加者或督導區帳號已不存在而略過）` : ''}。${d.renamed ? `原代碼已被使用，活動代碼改為 ${d.eventId}（原代碼仍可開啟）。` : ''}`,
+        href: `${base}/${d.eventId}`,
       });
     } else {
       setDone({ text: `「${dlg.row.event_name}」的封存資料已永久刪除。` });
@@ -99,7 +100,7 @@ export function ArchiveManager({ rows }: { rows: ArchiveRow[] }) {
         <div className="rtable-wrap card overflow-x-auto">
           <table className="table-base rtable min-w-[1080px]">
             <thead>
-              <tr><th>活動</th><th>主辦分會</th><th>活動日期</th><th className="text-right">填答</th><th>刪除時間／原因</th><th>狀態</th><th className="text-right">操作</th></tr>
+              <tr><th>活動</th><th>{region ? '團報' : '主辦分會'}</th><th>活動日期</th><th className="text-right">填答</th><th>刪除時間／原因</th><th>狀態</th><th className="text-right">操作</th></tr>
             </thead>
             <tbody>
               {list.map((r) => {
@@ -111,7 +112,7 @@ export function ArchiveManager({ rows }: { rows: ArchiveRow[] }) {
                         <div className="font-bold text-ink">{r.event_name}</div>
                         <div className="font-mono text-[13px] text-ink-mute">{r.event_id}{r.type ? ` · ${r.type}` : ''}</div>
                       </td>
-                      <td className="whitespace-nowrap">{r.branch_code} {r.branch_name}</td>
+                      <td className="whitespace-nowrap">{region ? `${r.group_regs} 個督導區・${r.group_members} 人` : `${r.branch_code} ${r.branch_name}`}</td>
                       <td className="whitespace-nowrap tabular-nums">{r.event_date ? fmtDate(r.event_date) : '—'}</td>
                       <td className="text-right tabular-nums">{r.responses} 份</td>
                       <td>
@@ -123,7 +124,7 @@ export function ArchiveManager({ rows }: { rows: ArchiveRow[] }) {
                           <div>
                             <span className="badge whitespace-nowrap bg-sprout-50 text-sprout-700">已復原</span>
                             <div className="mt-1 whitespace-nowrap text-[13px] text-ink-mute">{fmtDateTime(r.restored_at)}</div>
-                            {r.restored_event_id && <Link href={`/admin/events/${r.restored_event_id}`} className="text-[13px] font-bold text-forest hover:underline">{r.restored_event_id}</Link>}
+                            {r.restored_event_id && <Link href={`${base}/${r.restored_event_id}`} className="text-[13px] font-bold text-forest hover:underline">{r.restored_event_id}</Link>}
                           </div>
                         ) : <span className="badge whitespace-nowrap bg-gold-50 text-gold-700">封存中</span>}
                       </td>

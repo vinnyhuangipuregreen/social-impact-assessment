@@ -8,7 +8,7 @@ export const metadata = { title: '活動封存區' };
 export const dynamic = 'force-dynamic';
 
 export default async function ArchivePage() {
-  const rows = await listArchives();
+  const rows = await listArchives('branch');
   return (
     <>
       <Link href="/admin/events" className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回分會活動管理</Link>

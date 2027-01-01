@@ -13,16 +13,24 @@ interface ArchivePayload {
   responses: Record<string, unknown>[];
   notifications: Record<string, unknown>[];
   cycles: Record<string, unknown>[];
+  /** 督導區活動：團報設定、團報主檔與名單 */
+  groupInfo?: Record<string, unknown>[];
+  groupRegs?: Record<string, unknown>[];
+  groupMembers?: Record<string, unknown>[];
 }
+
+/** 封存區分開：分會活動管理／督導區活動管理各自的封存區 */
+export type ArchiveScope = 'branch' | 'region';
+const SCOPE_SQL = "COALESCE(json_extract(a.payload_json, '$.event.scope'), 'branch') = ?";
 
 export interface ArchiveRow {
   id: string; event_id: string; event_name: string; branch_code: string; responses: number; reason: string;
   deleted_by: string; deleted_at: string; restored_at: string | null; restored_by: string | null; restored_event_id: string | null;
   branch_name: string; event_date: string; type: string; notifications: number;
-  stage_counts: Record<Stage, number>;
+  stage_counts: Record<Stage, number>; scope: ArchiveScope; group_regs: number; group_members: number;
 }
 
-function summarize(row: Omit<ArchiveRow, 'branch_name' | 'event_date' | 'type' | 'notifications' | 'stage_counts'> & { payload_json: string }): ArchiveRow {
+function summarize(row: Omit<ArchiveRow, 'branch_name' | 'event_date' | 'type' | 'notifications' | 'stage_counts' | 'scope' | 'group_regs' | 'group_members'> & { payload_json: string }): ArchiveRow {
   const p = safeJson<ArchivePayload>(row.payload_json, { event: {}, responses: [], notifications: [], cycles: [] });
   const stage_counts = Object.fromEntries(STAGES.map((s) => [s, p.responses.filter((r) => r.stage === s).length])) as Record<Stage, number>;
   const { payload_json: _omit, ...rest } = row;
@@ -31,23 +39,24 @@ function summarize(row: Omit<ArchiveRow, 'branch_name' | 'event_date' | 'type' |
     ...rest, responses: Number(rest.responses),
     branch_name: String(p.event.branch_name ?? ''), event_date: String(p.event.event_date ?? ''), type: String(p.event.type ?? ''),
     notifications: p.notifications.length, stage_counts,
+    scope: p.event.scope === 'region' ? 'region' : 'branch', group_regs: p.groupRegs?.length ?? 0, group_members: p.groupMembers?.length ?? 0,
   };
 }
 
-export async function listArchives(): Promise<ArchiveRow[]> {
+export async function listArchives(scope?: ArchiveScope): Promise<ArchiveRow[]> {
   await ensureDb();
   const rows = await all<Parameters<typeof summarize>[0]>(
     `SELECT a.*, b.name AS branch_name_now FROM sia_event_archive a
-     LEFT JOIN sia_branches b ON b.code = a.branch_code ORDER BY a.deleted_at DESC`);
+     LEFT JOIN sia_branches b ON b.code = a.branch_code ${scope ? `WHERE ${SCOPE_SQL}` : ''} ORDER BY a.deleted_at DESC`, scope ? [scope] : []);
   return rows.map((r) => {
     const s = summarize(r);
     return { ...s, branch_name: s.branch_name || String((r as unknown as { branch_name_now?: string }).branch_name_now ?? '') };
   });
 }
 
-export async function archiveCount(): Promise<number> {
+export async function archiveCount(scope?: ArchiveScope): Promise<number> {
   await ensureDb();
-  const r = await one<{ n: number }>('SELECT COUNT(*) AS n FROM sia_event_archive WHERE restored_at IS NULL');
+  const r = await one<{ n: number }>(`SELECT COUNT(*) AS n FROM sia_event_archive a WHERE a.restored_at IS NULL ${scope ? `AND ${SCOPE_SQL}` : ''}`, scope ? [scope] : []);
   return Number(r?.n ?? 0);
 }
 
@@ -118,10 +127,23 @@ export async function restoreArchive(id: string, actor = 'admin') {
   for (const c of a.payload.cycles) {
     await insertRow('sia_lifecycle_events', c, { event_id: eventId }).catch(() => undefined);
   }
+  // 督導區活動：團報設定、團報主檔與名單（督導區帳號已不存在的團報略過）
+  let regs = 0;
+  if (a.payload.groupInfo?.length || a.payload.groupRegs?.length) {
+    for (const g of a.payload.groupInfo ?? []) await insertRow('sia_region_event_info', g, { event_id: eventId }).catch(() => undefined);
+    const regions = new Set((await all<{ id: string }>('SELECT id FROM sia_regions')).map((r) => r.id));
+    const keep = new Set<string>();
+    for (const g of a.payload.groupRegs ?? []) {
+      if (!regions.has(String(g.region_id))) { skipped++; continue; }
+      await insertRow('sia_group_regs', g, { event_id: eventId });
+      keep.add(String(g.id)); regs++;
+    }
+    for (const m of a.payload.groupMembers ?? []) if (keep.has(String(m.reg_id))) await insertRow('sia_group_members', m).catch(() => undefined);
+  }
   await run(`UPDATE sia_event_archive SET restored_at = datetime('now'), restored_by = ?, restored_event_id = ? WHERE id = ?`, [actor, eventId, id]);
   await audit(actor, 'event.restore', eventId,
-    `${a.event_name}：復原 ${responses} 份填答、${notifications} 筆推播${skipped ? `、略過 ${skipped} 筆（參加者已不存在）` : ''}${eventId !== a.event_id ? `；原代碼 ${a.event_id} 已被使用，改為 ${eventId}` : ''}`);
-  return { eventId, responses, notifications, skipped, renamed: eventId !== a.event_id };
+    `${a.event_name}：復原 ${responses} 份填答、${notifications} 筆推播${regs ? `、${regs} 筆團報` : ''}${skipped ? `、略過 ${skipped} 筆（參加者或督導區帳號已不存在）` : ''}${eventId !== a.event_id ? `；原代碼 ${a.event_id} 已被使用，改為 ${eventId}` : ''}`);
+  return { eventId, responses, notifications, skipped, renamed: eventId !== a.event_id, regs, scope: ev.scope === 'region' ? 'region' : 'branch' };
 }
 
 /** 永久刪除封存資料（無法再復原），需輸入活動代碼確認 */

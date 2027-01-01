@@ -31,7 +31,7 @@ export default async function RegionEventDetail({ params, searchParams }: { para
     <>
       <Link href="/admin/region-events" className="mb-3 inline-flex items-center gap-1 text-[15px] font-bold text-forest hover:underline"><ArrowLeft className="h-4 w-4" />回督導區活動管理</Link>
       <PageHeader eyebrow={e.id} title={<span className="flex flex-wrap items-center gap-3">{e.name}<PhaseBadge phase={e.phase} /></span>}
-        action={<EventActions id={e.id} name={e.name} responses={responses} editHref={`/admin/region-events/${e.id}/edit`} redirect="/admin/region-events" />} />
+        action={<EventActions id={e.id} name={e.name} responses={responses} editHref={`/admin/region-events/${e.id}/edit`} reportHref={`/admin/region-events/${e.id}/report`} redirect="/admin/region-events" region />} />
       {(searchParams.created || searchParams.saved) && (
         <div className="mb-5 flex items-center gap-2 rounded-2xl bg-sprout-50 px-5 py-3 font-bold text-forest">
           <CheckCircle2 className="h-5 w-5" />{searchParams.created ? '活動已建立，T0～T3 問卷連結已產生。' : searchParams.saved && searchParams.saved !== '1' ? `團報已儲存（${searchParams.saved} 位）。` : '修改已儲存。'}
