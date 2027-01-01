@@ -1,7 +1,6 @@
 import { StageCards } from '@/components/StageCards';
 import { BarChart3, ShieldCheck, Sprout, Users } from 'lucide-react';
 import { getDashboard } from '@/services/analytics';
-import { fmtMoney } from '@/lib/util';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +47,7 @@ export default async function HomePage() {
           {[
             { icon: ShieldCheck, title: '個資保護優先', desc: '手機號碼以伺服器端金鑰 HMAC 雜湊作為唯一識別，串聯 T0～T3；所有畫面與報表一律遮罩為 0912-***-678。' },
             { icon: Users, title: '一般／幹部雙題組', desc: '依填答者身分自動切換差異題組，後續階段沿用基線身分，確保追蹤比較一致。' },
-            { icon: BarChart3, title: 'SROI 即時計算', desc: `可調整權重、財務代理、無謂損失與替代效果；目前預估社會價值 ${fmtMoney(d.kpi.totalValue)}。` },
+            { icon: BarChart3, title: 'SROI 即時計算', desc: '可調整權重、財務代理、無謂損失與替代效果。' },
           ].map(({ icon: Icon, title, desc }) => (
             <div key={title} className="rounded-2xl bg-canvas p-6">
               <Icon className="h-9 w-9 text-sprout" />
