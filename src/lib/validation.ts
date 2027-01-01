@@ -60,6 +60,8 @@ export const eventAdminZ = eventBaseZ.extend({ branch_id: z.string().min(1, '請
 /** 後台新增／修改督導區活動：活動資訊＋團報設定 */
 const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '請選擇日期');
 export const regionEventZ = eventBaseZ.extend({
+  /** 督導區活動：活動投入資源為必填（用於計算 SROI） */
+  budget: z.coerce.number({ invalid_type_error: '請輸入活動投入資源' }).int('請輸入整數金額').min(1, '請輸入活動投入資源（須大於 0）').max(100_000_000),
   group_start: ymd, group_end: ymd,
   group_active: z.boolean().default(true),
   shuttle: z.string().trim().max(200).default(''),

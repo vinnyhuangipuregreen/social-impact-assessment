@@ -111,8 +111,8 @@ export function RegionEventForm({ mode, id, initial, types, typeSizes, typeFees,
           <E k="expected_count" />
         </div>
         <div>
-          <label className="label" htmlFor="budget">活動投入資源（NT$）</label>
-          <input id="budget" type="number" min={0} className="input" value={f.budget} onChange={set('budget')} />
+          <label className="label" htmlFor="budget">活動投入資源（NT$） *</label>
+          <input id="budget" type="number" min={1} required aria-required="true" className="input" value={f.budget} onChange={set('budget')} />
           <p className="hint">用於計算 SROI。</p>
           <E k="budget" />
         </div>
