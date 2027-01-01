@@ -33,7 +33,7 @@ export function EventTypeManager({ initial }: { initial: Item[] }) {
     const src = types.find((t) => t.key === copyFrom);
     if (await call('/api/v1/admin/event-types', 'POST', { label: v, copy_from: copyFrom }, 'new')) {
       setLabel('');
-      setMsg({ ok: true, text: `已新增「${v}」，並複製「${src?.label ?? ''}」的 8 份問卷模板，可到「問卷模板庫」修改題目` });
+      setMsg({ ok: true, text: `已新增「${v}」，並複製「${src?.label ?? ''}」的 8 份問卷模板，可到「問卷模板管理」修改題目` });
     }
   }
   async function rename(t: Item) {
@@ -58,7 +58,7 @@ export function EventTypeManager({ initial }: { initial: Item[] }) {
 
   return (
     <div className="card space-y-5 p-5 sm:p-6">
-      <p className="text-[15px] text-ink-soft">這裡的活動類型與順序，會套用到「督導區活動」與「分會活動」的「活動類型」下拉選單（後台新增／修改活動、前台分會申請新活動）。每個活動類型都有 8 份問卷模板（4 個問卷週期 × 2 種身分），可到「<Link href="/admin/templates" className="font-bold text-forest underline">問卷模板庫</Link>」修改。</p>
+      <p className="text-[15px] text-ink-soft">這裡的活動類型與順序，會套用到「督導區活動」與「分會活動」的「活動類型」下拉選單（後台新增／修改活動、前台分會申請新活動）。每個活動類型都有 8 份問卷模板（4 個問卷週期 × 2 種身分），可到「<Link href="/admin/templates" className="font-bold text-forest underline">問卷模板管理</Link>」修改。</p>
 
       <form className="grid gap-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); void add(); }}>
         <div>

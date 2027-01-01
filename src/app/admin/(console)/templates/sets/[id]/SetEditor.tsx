@@ -50,7 +50,7 @@ export function SetEditor({ id, title, chips, description, initial, prefix, upda
 
   return (
     <div>
-      <Link href="/admin/templates" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到問卷模板庫</Link>
+      <Link href="/admin/templates" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" />回到問卷模板管理</Link>
       <div className="card mb-6 p-5">
         <div className="mb-2 flex flex-wrap gap-2">{chips.map((c) => <span key={c} className="rounded-full bg-sprout-50 px-3 py-1 text-[14px] font-bold text-forest">{c}</span>)}</div>
         <h1 className="text-[24px]">{title}</h1>
