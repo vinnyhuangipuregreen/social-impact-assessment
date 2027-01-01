@@ -4,6 +4,7 @@ import { DASH_SCOPES, asDashScope, getDashboard } from '@/services/analytics';
 import { Card, Kpi, PageHeader } from '@/components/ui';
 import { DimensionTrendChart, FunnelChart, MonthlyTrendChart, TypeImpactChart } from '@/components/Charts';
 import { cn, fmtMoney, fmtNum, fmtPct } from '@/lib/util';
+import { DimTrendTable } from '@/components/DimTrendTable';
 import { STAGES, STAGE_META } from '@/lib/types';
 import { RegionTable } from '@/components/RegionTable';
 
@@ -49,15 +50,7 @@ export default async function ImpactPage({ searchParams }: { searchParams: { sco
         </Card>
         <Card title="五大影響力向度：各階段平均分數" subtitle="量表 1–5 分，觀察活動後改變是否延續" className="lg:col-span-2">
           <DimensionTrendChart data={d.dimTrend} />
-          <details className="mt-3 text-[15px]">
-            <summary className="cursor-pointer font-bold text-forest">以表格檢視</summary>
-            <div className="mt-2 overflow-x-auto"><table className="table-base min-w-[420px]">
-              <thead><tr><th>向度</th>{STAGES.map((s) => <th key={s}>{s} {STAGE_META[s].short}</th>)}</tr></thead>
-              <tbody>{d.dimTrend.map((r) => (
-                <tr key={r.dimension}><td className="font-bold">{r.dimension}</td><td>{r.T0.toFixed(2)}</td><td>{r.T1.toFixed(2)}</td><td>{r.T2.toFixed(2)}</td><td>{r.T3.toFixed(2)}</td></tr>
-              ))}</tbody>
-            </table></div>
-          </details>
+          <DimTrendTable rows={d.dimTrend} />
         </Card>
         <Card title="督導區參與概況" subtitle={`全台 ${d.org.regions} 個督導區、${fmtNum(d.org.branches)} 個分會；以下為已辦理活動的督導區`} className="lg:col-span-2">
           <RegionTable rows={d.byRegion} />

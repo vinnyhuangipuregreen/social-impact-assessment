@@ -6,6 +6,7 @@ import { Card, Kpi, Notice, PageHeader, PhaseBadge } from '@/components/ui';
 import { DimensionTrendChart, FunnelChart, MonthlyTrendChart, SroiDimChart, TypeImpactChart } from '@/components/Charts';
 import { fmtDate, fmtMoney, fmtNum, fmtPct } from '@/lib/util';
 import { RegionTable } from '@/components/RegionTable';
+import { DimTrendTable } from '@/components/DimTrendTable';
 
 export const metadata = { title: '總覽 Dashboard' };
 
@@ -35,7 +36,7 @@ export default async function AdminDashboard() {
           action={<Link href="/admin/parameters" className="btn-ghost btn-sm">調整參數</Link>}>
           <SroiDimChart data={d.sroi.dims} />
         </Card>
-        <Card title="五大向度平均分數變化" className="xl:col-span-2"><DimensionTrendChart data={d.dimTrend} /></Card>
+        <Card title="五大向度平均分數變化" className="xl:col-span-2"><DimensionTrendChart data={d.dimTrend} /><DimTrendTable rows={d.dimTrend} /></Card>
         <Card title="督導區參與概況" subtitle={`${d.org.activeRegions}／${d.org.regions} 個督導區已辦理活動`} className="xl:col-span-2"
           action={<Link href="/admin/organization" className="btn-ghost btn-sm">督導區帳號管理</Link>}>
           <RegionTable rows={d.byRegion} />
