@@ -47,7 +47,7 @@ export default function HomePage() {
           </div>
           <div className="order-first flex justify-center lg:order-none">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/sia-logo-square.webp" alt="綠色公益基金會 永續影響力評估 Logo" width={760} height={745}
+            <img src="/sia-logo-square.svg" alt="綠色公益基金會 永續影響力評估 Logo" width={1000} height={1000}
               className="h-auto w-full max-w-[220px] sm:max-w-[280px] lg:max-w-[300px] 2xl:max-w-[340px]" />
           </div>
         </div>
