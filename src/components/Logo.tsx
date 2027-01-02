@@ -29,7 +29,7 @@ export function Logo({ size = 44, light = false }: { size?: number; withText?: b
 export function WideLogo({ className = 'h-12', style }: { className?: string; style?: React.CSSProperties }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/sia-logo-wide.webp" alt="綠色公益基金會 永續影響力評估 Sustainability Impact Assessment" width={787} height={240}
+    <img src="/sia-logo-wide.svg" alt="綠色公益基金會 永續影響力評估 Sustainability Impact Assessment" width={1416} height={480}
       className={`block w-auto max-w-full object-contain ${className}`} style={style} />
   );
 }
