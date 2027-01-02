@@ -4,9 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Building2, LogOut, Menu, Network, X } from 'lucide-react';
 import { api } from '@/lib/client';
-import { Logo, WideLogo } from './Logo';
+import { WideLogo } from './Logo';
 import { cn } from '@/lib/util';
-import { STAGES, STAGE_META } from '@/lib/types';
 
 const NAV = [
   { href: '/', label: '首頁' },
@@ -108,25 +107,11 @@ export function SiteHeader({ branch = null, region = null }: { branch?: BranchId
 }
 
 export function SiteFooter() {
-  // 首頁只保留版權列（Logo、評估流程、個資保護已在首頁內容呈現）
+  // 所有頁面的頁腳與首頁一致：只保留版權列
   const home = usePathname() === '/';
   return (
     <footer className={cn('no-print border-t border-line bg-forest text-white', home ? 'mt-0' : 'mt-16')}>
-      {!home && <div className="container-page grid gap-6 py-10 sm:grid-cols-2 xl:grid-cols-[auto_auto_1fr] xl:gap-x-16">
-        <div>
-          <Logo size={56} light />
-          <p className="mt-3 text-[15px] text-white/80">讓每一份善意，都被看見、被衡量、被延續。</p>
-        </div>
-        <div className="text-[15px] text-white/80">
-          <div className="mb-2 font-bold text-gold">評估流程</div>
-          {STAGES.map((s) => `${s} ${STAGE_META[s].short}`).join(' → ')}
-        </div>
-        <div className="text-[15px] text-white/80 xl:whitespace-nowrap">
-          <div className="mb-2 font-bold text-gold">個資保護</div>
-          手機號碼以 HMAC-SHA256 雜湊串聯，畫面一律遮罩顯示。
-        </div>
-      </div>}
-      <div className={cn('py-4 text-center text-[14px] text-white/60', !home && 'border-t border-white/10')}>© {new Date().getFullYear()} 綠色公益基金會 · 永續影響力評估平台</div>
+      <div className="py-4 text-center text-[14px] text-white/60">© {new Date().getFullYear()} 綠色公益基金會 · 永續影響力評估平台</div>
     </footer>
   );
 }
